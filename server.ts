@@ -503,6 +503,10 @@ export function createApp() {
       const dbDevices = listMikrotikDevices();
       const byMac = new Map<string, any>(dbDevices.map((d:any)=>[String(d.mac||'').toUpperCase(), d]));
       for (const d of ((live as any).devices || []) as any[]) { const mac = String(d.mac||'').toUpperCase(); if (mac && !byMac.has(mac)) byMac.set(mac, d); }
+      for (const cam of getPublicCameras()) {
+        const mac = String(cam.mac||'').toUpperCase(); if (!mac) continue;
+        if (!byMac.has(mac)) byMac.set(mac, { mac, ip: cam.ip, last_ip: cam.ip, hostname: cam.name, vendor: cam.brand==='yoosee'?'Yoosee/IPC':'Câmera', device_type: 'camera', icon: 'camera', connection: 'wan', interface: 'ether1', online: 0, blocked: 0, trusted: 1, notes: 'Câmera configurada (fora do inventário MikroTik)' });
+      }
       res.json({ ...live, devices: Array.from(byMac.values()), events: listMikrotikEvents(50), snapshots: listMikrotikSnapshots(60) });
     }
     catch (e:any) { const cached = getMikrotikCached(); if (cached) return res.json({ ...cached, stale:true, error:e?.message }); res.status(500).json({ ok:false, error: e?.message || String(e) }); }

@@ -104,7 +104,7 @@ function buildTopology(data: MikrotikStatus | null): TopoNode | null {
     if (ip && ip === String(gw)) return false;
     if (ip.startsWith(lanPrefix)) return false;
     if (ip.startsWith(wanPrefix)) return true;
-    return ifaceOf(d) === 'ether1';
+    return ifaceOf(d) === 'ether1' || String(d.connection||'').toLowerCase()==='wan';
   });
   const vpnDevices = devices.filter(d => isVpnIp(ipOf(d)));
   const lanDevices = devices.filter(d => !wanDevices.includes(d) && !vpnDevices.includes(d) && ipOf(d) !== String(gw));
