@@ -34,12 +34,23 @@ export async function pollMikrotikOnce() {
     const prev: any = byMac.get(mac) || ({} as any); prev.mac=mac;
     byMac.set(mac, { ...prev, ip: prev.ip || w['last-ip'], connection:'wifi', ssid:w.interface, signal_dbm: parseFloat(String(w['signal-strength']||'').replace('@.*','')) || null, tx_rate:w['tx-rate'], rx_rate:w['rx-rate'], online:true });
   }
+  const verifyIps: string[] = [];
   for (const a of arp as any[]) {
     const mac = String(a['mac-address']||'').toUpperCase(); if (!mac) continue;
     const prev: any = byMac.get(mac) || ({} as any); prev.mac=mac;
     const arpStatus = String(a.status||'').toLowerCase();
     const arpOnline = ['reachable','delay','probe','permanent'].includes(arpStatus);
+    const complete = a.complete==='true' || arpStatus==='complete';
+    const ip = String(prev.ip || a.address || '');
+    if (complete && !arpOnline && ip) {
+      const p = pingState.get(ip);
+      if (!p || Date.now()-p.ts > 90*1000) verifyIps.push(ip);
+    }
     byMac.set(mac, { ...prev, ip: prev.ip || a.address, interface: prev.interface || (prev.connection ? undefined : a.interface), online: Boolean((prev as any).online) || arpOnline });
+  }
+  if (verifyIps.length) {
+    const uniq = [...new Set(verifyIps)].slice(0,24);
+    await Promise.all(uniq.map(async ip=>{ const ok=await pingHost(ip); pingState.set(ip,{ok,ts:Date.now()}); }));
   }
   for (const d of byMac.values()) { const ip=String(d.ip||''); const p=pingState.get(ip); if (p && Date.now()-p.ts < 10*60*1000 && p.ok) d.online = true; }
   const devices = [...byMac.values()].map(d => { const v=vendor(d.mac); const { last_seen_sec, ...rest } = d as any; return { ...rest, online: d.online?1:0, vendor:v, device_type:typeGuess(d.hostname, v, d.mac, d.ip), nickname:null, trusted:false, notes:null, icon:null, first_seen: now, last_ip:d.ip }; });
