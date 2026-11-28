@@ -505,7 +505,11 @@ export function createApp() {
       for (const d of ((live as any).devices || []) as any[]) { const mac = String(d.mac||'').toUpperCase(); if (mac && !byMac.has(mac)) byMac.set(mac, d); }
       for (const cam of getPublicCameras()) {
         const mac = String(cam.mac||'').toUpperCase(); if (!mac) continue;
-        if (!byMac.has(mac)) byMac.set(mac, { mac, ip: cam.ip, last_ip: cam.ip, hostname: cam.name, vendor: cam.brand==='yoosee'?'Yoosee/IPC':'Câmera', device_type: 'camera', icon: 'camera', connection: 'wan', interface: 'ether1', online: 0, blocked: 0, trusted: 1, notes: 'Câmera configurada (fora do inventário MikroTik)' });
+        if (!byMac.has(mac)) {
+          let online = 0;
+          try { await execFileAsync('ping', ['-c','1','-W','1','-n', String(cam.ip)], { timeout: 1500 }); online = 1; } catch {}
+          byMac.set(mac, { mac, ip: cam.ip, last_ip: cam.ip, hostname: cam.name, vendor: cam.brand==='yoosee'?'Yoosee/IPC':'Câmera', device_type: 'camera', icon: 'camera', connection: 'wan', interface: 'ether1', online, blocked: 0, trusted: 1, notes: 'Câmera configurada (fora do inventário MikroTik)' });
+        }
       }
       res.json({ ...live, devices: Array.from(byMac.values()), events: listMikrotikEvents(50), snapshots: listMikrotikSnapshots(60) });
     }
