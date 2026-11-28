@@ -498,7 +498,13 @@ export function createApp() {
 
   // MikroTik (leitura, diagnósticos e controle de dispositivos)
   app.get('/api/mikrotik/status', requireUserOrAdminAuth, async (_req, res) => {
-    try { const live = await mikrotikGetStatus(); res.json({ ...live, devices: listMikrotikDevices(), events: listMikrotikEvents(50), snapshots: listMikrotikSnapshots(60) }); }
+    try {
+      const live = await mikrotikGetStatus();
+      const dbDevices = listMikrotikDevices();
+      const byMac = new Map<string, any>(dbDevices.map((d:any)=>[String(d.mac||'').toUpperCase(), d]));
+      for (const d of ((live as any).devices || []) as any[]) { const mac = String(d.mac||'').toUpperCase(); if (mac && !byMac.has(mac)) byMac.set(mac, d); }
+      res.json({ ...live, devices: Array.from(byMac.values()), events: listMikrotikEvents(50), snapshots: listMikrotikSnapshots(60) });
+    }
     catch (e:any) { const cached = getMikrotikCached(); if (cached) return res.json({ ...cached, stale:true, error:e?.message }); res.status(500).json({ ok:false, error: e?.message || String(e) }); }
   });
   app.get('/api/mikrotik/test', requireAdminAuth, async (_req, res) => { try { res.json(await mikrotikTestConnection()); } catch (e:any) { res.status(500).json({ ok:false, error: e?.message || String(e) }); } });
