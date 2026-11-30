@@ -190,6 +190,12 @@ export function getAuthQueryParam(): string {
   return '';
 }
 
+export function withAuthQuery(url: string): string {
+  const q = getAuthQueryParam();
+  if (!q) return url;
+  return url + (url.includes('?') ? '&' : '?') + q;
+}
+
 /**
  * Fetch autenticado que retorna blob URL para uso em <img src> / <video src>
  */
@@ -243,6 +249,8 @@ export async function verifyCredentialsWithServer(
   } else {
     return { success: false, error: 'Informe usuário e senha ou uma chave de API.' };
   }
+
+
 
   try {
     const res = await fetch('/api/auth/verify', {

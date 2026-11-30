@@ -24,7 +24,7 @@ const FilesTab = React.lazy(() => import('./components/tabs/FilesTab').then(m =>
 const SecurityTab = React.lazy(() => import('./components/tabs/SecurityTab').then(m => ({ default: m.SecurityTab })));
 const CredentialsTab = React.lazy(() => import('./components/tabs/CredentialsTab').then(m => ({ default: m.CredentialsTab })));
 const OpencodeTab = React.lazy(() => import('./components/tabs/OpencodeTab').then(m => ({ default: m.OpencodeTab })));
-const RemoteBrowserTab = React.lazy(() => import('./components/tabs/RemoteBrowserTab').then(m => ({ default: m.RemoteBrowserTab })));
+
 const CamerasTab = React.lazy(() => import('./components/tabs/CamerasTab').then(m => ({ default: m.CamerasTab })));
 const MikroTikTab = React.lazy(() => import('./components/tabs/MikroTikTab').then(m => ({ default: m.MikroTikTab })));
 
@@ -102,7 +102,6 @@ const TAB_PATHS: Record<NavigationTab, string> = {
   overview: '/visao-geral',
   monitoring: '/monitoramento',
   opencode: '/opencode',
-  browser: '/navegador',
   cameras: '/cameras',
   mikrotik: '/mikrotik',
   files: '/arquivos',
@@ -794,13 +793,7 @@ export default function App() {
               </Suspense>
             )}
 
-            {activeTab === 'browser' && (
-              <Suspense fallback={<TabLoadingFallback />}>
-                <TabErrorBoundary tabName="Navegador Remoto">
-                  <RemoteBrowserTab />
-                </TabErrorBoundary>
-              </Suspense>
-            )}
+
 
             {activeTab === 'cameras' && (
               <Suspense fallback={<TabLoadingFallback />}>

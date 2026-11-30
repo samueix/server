@@ -1,6 +1,6 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { RefreshCw, Router, Wifi, Shield, Network, Cable, Users, AlertTriangle, Activity, History, Server, Globe, ShieldCheck, ArrowRight, Lock, Download, ChevronDown, ChevronRight } from 'lucide-react';
-import { getAuthHeaders } from '../../services/authService';
+import { getAuthHeaders, withAuthQuery } from '../../services/authService';
 import type { MikrotikStatus } from '../../types';
 
 const fmtBytes = (n: any) => { const v=Number(n||0); if(v>1e9) return (v/1e9).toFixed(2)+' GB'; if(v>1e6) return (v/1e6).toFixed(1)+' MB'; if(v>1e3) return (v/1e3).toFixed(1)+' KB'; return v+' B'; };
@@ -77,6 +77,7 @@ function buildTopology(data: MikrotikStatus | null): TopoNode | null {
   const bridgeHosts = (data.bridgeHosts || []) as any[];
   const interfaces = (data.interfaces || []) as any[];
   const ethernet = (data.ethernet || []) as any[];
+  const neighbors = (data.neighbors || []) as any[];
   const wanAddr = addresses.find(a => a.interface === 'ether1')?.address || 'WAN';
   const lanAddr = addresses.find(a => String(a.interface || '').startsWith('bridge'))?.address || 'LAN';
   const gw = routes.find(r => r['dst-address'] === '0.0.0.0/0')?.gateway || '192.168.100.1';
@@ -131,6 +132,11 @@ function buildTopology(data: MikrotikStatus | null): TopoNode | null {
   if (otherLan.length) lanChildren.push({ label: 'DHCP / ARP (sem porta física)', sub: `${otherLan.length} dispositivo(s)`, kind: 'port', children: otherLan.map(devNode) });
   const gwDevice = devices.find(d => String(d.ip || d.last_ip || '') === String(gw));
   const wanNeighbors = wanDevices.filter(d => String(d.ip || d.last_ip || '') !== String(gw));
+  const neighborNodes: TopoNode[] = neighbors.map((n:any) => ({
+    label: n.identity || n['mac-address'] || n.address || 'neighbor',
+    sub: `${n.interface||''}${n.address?` · ${n.address}`:''}${n.platform?` · ${n.platform}`:''}${n.version?` · ${n.version}`:''}`.replace(/^ · /,''),
+    kind: 'device', online: true, icon: String(n.platform||'').toLowerCase().includes('mikrotik') ? 'router' : 'gateway', mac: n['mac-address'], ip: n.address,
+  }));
   return {
     label: `Upstream ${gw}`,
     sub: 'gateway/modem da operadora · antes do MikroTik',
@@ -144,6 +150,7 @@ function buildTopology(data: MikrotikStatus | null): TopoNode | null {
         kind: 'router',
         children: [
           { label: 'LAN · bridge-LAN', sub: lanAddr, kind: 'lan', children: lanChildren },
+          { label: 'Vizinhos (LLDP/MNDP/CDP)', sub: `${neighbors.length} detectado(s) via discovery`, kind: 'wan', children: neighborNodes.length ? neighborNodes : [{ label:'Nenhum vizinho detectado', sub:'Discovery ativo; vizinhos aparecem quando expostos', kind:'gateway', online:false, icon:'unknown' }] },
           { label: 'VPN / Tailscale', sub: 'externo à LAN (acesso remoto)', kind: 'wan', children: vpnDevices.length ? vpnDevices.map(devNode) : [{ label:'Nenhum dispositivo VPN inventariado', sub:'Rotas/peers podem existir fora do inventário MikroTik', kind:'gateway', online:false, icon:'unknown' }] },
         ],
       },
@@ -235,6 +242,7 @@ export const MikroTikTab: React.FC = () => {
   const [topoView, setTopoView] = useState<'tree'|'map'>(() => (localStorage.getItem('mikrotik_topo_view') as any) || 'tree');
   const [topoPos, setTopoPos] = useState<Record<string,{x:number;y:number}>>(()=>{ try { return JSON.parse(localStorage.getItem('mikrotik_topo_pos')||'{}'); } catch { return {}; } });
   const [iconBusy, setIconBusy] = useState<string|null>(null);
+  const [mkView, setMkView] = useState<'dashboard'|'webui'>(() => (localStorage.getItem('mikrotik_view') as any) || 'dashboard');
   const setDeviceIcon = async (mac:string, icon:string) => {
     setIconBusy(mac+icon);
     try {
@@ -342,11 +350,18 @@ export const MikroTikTab: React.FC = () => {
   const ipv6 = (data as any)?.ipv6 || {};
   const routerDns = String(dnsSettings?.dns?.servers || data?.dns?.servers || '');
   const dhcpDns = (dnsSettings?.dhcpNetworks || []).map((n:any)=>n['dns-server']).filter(Boolean).join(', ');
+  const currentMkIp = data?.host || '192.168.100.39';
+  const webUiUrl = withAuthQuery(`/api/mikrotik/webui/?r=${encodeURIComponent(Date.now().toString())}`);
+  const neighbors = (data?.neighbors || []) as any[];
 
   return <div className="space-y-4 font-sans text-[#1A1A2E]">
     <div className="p-4 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex items-start gap-3"><div className="w-10 h-10 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center"><Router className="w-5 h-5 text-[#FF5A36]"/></div><div><h2 className="text-lg sm:text-xl font-black font-title tracking-tight">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#4A4A68] font-medium mt-0.5">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''}</p></div></div>
+      <div className="flex items-start gap-3"><div className="w-10 h-10 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center"><Router className="w-5 h-5 text-[#FF5A36]"/></div><div><h2 className="text-lg sm:text-xl font-black font-title tracking-tight">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#4A4A68] font-medium mt-0.5">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''} • IP atual: <span className="font-mono font-bold text-[#1A1A2E]">{currentMkIp}</span></p></div></div>
       <div className="flex flex-wrap items-center gap-2">
+        <div className="flex items-center gap-1 p-1 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg">
+          <button onClick={()=>{setMkView('dashboard'); localStorage.setItem('mikrotik_view','dashboard');}} className={`px-2.5 py-1.5 rounded text-xs font-bold border ${mkView==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Dashboard</button>
+          <button onClick={()=>{setMkView('webui'); localStorage.setItem('mikrotik_view','webui');}} className={`px-2.5 py-1.5 rounded text-xs font-bold border ${mkView==='webui'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Web UI MikroTik</button>
+        </div>
         <button type="button" onClick={()=>exportData('json')} disabled={busyExport==='jsondevices'} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-60"><Download className="w-4 h-4"/>{busyExport==='jsondevices'?'Gerando...':'Relatório JSON'}</button>
         <button type="button" onClick={()=>exportData('csv','devices')} disabled={busyExport==='csvdevices'} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-60"><Download className="w-4 h-4"/>{busyExport==='csvdevices'?'Gerando...':'Inventário CSV'}</button>
         <button type="button" onClick={refresh} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#FF5A36] hover:bg-[#E04522] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer"><RefreshCw className="w-4 h-4"/>Atualizar</button>
@@ -354,9 +369,18 @@ export const MikroTikTab: React.FC = () => {
     </div>
     {error && <div className="bg-[#FEE4E2] border-2 border-[#1A1A2E] text-[#B42318] rounded-xl p-4 text-sm flex gap-2"><AlertTriangle className="w-4 h-4 mt-0.5"/><div><div className="font-bold">Erro MikroTik</div><div className="font-mono text-xs mt-1">{error}</div></div></div>}
     {loading && <div className="p-8 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] text-center font-semibold text-[#4A4A68]">Consultando MikroTik...</div>}
-    {data?.ok && <>
+    {data?.ok && mkView === 'webui' && (
+      <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
+        <div className="px-4 py-3 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] flex items-center justify-between gap-2 flex-wrap">
+          <div className="text-xs font-mono text-[#4A4A68]">WebFig/WebUI embutido via proxy do painel (mesma origem). IP MikroTik: <b className="text-[#1A1A2E]">{currentMkIp}</b></div>
+          <a href={webUiUrl} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-white border-2 border-[#1A1A2E] text-xs font-bold">Abrir em nova aba</a>
+        </div>
+        <iframe title="MikroTik WebUI" src={webUiUrl} className="w-full h-[75vh] bg-white" />
+      </div>
+    )}
+    {data?.ok && mkView === 'dashboard' && <>
       <div className="grid grid-cols-2 lg:grid-cols-6 gap-3">
-        <Stat label="Roteador" value={data.ok?'Online':'Offline'} sub={data.host}/>
+        <Stat label="Roteador" value={data.ok?'Online':'Offline'} sub={`${data.host} • ether1: ${((data.addresses||[]).find((a:any)=>a.interface==='ether1')?.address)||'—'}`}/>
         <Stat label="Uptime" value={r.uptime||'—'} sub={r.version||''}/>
         <Stat label="CPU" value={`${r['cpu-load']||0}%`} sub={r['board-name']||''}/>
         <Stat label="RAM" value={`${memPct}%`} sub={`${fmtBytes(memUsed)} / ${fmtBytes(r['total-memory'])}`}/>
@@ -364,10 +388,28 @@ export const MikroTikTab: React.FC = () => {
         <Stat label="Wi-Fi" value={wifi.length} sub={`${leases.length} leases DHCP`}/>
       </div>
 
+      <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] space-y-2">
+        <div className="font-black font-title flex items-center gap-2"><Globe className="w-4 h-4 text-[#FF5A36]"/>Status IPv4/IPv6 e delegação LAN</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-mono">
+          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">IPv4 WAN (ether1)</div><div className="font-bold">{((data.addresses||[]).find((a:any)=>a.interface==='ether1')?.address)||'—'}</div><div className="text-[#4A4A68]">Gateway: {((data.routes||[]).find((r:any)=>r['dst-address']==='0.0.0.0/0')?.gateway)||'—'} • NAT masquerade: {(data.nat||[]).some((n:any)=>n.action==='masquerade'&&n['out-interface']==='ether1')?'ativo':'não detectado'}</div></div>
+          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">IPv4 LAN (bridge-LAN)</div><div className="font-bold">{((data.addresses||[]).find((a:any)=>String(a.interface||'').includes('bridge-LAN'))?.address)||'—'}</div><div className="text-[#4A4A68]">DHCP: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.name||'—'} • Pool: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.['address-pool']||'—'}</div></div>
+          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">IPv6 WAN</div><div className="font-bold break-all">{((ipv6.addresses||[]).find((a:any)=>a.interface==='ether1' && !String(a.address||'').startsWith('fe80:'))?.address)||'sem endereço IPv6 global'}</div><div className="text-[#4A4A68]">Default route ::/0: {(ipv6.routes||[]).some((r:any)=>r['dst-address']==='::/0' && r.active==='true')?'sim':'não'}</div></div>
+          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">Delegação IPv6 na intrarede</div><div className="font-bold break-all">{((ipv6.pools||[])[0]?.prefix)||((ipv6.ndPrefixes||[])[0]?.prefix)||'não detectada (pool/prefixo ND ausente)'}</div><div className="text-[#4A4A68]">ND/RA: {(ipv6.nd||[]).some((n:any)=>n.disabled!=='true')?'ativo':'inativo'} • advertise-dns: {(ipv6.nd||[])[0]?.['advertise-dns']||'—'} • forwarding: {String(ipv6.settings?.forward||'—')}</div></div>
+        </div>
+        <div className="text-[11px] text-[#4A4A68]">Para IPv6 LAN funcionar, o roteador upstream precisa delegar prefixo (DHCPv6-PD/RA). Se aparecer “não detectada”, o MikroTik não tem prefixo para anunciar na intrarede.</div>
+      </div>
+
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Globe className="w-4 h-4 text-[#FF5A36]"/>Vizinhos do MikroTik (LLDP/MNDP/CDP) — tempo real</div>
+        <Table cols={['Interface','Identidade','IP','MAC','Plataforma','Versão','Caps']} rows={neighbors.map((n:any)=>[
+          n.interface||'—', n.identity||<span className="text-[#4A4A68]">(sem identity)</span>, n.address||'—', n['mac-address']||'—', n.platform||'—', n.version||'—', <span className="text-[10px] break-all">{n['system-caps']||n['board']||'—'}</span>
+        ])} />
+        {neighbors.length===0 && <div className="text-[11px] text-[#4A4A68] font-mono border-2 border-[#1A1A2E] rounded-xl p-3 bg-[#FFF7E8]">Nenhum vizinho detectado. O MikroTik está com discovery ativo (MNDP/LLDP/CDP). Vizinhos só aparecem se o equipamento anunciar; switches/ONU/ISP muitas vezes não anunciam.</div>}
+      </div>
+
       <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Network className="w-4 h-4 text-[#FF5A36]"/>Topologia da rede</div>
         <div className="border-2 border-[#1A1A2E] rounded-xl bg-white p-3 shadow-[2px_2px_0px_#1A1A2E] overflow-auto">
           <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-            <div className="text-[10px] font-mono text-[#4A4A68]">Montada a partir de bridge ports/hosts, ARP, DHCP e Wi‑Fi.</div>
+            <div className="text-[10px] font-mono text-[#4A4A68]">Tempo real (poll 3s). Montada de bridge/ARP/DHCP/Wi‑Fi + vizinhos discovery.</div>
             <div className="flex gap-2">
               <button onClick={()=>{setTopoView('tree'); localStorage.setItem('mikrotik_topo_view','tree');}} className={`px-2 py-1 text-xs font-bold border-2 border-[#1A1A2E] rounded ${topoView==='tree'?'bg-[#FFC857]':'bg-white'}`}>Árvore</button>
               <button onClick={()=>{setTopoView('map'); localStorage.setItem('mikrotik_topo_view','map');}} className={`px-2 py-1 text-xs font-bold border-2 border-[#1A1A2E] rounded ${topoView==='map'?'bg-[#FFC857]':'bg-white'}`}>Mapa/Organizar</button>
@@ -375,6 +417,7 @@ export const MikroTikTab: React.FC = () => {
             </div>
           </div>
           {topology ? (topoView==='map' ? <TopologyMap root={topology} pos={topoPos} onMove={saveTopoPos} /> : <Tree node={topology} />) : <div className="text-xs text-[#4A4A68]">Sem dados de topologia.</div>}
+          <div className="mt-3 text-[10px] font-mono text-[#4A4A68]">Vizinhos: {neighbors.length} | Dispositivos: {devices.length} | Atualizado: {data?.fetchedAt ? new Date(data.fetchedAt).toLocaleTimeString('pt-BR') : '—'}</div>
         </div>
       </div>
 

@@ -5,7 +5,6 @@ export type NavigationTab =
   | 'overview' 
   | 'monitoring' 
   | 'opencode' 
-  | 'browser'
   | 'cameras'
   | 'mikrotik'
   | 'files' 
@@ -629,7 +628,9 @@ export interface MikrotikStatus {
   addresses?: Record<string, string>[]; interfaces?: Record<string, string>[]; ethernet?: Record<string, string>[]; leases?: Record<string, string>[];
   wifi?: Record<string, string>[]; arp?: Record<string, string>[]; dns?: Record<string, string>;
   routes?: Record<string, string>[]; nat?: Record<string, string>[]; firewall?: Record<string, string>[];
-  dhcpServers?: Record<string, string>[]; bridgePorts?: Record<string,string>[]; bridgeHosts?: Record<string,string>[]; services?: Record<string,string>[];
+  dhcpServers?: Record<string, string>[]; dhcpNetworks?: Record<string, string>[]; pools?: Record<string, string>[];
+  bridgePorts?: Record<string,string>[]; bridgeHosts?: Record<string,string>[]; services?: Record<string,string>[];
+  neighbors?: Record<string,string>[]; neighborDiscovery?: Record<string,string>;
   ipv6?: { addresses?: Record<string,string>[]; routes?: Record<string,string>[]; nd?: Record<string,string>[]; ndPrefixes?: Record<string,string>[]; pools?: Record<string,string>[]; settings?: Record<string,string> };
   devices?: any[]; events?: any[]; snapshots?: any[]; fetchedAt?: string;
 }

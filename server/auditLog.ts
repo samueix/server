@@ -12,6 +12,13 @@ export interface AuditEntry {
   details?: string;
   status: 'success' | 'failure' | 'info';
   meta?: Record<string, any>;
+  geo?: {
+    lat?: number;
+    lng?: number;
+    accuracy?: number;
+    source?: 'browser' | 'ip';
+    label?: string;
+  };
 }
 
 const DATA_DIR = path.join(process.cwd(), 'data');

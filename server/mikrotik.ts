@@ -116,10 +116,14 @@ export async function mikrotikGetStatus() {
     const nat = await rosSafe(c, ['/ip/firewall/nat/print']);
     const firewall = await rosSafe(c, ['/ip/firewall/filter/print']);
     const dhcpServers = await rosSafe(c, ['/ip/dhcp-server/print']);
+    const dhcpNetworks = await rosSafe(c, ['/ip/dhcp-server/network/print']);
+    const pools = await rosSafe(c, ['/ip/pool/print']);
     const bridgePorts = await rosSafe(c, ['/interface/bridge/port/print']);
     const bridgeHosts = await rosSafe(c, ['/interface/bridge/host/print']);
     const capsman = await rosSafe(c, ['/caps-man/registration-table/print']);
     const services = await rosSafe(c, ['/ip/service/print']);
+    const neighbors = await rosSafe(c, ['/ip/neighbor/print','=detail']);
+    const neighborDiscovery = await rosSafe(c, ['/ip/neighbor/discovery-settings/print']);
     const ipv6Addresses = await rosSafe(c, ['/ipv6/address/print']);
     const ipv6Routes = await rosSafe(c, ['/ipv6/route/print']);
     const ipv6Nd = await rosSafe(c, ['/ipv6/nd/print']);
@@ -131,8 +135,9 @@ export async function mikrotikGetStatus() {
       identity: rosOne(identity), resource: rosOne(resource), routerboard: rosOne(routerboard),
       addresses: rosRows(addresses), interfaces: rosRows(interfaces), ethernet: rosRows(ethernet), leases: rosRows(leases),
       wifi: [...rosRows(wifi), ...rosRows(capsman)], arp: rosRows(arp), dns: rosOne(dns), routes: rosRows(routes),
-      nat: rosRows(nat), firewall: rosRows(firewall), dhcpServers: rosRows(dhcpServers),
+      nat: rosRows(nat), firewall: rosRows(firewall), dhcpServers: rosRows(dhcpServers), dhcpNetworks: rosRows(dhcpNetworks), pools: rosRows(pools),
       bridgePorts: rosRows(bridgePorts), bridgeHosts: rosRows(bridgeHosts), services: rosRows(services),
+      neighbors: rosRows(neighbors), neighborDiscovery: rosOne(neighborDiscovery),
       ipv6: { addresses: rosRows(ipv6Addresses), routes: rosRows(ipv6Routes), nd: rosRows(ipv6Nd), ndPrefixes: rosRows(ipv6NdPrefix), pools: rosRows(ipv6Pool), settings: rosOne(ipv6Settings) },
       fetchedAt: new Date().toISOString(),
     };

@@ -19,9 +19,12 @@ import {
   Lock,
   Layers,
   Clock,
-  ShieldX
+  ShieldX,
+  MapPinned,
+  LayoutDashboard
 } from 'lucide-react';
 import { getAuthHeaders } from '../../services/authService';
+import { SecurityAccessMap } from './SecurityAccessMap';
 
 interface AttackSource {
   ip: string;
@@ -87,6 +90,7 @@ interface SecurityStatusResponse {
 }
 
 export const SecurityTab: React.FC = () => {
+  const [subTab, setSubTab] = useState<'dashboard' | 'map'>('dashboard');
   const [data, setData] = useState<SecurityStatusResponse | null>(null);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
@@ -225,6 +229,13 @@ export const SecurityTab: React.FC = () => {
 
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
+      <div className="flex items-center gap-2 p-1 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E] w-fit">
+        <button onClick={() => setSubTab('dashboard')} className={`px-3 py-2 rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 ${subTab==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><LayoutDashboard className="w-4 h-4" />Visão Geral</button>
+        <button onClick={() => setSubTab('map')} className={`px-3 py-2 rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 ${subTab==='map'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><MapPinned className="w-4 h-4" />Mapa de Acessos</button>
+      </div>
+      {subTab === 'map' && <SecurityAccessMap />} 
+      {subTab === 'dashboard' && (<>
+
       {/* Banner Principal de Status de Ameaça */}
       <div className={`p-6 rounded-xl border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] transition-all ${
         error
@@ -800,6 +811,7 @@ export const SecurityTab: React.FC = () => {
           </div>
         )}
       </div>
+      </>)}
     </div>
   );
 };

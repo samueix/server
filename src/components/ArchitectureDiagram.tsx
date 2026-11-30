@@ -108,9 +108,9 @@ const NODES: ArchNode[] = [
     summary: 'Administrador acessando o painel via navegador na LAN ou Tailscale.',
     details: [
       'Autentica-se com credenciais de admin/operador em LoginScreen.tsx.',
-      'Pode operar telemetria, DNS, arquivos, Lux/Opencode e navegador remoto.',
+      'Pode operar telemetria, DNS, arquivos, Lux/Opencode e câmeras.',
     ],
-    protocols: 'HTTPS / HTTP / WebSocket',
+    protocols: 'HTTPS / HTTP',
   },
   {
     id: 'nginx',
@@ -124,10 +124,10 @@ const NODES: ArchNode[] = [
     summary: 'Publica o build estático do React/Vite e roteia APIs e WebSockets internos.',
     details: [
       'Serve a SPA compilada em /var/www/server-panel.',
-      'Faz proxy de /api/* e /browser-ws para Node.js em 127.0.0.1:3000.',
+      'Faz proxy de /api/* para Node.js em 127.0.0.1:3000.',
       'Faz proxy de /adguard-api/* para AdGuard Home em 127.0.0.1:8081.',
     ],
-    protocols: 'HTTP/1.1, Upgrade WebSocket, SSE',
+    protocols: 'HTTP/1.1, SSE',
   },
 
   // Dashboard UI (src/)
@@ -267,17 +267,16 @@ const NODES: ArchNode[] = [
     ],
   },
   {
-    id: 'tab_browser',
-    label: 'Navegador & Câmeras IP',
-    file: 'RemoteBrowserTab • CamerasTab',
+    id: 'tab_cameras',
+    label: 'Câmeras IP',
+    file: 'CamerasTab.tsx',
     layer: 'ui',
     x: 40,
     y: 428,
     w: 182,
     h: 64,
-    summary: 'Streaming Chromium remoto (CDP) e câmeras IP RTSP/ONVIF ao vivo sob demanda.',
+    summary: 'Câmeras IP RTSP/ONVIF ao vivo sob demanda.',
     details: [
-      'RemoteBrowserTab abre sessão REST e stream WebSocket (/browser-ws).',
       'CamerasTab exibe MJPEG via ffmpeg, áudio live, controles PTZ ONVIF e status LED/SD.',
     ],
   },
@@ -358,22 +357,7 @@ const NODES: ArchNode[] = [
       'Usa adguardClassifier.ts para categorizar domínios consultados.',
     ],
   },
-  {
-    id: 'svc_browser',
-    label: 'Browser Remoto Client',
-    file: 'browserApi.ts',
-    layer: 'client',
-    x: 40,
-    y: 698,
-    w: 284,
-    h: 64,
-    summary: 'Controla criação/encerramento de sessões e ticket WebSocket do Playwright.',
-    details: [
-      'Chama /api/browser/* com auth headers e abre socket em /browser-ws.',
-      'Transporta frames JPEG/CDP e eventos de mouse/teclado.',
-    ],
-    protocols: 'REST + WebSocket',
-  },
+
   {
     id: 'svc_files_logs',
     label: 'Arquivos & Logs Client',
@@ -392,9 +376,9 @@ const NODES: ArchNode[] = [
 
   // Servidor Node.js (server.ts + server/)
   {
-    id: 'ts_server',
-    label: 'HTTP / SSE / WS Server (:3000)',
-    file: 'server.ts • requireAdminAuth • /api/* • /browser-ws',
+    id: 'ts_api',
+    label: 'HTTP / SSE Server (:3000)',
+    file: 'server.ts • requireAdminAuth • /api/*',
     layer: 'server',
     x: 754,
     y: 164,
@@ -402,10 +386,10 @@ const NODES: ArchNode[] = [
     h: 64,
     summary: 'Núcleo Express em TypeScript rodando na porta 3000 (systemd server-panel.service).',
     details: [
-      'Aplica middleware requireAdminAuth em todas as rotas administrativas (/api/*).',
-      'Expõe REST API, SSE (/api/trace/stream), WebSocket (/browser-ws) e proxy fallback :8000.',
+      'Aplica middleware requireAdminAuth em rotas administrativas (/api/*).',
+      'Expõe REST API, SSE (/api/trace/stream) e proxy fallback :8000.',
     ],
-    protocols: 'Express + ws + SSE',
+    protocols: 'Express + SSE',
   },
   {
     id: 'ts_sys',
@@ -514,17 +498,17 @@ const NODES: ArchNode[] = [
     ],
   },
   {
-    id: 'ts_browser',
-    label: 'CDP, Terminal & Câmeras',
-    file: 'browserSession • terminalRunner • cameras',
+    id: 'ts_runtime',
+    label: 'Terminal & Câmeras',
+    file: 'terminalRunner • cameras • telegramBot',
     layer: 'server',
     x: 1000,
     y: 428,
     w: 280,
     h: 64,
-    summary: 'Gerencia Chromium CDP (/browser-ws), execução bash e streaming RTSP/ONVIF.',
+    summary: 'Gerencia execução bash, streaming RTSP/ONVIF e bot Telegram.',
     details: [
-      'browserSession.ts emite frames JPEG e traduz mouse/teclado; terminalRunner.ts roda comandos admin.',
+      'terminalRunner.ts roda comandos admin com auditoria.',
       'cameras.ts e telegramBot.ts entregam MJPEG/áudio, PTZ ONVIF e notificações no Telegram.',
     ],
   },
@@ -561,9 +545,9 @@ const NODES: ArchNode[] = [
     ],
   },
   {
-    id: 'host_ai_browser',
-    label: 'Opencode, Chromium & ffmpeg',
-    file: 'opencode CLI • Playwright • ffmpeg/ONVIF',
+    id: 'host_ai_media',
+    label: 'Opencode & ffmpeg',
+    file: 'opencode CLI • ffmpeg/ONVIF',
     layer: 'host',
     x: 708,
     y: 702,
@@ -571,7 +555,7 @@ const NODES: ArchNode[] = [
     h: 64,
     summary: 'Executáveis locais acionados sob demanda pelo servidor Node.js.',
     details: [
-      'CLI `opencode` processa prompts; Chromium headless atende o Navegador Remoto.',
+      'CLI `opencode` processa prompts do assistente.',
       'ffmpeg converte RTSP para MJPEG/áudio ao vivo sob demanda para CamerasTab.',
     ],
   },
@@ -631,8 +615,8 @@ const EDGES: ArchEdge[] = [
   {
     id: 'e-nginx-server',
     from: 'nginx',
-    to: 'ts_server',
-    label: 'proxy /api/* & /browser-ws',
+    to: 'ts_api',
+    label: 'proxy /api/*',
     path: 'M 640 56 L 994 56 L 994 164',
     labelX: 816,
     labelY: 46,
@@ -692,7 +676,7 @@ const EDGES: ArchEdge[] = [
   {
     id: 'e-tabs-row4',
     from: 'tab_adguard',
-    to: 'tab_browser',
+    to: 'tab_cameras',
     path: 'M 131 404 L 131 428',
   },
 
@@ -724,15 +708,7 @@ const EDGES: ArchEdge[] = [
     labelX: 486,
     labelY: 560,
   },
-  {
-    id: 'e-browser-client',
-    from: 'tab_browser',
-    to: 'svc_browser',
-    label: 'stream CDP',
-    path: 'M 131 492 L 131 552 L 32 552 L 32 730 L 40 730',
-    labelX: 82,
-    labelY: 552,
-  },
+
   {
     id: 'e-secfiles-client',
     from: 'tab_sec_files',
@@ -752,20 +728,11 @@ const EDGES: ArchEdge[] = [
   {
     id: 'e-api-ts',
     from: 'svc_api',
-    to: 'ts_server',
+    to: 'ts_api',
     label: 'REST /api/* & SSE',
     path: 'M 424 650 L 664 650 L 664 196 L 754 196',
     labelX: 664,
     labelY: 422,
-  },
-  {
-    id: 'e-browser-ts',
-    from: 'svc_browser',
-    to: 'ts_browser',
-    label: 'WS /browser-ws',
-    path: 'M 324 730 L 676 730 L 676 558 L 1140 558 L 1140 492',
-    labelX: 676,
-    labelY: 668,
   },
   {
     id: 'e-api-py',
@@ -856,16 +823,16 @@ const EDGES: ArchEdge[] = [
   {
     id: 'e-opencode-cli',
     from: 'ts_opencode',
-    to: 'host_ai_browser',
+    to: 'host_ai_media',
     label: 'spawn CLI',
     path: 'M 994 404 L 994 606 L 848 606 L 848 702',
     labelX: 922,
     labelY: 552,
   },
   {
-    id: 'e-browser-chromium',
-    from: 'ts_browser',
-    to: 'host_ai_browser',
+    id: 'e-runtime-media',
+    from: 'ts_runtime',
+    to: 'host_ai_media',
     dashed: true,
     path: 'M 1140 492 L 1140 692 L 896 692 L 896 702',
   },
@@ -893,7 +860,7 @@ const MERMAID_SOURCE = `flowchart TD
     adguard_ui["AdGuard DNS & IA\\n[AdGuardHomeTab • AdGuardAiDashboard]"]
     logs_n8n["Logs & Workflows\\n[LogsTab • N8nTab]"]
     opencode_ui["Lux e Opencode\\n[OpencodeTab.tsx]"]
-    browser_ui["Navegador & Câmeras IP\\n[RemoteBrowserTab • CamerasTab]"]
+    cameras_ui["Câmeras IP\\n[CamerasTab.tsx]"]
     sec_files["Arquivos, Seg. & Senhas\\n[FilesTab • SecurityTab • CredentialsTab]"]
     local_ui["Terminal & Docs\\n[CommandsTab • DocumentationTab]"]
   end
@@ -902,12 +869,11 @@ const MERMAID_SOURCE = `flowchart TD
     auth_cli["Auth Client\\n[authService.ts]"]
     api_cli["API Telemetria & Rede\\n[api.ts]"]
     adguard_cli["Clientes AdGuard\\n[adguardService • Direct • Ai • Classifier]"]
-    browser_cli["Browser Remoto Client\\n[browserApi.ts]"]
     files_cli["Arquivos & Logs Client\\n[fileService.ts • logsService.ts]"]
   end
 
   subgraph group_server["Servidor Node.js / Express (server.ts + server/)"]
-    ts_api["HTTP / SSE / WS Server (:3000)\\n[server.ts • requireAdminAuth]"]
+    ts_api["HTTP / SSE Server (:3000)\\n[server.ts • requireAdminAuth]"]
     ts_sys["Sistema, Procs & Wi-Fi\\n[systemMonitor • servicesMonitor • wifiMonitor]"]
     ts_net["Ping, Trace, Logs & MikroTik\\n[pingMonitor • logsMonitor • mikrotik • mikrotikMonitor]"]
     ts_sec["Cofre, Audit & Segurança\\n[credentialsManager • auditLog • securityMonitor]"]
@@ -915,38 +881,36 @@ const MERMAID_SOURCE = `flowchart TD
     ts_opencode["Agente Lux / Opencode\\n[opencode.ts]"]
     ts_db[("SQLite Análises & MikroTik\\n[db.ts]")]
     ts_integ["AdGuard, n8n & Telegram\\n[adguardClient • n8nClient • telegramBot]"]
-    ts_browser["CDP, Terminal & Câmeras\\n[browserSession • terminalRunner • cameras]"]
+    ts_runtime["Terminal & Câmeras\\n[terminalRunner • cameras • telegramBot]"]
   end
 
   subgraph group_host["Host Ubuntu (samuelserver), Daemons & Fallback"]
     linux["Kernel & Daemons Linux\\n[/proc • systemctl • journalctl • ufw • ss]"]
     daemons["AdGuard Home & n8n Docker\\n[AdGuard :53/:8081 • n8n :5678]"]
-    cli_bin["Opencode, Chromium & ffmpeg\\n[opencode • Playwright • RTSP/ONVIF]"]
+    cli_bin["Opencode & ffmpeg\\n[opencode • RTSP/ONVIF]"]
     ext[("Persistência, MikroTik & APIs\\n[data/*.db/*.json • RouterOS 8728 • macvendors]")]
     py_api["FastAPI Fallback Opcional (:8000)\\n[backend/ main.py • auth • monitor • adguard • n8n]"]
   end
 
   operator -->|"HTTPS"| nginx
   nginx -->|"SPA estática"| app
-  nginx -->|"proxy /api/* & /browser-ws"| ts_api
+  nginx -->|"proxy /api/*"| ts_api
   nginx -.->|"proxy /adguard-api/*"| daemons
   app -->|"autentica"| login
   app -->|"cofre"| vault
   login -->|"credenciais"| auth_cli
   overview & network & system -->|"telemetria"| api_cli
   adguard_ui -->|"DNS & IA"| adguard_cli
-  browser_ui -->|"stream CDP"| browser_cli
   sec_files -->|"arquivos/logs"| files_cli
   auth_cli -->|"Bearer"| api_cli
   api_cli -->|"REST /api/* & SSE"| ts_api
-  browser_cli -->|"WS /browser-ws"| ts_browser
   api_cli -.->|"fallback :8000"| py_api
-  ts_api --> ts_sys & ts_net & ts_sec & ts_files & ts_opencode & ts_db & ts_integ & ts_browser
+  ts_api --> ts_sys & ts_net & ts_sec & ts_files & ts_opencode & ts_db & ts_integ & ts_runtime
   ts_opencode -.->|"análises DNS"| ts_db
   ts_sys --> linux
   ts_integ --> daemons
   ts_opencode -->|"spawn CLI"| cli_bin
-  ts_browser -.-> cli_bin
+  ts_runtime -.-> cli_bin
   ts_db -.-> ext`;
 
 export const ArchitectureDiagram: React.FC = () => {

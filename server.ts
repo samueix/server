@@ -67,7 +67,9 @@ import {
   recordPanelFailedLogin, 
   clearSecurityHistory, 
   blockIpInUfw, 
-  unblockIpInUfw 
+  unblockIpInUfw,
+  resolveIpLocation,
+  isValidIp,
 } from './server/securityMonitor.js';
 import { logAudit, getAuditLog, clearAuditLog } from './server/auditLog.js';
 import { testTelegramConnection, getTelegramUpdates, sendTelegramTestMessage, notifyTelegramLoginFailure, notifyTelegramLoginSuccess, notifyTelegramIpBlock } from './server/telegramNotifier.js';
@@ -92,23 +94,11 @@ import {
   getOsInfo 
 } from './server/systemMonitor.js';
 import { getAllMonitoredServices } from './server/servicesMonitor.js';
-import {
-  attachBrowserWebSocket,
-  getBrowserHistory,
-  getBrowserState,
-  issueWsTicket,
-  navigateBrowser,
-  pauseBrowser,
-  resumeBrowser,
-  resetBrowserProfile,
-  forceStopBrowser,
-  startBrowser,
-  stopBrowser,
-  takeScreenshot
-} from './server/browserSession.js';
+
 
 // Configuração dinâmica de porta (Cloud Run injeta PORT), fallback para 3000
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
+const HOST = process.env.HOST || '127.0.0.1';
 
 function timingSafeCompare(a?: string, b?: string): boolean {
   if (!a || !b) return false;
@@ -515,6 +505,96 @@ export function createApp() {
     }
     catch (e:any) { const cached = getMikrotikCached(); if (cached) return res.json({ ...cached, stale:true, error:e?.message }); res.status(500).json({ ok:false, error: e?.message || String(e) }); }
   });
+
+  // Proxy WebUI MikroTik (WebFig) dentro do painel - admin
+  const MIKROTIK_WEBUI_TARGET = () => `http://${process.env.MIKROTIK_HOST || '192.168.100.39'}`;
+  const mkWebUiTokens = new Map<string, number>();
+  const mkWebUiCookie = 'sp_mk_webui';
+  const mkWebUiTokenOk = (req: express.Request) => {
+    const raw = String(req.headers.cookie || '');
+    const m = raw.match(/(?:^|;\s*)sp_mk_webui=([^;]+)/);
+    const tok = m ? decodeURIComponent(m[1]) : '';
+    const exp = mkWebUiTokens.get(tok);
+    if (!tok || !exp) return false;
+    if (Date.now() > exp) { mkWebUiTokens.delete(tok); return false; }
+    return true;
+  };
+  app.use('/api/mikrotik/webui', async (req, res) => {
+    try {
+      applyCors(res, req);
+      if (req.method === 'OPTIONS') return res.status(204).end();
+      let authed = mkWebUiTokenOk(req);
+      if (!authed) {
+        const caller = extractCaller(req);
+        authed = !!caller.authenticated && caller.role === 'admin';
+        if (authed) {
+          const tok = crypto.randomBytes(24).toString('hex');
+          mkWebUiTokens.set(tok, Date.now() + 30 * 60 * 1000);
+          res.setHeader('Set-Cookie', `${mkWebUiCookie}=${encodeURIComponent(tok)}; Path=/api/mikrotik/webui; HttpOnly; SameSite=Lax; Max-Age=1800`);
+          const url = new URL(req.originalUrl, 'http://local');
+          url.searchParams.delete('auth');
+          url.searchParams.delete('token');
+          url.searchParams.delete('authorization');
+          if (String(req.query.auth || req.query.token || req.query.authorization || '')) {
+            return res.redirect(302, url.pathname + (url.search ? url.search : ''));
+          }
+        }
+      }
+      if (!authed) return res.status(401).json({ success:false, error:'Autenticação admin necessária para WebUI MikroTik.' });
+
+      const target = new URL(MIKROTIK_WEBUI_TARGET());
+      const incoming = req.originalUrl.replace(/^\/api\/mikrotik\/webui/, '') || '/';
+      const upstreamUrl = new URL(incoming, target);
+      const headers: Record<string, string> = {};
+      for (const [k, v] of Object.entries(req.headers)) {
+        const lk = k.toLowerCase();
+        if (['host','connection','content-length','accept-encoding','authorization','cookie'].includes(lk)) continue;
+        if (typeof v === 'string') headers[k] = v;
+        else if (Array.isArray(v)) headers[k] = v.join(', ');
+      }
+      headers['host'] = target.host;
+      headers['origin'] = target.origin;
+      headers['referer'] = target.origin + '/';
+
+      const method = req.method.toUpperCase();
+      const body = ['GET','HEAD'].includes(method) ? undefined : await new Promise<Buffer>((resolve) => { const chunks: Buffer[]=[]; req.on('data',c=>chunks.push(Buffer.isBuffer(c)?c:Buffer.from(c))); req.on('end',()=>resolve(Buffer.concat(chunks))); req.on('error',()=>resolve(Buffer.alloc(0))); });
+      const up = await fetch(upstreamUrl.toString(), { method, headers, body: body as any, redirect: 'manual' });
+      const hop = new Set(['content-encoding','transfer-encoding','connection','content-length','content-security-policy','x-frame-options']);
+      res.status(up.status);
+      up.headers.forEach((val, key) => {
+        const lk = key.toLowerCase();
+        if (hop.has(lk)) return;
+        if (lk === 'location') {
+          try {
+            const loc = new URL(val, upstreamUrl);
+            if (loc.host === target.host) {
+              res.setHeader('location', `/api/mikrotik/webui${loc.pathname}${loc.search}${loc.hash}`);
+              return;
+            }
+          } catch {}
+        }
+        if (lk === 'set-cookie') return;
+        res.setHeader(key, val);
+      });
+      res.removeHeader('X-Frame-Options');
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'self'");
+      const ct = String(up.headers.get('content-type') || '');
+      const buf = Buffer.from(await up.arrayBuffer());
+      if (ct.includes('text/html') || ct.includes('text/css') || ct.includes('javascript') || ct.includes('json') || ct.includes('text/plain')) {
+        let text = buf.toString('utf8');
+        // Rewrite absolute RouterOS refs to proxied path
+        text = text.replace(/(href|src|action)=("|')\/(?!\/|api\/mikrotik\/webui)/g, `$1=$2/api/mikrotik/webui/`);
+        text = text.replace(/url\((['"]?)\/(?!\/)/g, `url($1/api/mikrotik/webui/`);
+        text = text.replace(/(['"`])\/(jsproxy|webfig|logo|favicon|img|css|js|master|[a-zA-Z0-9_.-]+\.min\.js|[a-zA-Z0-9_.-]+\.js|[a-zA-Z0-9_.-]+\.css)\b/g, `$1/api/mikrotik/webui/$2`);
+        if (ct) res.setHeader('content-type', ct);
+        return res.send(text);
+      }
+      if (ct) res.setHeader('content-type', ct);
+      res.send(buf);
+    } catch (e: any) {
+      res.status(502).json({ ok: false, error: e?.message || 'Falha ao acessar WebUI MikroTik' });
+    }
+  });
   app.get('/api/mikrotik/test', requireAdminAuth, async (_req, res) => { try { res.json(await mikrotikTestConnection()); } catch (e:any) { res.status(500).json({ ok:false, error: e?.message || String(e) }); } });
   app.post('/api/mikrotik/poll', requireAdminAuth, async (_req,res)=>{ try { res.json({ ok:true, data: await pollMikrotikOnce() }); } catch(e:any){ res.status(500).json({ok:false,error:e?.message||String(e)});} });
   app.get('/api/mikrotik/devices', requireUserOrAdminAuth, (_req,res)=> res.json({ ok:true, devices:listMikrotikDevices() }));
@@ -849,7 +929,15 @@ export function createApp() {
     if (authenticatedUser) {
       // Sucesso: reseta histórico de falhas do IP
       failedLoginAttempts.delete(clientIp);
-      logAudit({ actor: authenticatedUser, role: userRole, ip: clientIp, action: 'login', target: 'panel', details: 'Login bem-sucedido', status: 'success' });
+      let clientGeo: any = undefined;
+      try {
+        const geoHeader = String(req.headers['x-client-geo'] || '');
+        if (geoHeader) {
+          const g = JSON.parse(Buffer.from(geoHeader, 'base64').toString('utf-8'));
+          if (typeof g?.lat === 'number' && typeof g?.lng === 'number') clientGeo = { lat: g.lat, lng: g.lng, accuracy: Number(g.accuracy) || undefined, source: 'browser' };
+        }
+      } catch {}
+      logAudit({ actor: authenticatedUser, role: userRole, ip: clientIp, action: 'login', target: 'panel', details: 'Login bem-sucedido', status: 'success', geo: clientGeo });
       void notifyTelegramLoginSuccess(authenticatedUser, userRole, clientIp);
       return res.json({
         authenticated: true,
@@ -861,6 +949,7 @@ export function createApp() {
 
     // Falha: incrementa contador de tentativas com janela de 5 minutos
     let attemptedUser = 'desconhecido';
+    let clientGeo: any = undefined;
     try {
       if (authHeader && authHeader.startsWith('Basic ')) {
         const decoded = Buffer.from(authHeader.slice(6), 'base64').toString('utf-8');
@@ -869,10 +958,24 @@ export function createApp() {
       } else if (!authHeader && !apiKeyHeader) {
         attemptedUser = 'sem_credenciais';
       }
+      const geoHeader = String(req.headers['x-client-geo'] || '');
+      if (geoHeader) {
+        const g = JSON.parse(Buffer.from(geoHeader, 'base64').toString('utf-8'));
+        if (typeof g?.lat === 'number' && typeof g?.lng === 'number') {
+          clientGeo = { lat: g.lat, lng: g.lng, accuracy: Number(g.accuracy) || undefined, source: 'browser' };
+        }
+      }
     } catch {}
-    recordPanelFailedLogin(clientIp, attemptedUser);
-    logAudit({ actor: attemptedUser, role: 'unknown', ip: clientIp, action: 'login_failed', target: 'panel', details: `Tentativa de login falhou (usuário: ${attemptedUser})`, status: 'failure', meta: { attemptedUser } });
-    void notifyTelegramLoginFailure(clientIp, attemptedUser);
+    recordPanelFailedLogin(clientIp, attemptedUser, clientGeo);
+    logAudit({ actor: attemptedUser, role: 'unknown', ip: clientIp, action: 'login_failed', target: 'panel', details: `Tentativa de login falhou (usuário: ${attemptedUser})`, status: 'failure', meta: { attemptedUser }, geo: clientGeo });
+    void (async () => {
+      let geo: any = clientGeo;
+      if (!(typeof geo?.lat === 'number' && typeof geo?.lon === 'number') && isValidIp(clientIp)) {
+        const g = await resolveIpLocation(clientIp);
+        if (Number.isFinite(g?.lat) && Number.isFinite(g?.lon)) geo = { ...geo, lat: g.lat, lon: g.lon, city: g.city, country: g.country, isp: g.isp };
+      }
+      await notifyTelegramLoginFailure(clientIp, attemptedUser, geo);
+    })();
     if (!rateLimit || now > rateLimit.resetAt) {
       failedLoginAttempts.set(clientIp, { count: 1, resetAt: now + 300000 });
     } else {
@@ -1606,30 +1709,7 @@ export function createApp() {
       }
       const result = await askOpencodeAgent(sessionId || '', prompt, model);
 
-      // Anexa screenshot do navegador remoto quando solicitado (foto/print/tela) ou quando o agente incluir [SCREENSHOT]
-      try {
-        const wants = /(\bfoto\b|\bprint\b|screenshot|captura|printscreen|\btela\b|\bimagem\b|\bscreen\b)/i.test(prompt);
-        const marked = /\[(SCREENSHOT|CAPTURA)\]/i.test(result?.reply?.content || '');
-        if (wants || marked) {
-          try {
-            const buf = await takeScreenshot();
-            if (buf && buf.length > 0) {
-              result.reply.imageDataUrl = `data:image/jpeg;base64,${buf.toString('base64')}`;
-              // remove marcador do texto visível
-              if (result.reply.content) {
-                result.reply.content = result.reply.content.replace(/\s*\[(SCREENSHOT|CAPTURA)\]\s*/gi, '\n').trim();
-              }
-            } else if (wants && result.reply && !/\[SCREENSHOT\]/i.test(result.reply.content || '')) {
-              // sem imagem disponível: mantém resposta do agente
-            }
-          } catch (e: any) {
-            if (wants && result.reply) {
-              const reason = e?.message || 'sessão do navegador remoto inativa';
-              result.reply.content = (result.reply.content || '') + `\n\n[Captura indisponível: ${reason}. Inicie o Navegador Remoto no painel para permitir screenshots.]`;
-            }
-          }
-        }
-      } catch {}
+
 
       return res.json(result);
     } catch (err: any) {
@@ -1666,6 +1746,96 @@ export function createApp() {
         return { ...a, location: loc };
       }));
       return res.json({ attempts: enriched });
+    } catch (err: any) {
+      return res.status(500).json({ error: err.message });
+    }
+  });
+
+  // Eventos de acesso para mapa (login painel + tentativas SSH/ataques + auditoria)
+  app.get('/api/security/access-map', requireAdminAuth, async (req, res) => {
+    try {
+      const hours = Math.min(168, Math.max(1, parseInt(String(req.query.hours || '24'), 10) || 24));
+      const cutoff = Date.now() - hours * 3600_000;
+      const { getSecurityAttackStatus, getPanelFailedAttempts, resolveIpLocation } = await import('./server/securityMonitor.js');
+      const [status, panelFails, audit] = await Promise.all([
+        getSecurityAttackStatus(),
+        Promise.resolve(getPanelFailedAttempts(300)),
+        Promise.resolve(getAuditLog(500)),
+      ]);
+
+      const events: any[] = [];
+
+      for (const a of panelFails) {
+        const ts = Date.parse(a.timestamp);
+        if (!Number.isFinite(ts) || ts < cutoff) continue;
+        const loc = await resolveIpLocation(a.ip).catch(()=>null);
+        const browserGeo = a.geo && typeof a.geo.lat === 'number' && typeof a.geo.lng === 'number';
+        events.push({
+          id: `panel-fail-${a.timestamp}-${a.ip}-${a.user}`,
+          kind: 'panel_login',
+          outcome: 'denied',
+          timestamp: a.timestamp,
+          ip: a.ip,
+          user: a.user,
+          service: 'Painel Web',
+          detail: `Login falhou para usuário "${a.user}"`,
+          lat: browserGeo ? a.geo.lat : loc?.lat,
+          lng: browserGeo ? a.geo.lng : loc?.lon,
+          accuracy: browserGeo ? a.geo.accuracy : undefined,
+          geoSource: browserGeo ? 'browser' : (typeof loc?.lat === 'number' ? 'ip' : 'none'),
+          city: loc?.city, country: loc?.country, isp: loc?.isp, flag: loc?.flag,
+        });
+      }
+
+      for (const e of (audit || [])) {
+        if (e.action !== 'login' && e.action !== 'login_failed') continue;
+        const ts = Date.parse(e.timestamp);
+        if (!Number.isFinite(ts) || ts < cutoff) continue;
+        const g = e.geo;
+        const browserGeo = !!(g && typeof g.lat === 'number' && typeof g.lng === 'number');
+        const loc = await resolveIpLocation(e.ip).catch(()=>null);
+        events.push({
+          id: e.id,
+          kind: 'panel_login',
+          outcome: e.action === 'login' ? 'accepted' : 'denied',
+          timestamp: e.timestamp,
+          ip: e.ip,
+          user: e.actor,
+          service: 'Painel Web',
+          detail: e.details || e.action,
+          lat: browserGeo ? g!.lat : loc?.lat,
+          lng: browserGeo ? g!.lng : loc?.lon,
+          accuracy: browserGeo ? g!.accuracy : undefined,
+          geoSource: browserGeo ? 'browser' : (typeof loc?.lat === 'number' ? 'ip' : 'none'),
+          city: loc?.city, country: loc?.country, isp: loc?.isp, flag: loc?.flag,
+        });
+      }
+
+      for (const s of (status.attackSources || [])) {
+        if (s.service === 'Server Panel Web') continue; // já vem de audit/panelFails
+        const hasCoords = typeof (s as any).lat === 'number' && typeof (s as any).lon === 'number';
+        // attackSources from status don't carry lat/lon in type; resolve again
+        const loc = await resolveIpLocation(s.ip).catch(()=>null);
+        events.push({
+          id: `attack-${s.ip}-${s.service}-${s.lastAttempt}`,
+          kind: s.service.toLowerCase().includes('ssh') ? 'ssh' : s.service.toLowerCase().includes('nginx') ? 'web_scan' : 'other',
+          outcome: s.status === 'bloqueado' ? 'blocked' : 'denied',
+          timestamp: s.lastAttempt,
+          ip: s.ip,
+          user: s.targetUser,
+          service: s.service,
+          detail: `${s.failureReasonLabel || s.status} (${s.count} tentativas)`,
+          lat: loc?.lat, lng: loc?.lon,
+          geoSource: typeof loc?.lat === 'number' ? 'ip' : 'none',
+          city: s.city || loc?.city, country: s.country || loc?.country, isp: s.isp || loc?.isp, flag: s.flag || loc?.flag,
+          count: s.count,
+        });
+      }
+
+      const filtered = events.filter(e => typeof e.lat === 'number' && typeof e.lng === 'number');
+      const missingGeo = events.length - filtered.length;
+      filtered.sort((a,b)=> Date.parse(b.timestamp)-Date.parse(a.timestamp));
+      return res.json({ events: filtered.slice(0, 500), missingGeo, total: events.length, hours });
     } catch (err: any) {
       return res.status(500).json({ error: err.message });
     }
@@ -1920,82 +2090,7 @@ export function createApp() {
   // Cache do host FastAPI que respondeu com sucesso para eliminar latência de probing
   let cachedWorkingBackendBase: string | null = null;
 
-  // ===== Navegador Remoto (Chromium + Playwright/CDP) =====
-  app.get('/api/browser/status', requireAdminAuth, (_req, res) => {
-    res.json({ success: true, state: getBrowserState() });
-  });
 
-  app.post('/api/browser/start', requireAdminAuth, async (_req, res) => {
-    try {
-      const state = await startBrowser();
-      res.json({ success: true, state });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err?.message || 'Falha ao iniciar o navegador.' });
-    }
-  });
-
-  app.post('/api/browser/stop', requireAdminAuth, async (_req, res) => {
-    try {
-      await stopBrowser();
-      res.json({ success: true, state: getBrowserState() });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err?.message || 'Falha ao parar o navegador.' });
-    }
-  });
-
-  app.post('/api/browser/pause', requireAdminAuth, (_req, res) => {
-    res.json({ success: true, state: pauseBrowser() });
-  });
-
-  app.post('/api/browser/resume', requireAdminAuth, (_req, res) => {
-    res.json({ success: true, state: resumeBrowser() });
-  });
-
-  app.post('/api/browser/navigate', requireAdminAuth, async (req, res) => {
-    try {
-      const state = await navigateBrowser(String(req.body?.url || ''));
-      res.json({ success: true, state });
-    } catch (err: any) {
-      res.status(400).json({ success: false, error: err?.message || 'Falha ao navegar.' });
-    }
-  });
-
-  app.get('/api/browser/screenshot', requireAdminAuth, async (_req, res) => {
-    try {
-      const buffer = await takeScreenshot();
-      res.setHeader('Content-Type', 'image/jpeg');
-      res.setHeader('Cache-Control', 'no-store');
-      res.send(buffer);
-    } catch (err: any) {
-      res.status(400).json({ success: false, error: err?.message || 'Falha ao capturar screenshot.' });
-    }
-  });
-
-  app.get('/api/browser/history', requireAdminAuth, (_req, res) => {
-    res.json({ success: true, history: getBrowserHistory() });
-  });
-
-  app.post('/api/browser/ws-ticket', requireAdminAuth, (_req, res) => {
-    res.json({ success: true, ...issueWsTicket() });
-  });
-
-  app.post('/api/browser/reset-profile', requireAdminAuth, async (_req, res) => {
-    try {
-      const state = await resetBrowserProfile();
-      res.json({ success: true, state });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err?.message || 'Falha ao limpar perfil do navegador.' });
-    }
-  });
-
-  app.post('/api/browser/force-stop', requireAdminAuth, async (_req, res) => {
-    try {
-      const state = await forceStopBrowser();
-      res.json({ success: true, state });
-    } catch (err: any) {
-      res.status(500).json({ success: false, error: err?.message || 'Falha ao forçar desligamento do navegador.' });
-    }
-  });
 
   app.get('/api/services', requireUserOrAdminAuth, (_req, res) => {
     const services = getAllMonitoredServices();
@@ -2025,7 +2120,6 @@ export function createApp() {
       '/api/security',
       '/api/telegram',
       '/api/terminal',
-      '/api/browser',
       '/api/mikrotik',
       '/api/cameras'
     ];
@@ -2698,9 +2792,8 @@ export async function startServer() {
   }
 
   return new Promise<any>((resolve) => {
-    const server = app.listen(PORT, '0.0.0.0', () => {
-      console.log(`[AdGuard AI NOC] Servidor iniciado na porta ${PORT} (0.0.0.0:${PORT})`);
-      attachBrowserWebSocket(server);
+    const server = app.listen(PORT, HOST, () => {
+      console.log(`[AdGuard AI NOC] Servidor iniciado em ${HOST}:${PORT}`);
       try { startTelegramBotPolling(); } catch (e) { console.warn('[telegram] falha ao iniciar polling:', e); }
       try { startMikrotikMonitor(15000); } catch (e) { console.warn('[mikrotik] falha ao iniciar monitor:', e); }
       resolve(server);

@@ -14,7 +14,12 @@ import {
   Gamepad2,
   Volume2,
   VolumeX,
-  Lightbulb
+  Lightbulb,
+  ChevronUp,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Square
 } from 'lucide-react';
 import { getAuthHeaders, getAuthQueryParam } from '../../services/authService';
 import { UbuntuRoundelLogo } from '../UbuntuRoundelLogo';
@@ -469,7 +474,7 @@ const CameraCard: React.FC<{
           {/* Viewport do Stream MJPEG */}
           <div
             ref={containerRef}
-            className="relative bg-[#12131F] aspect-video max-h-[58vh] flex items-center justify-center overflow-hidden rounded-lg border-2 border-[#1A1A2E]"
+            className={`relative bg-[#12131F] flex items-center justify-center overflow-hidden border-2 border-[#1A1A2E] ${fullscreen ? 'w-full h-full' : 'aspect-video max-h-[58vh] rounded-lg'}`}
           >
             <img
               ref={imgRef}
@@ -500,7 +505,7 @@ const CameraCard: React.FC<{
                 setAudioErr('Stream de áudio indisponível nesta câmera/codec.');
               }}
             />
-            <div className="absolute left-3 bottom-3 flex items-center gap-2 text-[11px] font-mono font-bold flex-wrap">
+            <div className="absolute left-3 bottom-3 flex items-center gap-2 text-[11px] font-mono font-bold flex-wrap z-10">
               <span className={`px-2.5 py-0.5 rounded-md border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E] ${liveState === 'live' ? 'bg-[#D1FADF] text-[#027A48]' : liveState === 'connecting' ? 'bg-[#FEF0C7] text-[#B54708]' : 'bg-[#FEE4E2] text-[#B42318]'}`}>
                 {liveState === 'live' ? 'AO VIVO' : liveState === 'connecting' ? 'CONECTANDO' : 'ERRO'}
               </span>
@@ -508,6 +513,33 @@ const CameraCard: React.FC<{
               {audioOn && <span className="px-2.5 py-0.5 rounded-md bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E]">ÁUDIO</span>}
               {audioErr && <span className="px-2.5 py-0.5 rounded-md bg-[#FEE4E2] text-[#B42318] border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E]">{audioErr}</span>}
             </div>
+
+            {fullscreen && (
+              <div className="absolute right-4 bottom-4 z-20 select-none touch-none" onClick={(e)=>e.stopPropagation()}>
+                <div className="bg-[#12131F]/75 backdrop-blur-sm border border-white/20 rounded-2xl p-3 shadow-lg">
+                  <div className="text-[10px] font-mono font-bold text-white/80 text-center mb-2">PTZ {ptzSpeed.toFixed(1)}x</div>
+                  <div className="grid grid-cols-3 gap-1.5 w-[168px]">
+                    <div />
+                    <button type="button" aria-label="Mover câmera para cima" title="Cima" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('up');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-xl bg-white/90 hover:bg-[#FFC857] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] flex items-center justify-center cursor-pointer"><ChevronUp className="w-6 h-6" strokeWidth={3} /></button>
+                    <div />
+                    <button type="button" aria-label="Mover câmera para esquerda" title="Esquerda" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('left');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-xl bg-white/90 hover:bg-[#FFC857] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] flex items-center justify-center cursor-pointer"><ChevronLeft className="w-6 h-6" strokeWidth={3} /></button>
+                    <button type="button" aria-label="Parar movimento PTZ" title="Parar" onClick={()=>{ptzHeldRef.current=false; if(moveTimer.current){clearInterval(moveTimer.current); moveTimer.current=null;} void doPtz('stop');}} className="h-12 rounded-xl bg-[#FEE4E2] hover:bg-[#F04438]/30 text-[#B42318] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] flex items-center justify-center cursor-pointer"><Square className="w-5 h-5 fill-current" /></button>
+                    <button type="button" aria-label="Mover câmera para direita" title="Direita" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('right');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-xl bg-white/90 hover:bg-[#FFC857] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] flex items-center justify-center cursor-pointer"><ChevronRight className="w-6 h-6" strokeWidth={3} /></button>
+                    <div />
+                    <button type="button" aria-label="Mover câmera para baixo" title="Baixo" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('down');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-xl bg-white/90 hover:bg-[#FFC857] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] flex items-center justify-center cursor-pointer"><ChevronDown className="w-6 h-6" strokeWidth={3} /></button>
+                    <div />
+                  </div>
+                  <input type="range" min="0.2" max="1" step="0.1" value={ptzSpeed} onChange={(e)=>setPtzSpeed(Number(e.target.value))} aria-label="Velocidade PTZ" className="w-full mt-2 accent-[#FF5A36]" />
+                  <div className="text-[10px] text-white/70 text-center mt-1">Segure para mover</div>
+                </div>
+              </div>
+            )}
+
+            {fullscreen && (
+              <button type="button" onClick={(e)=>{e.stopPropagation(); toggleFullscreen();}} className="absolute top-4 right-4 z-20 w-10 h-10 rounded-lg bg-white/90 hover:bg-[#FFC857] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center cursor-pointer" aria-label="Sair da tela cheia" title="Sair da tela cheia">
+                <Minimize2 className="w-5 h-5" />
+              </button>
+            )}
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
@@ -538,19 +570,19 @@ const CameraCard: React.FC<{
               </div>
               <div className="text-[10px] font-mono font-bold text-[#4A4A68]">{ptzSpeed.toFixed(1)}x</div>
             </div>
-            <div className="grid grid-cols-3 gap-1.5 w-[156px] mx-auto select-none touch-none">
+            <div className="grid grid-cols-3 gap-1.5 w-[168px] mx-auto select-none touch-none">
               <div />
-              <button type="button" aria-label="Mover câmera para cima" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('up');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-11 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] font-bold cursor-pointer">↑</button>
+              <button type="button" aria-label="Mover câmera para cima" title="Cima" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('up');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] text-[#1A1A2E] flex items-center justify-center cursor-pointer"><ChevronUp className="w-6 h-6" strokeWidth={3} /></button>
               <div />
-              <button type="button" aria-label="Mover câmera para esquerda" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('left');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-11 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] font-bold cursor-pointer">←</button>
-              <button type="button" aria-label="Parar movimento PTZ" onClick={(e)=>{e.stopPropagation(); ptzHeldRef.current = false; if (moveTimer.current) { clearInterval(moveTimer.current); moveTimer.current = null; } void doPtz('stop');}} className="h-11 rounded-lg border-2 border-[#1A1A2E] bg-[#FEE4E2] hover:bg-[#F04438]/20 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] font-bold text-[#B42318] cursor-pointer">■</button>
-              <button type="button" aria-label="Mover câmera para direita" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('right');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-11 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] font-bold cursor-pointer">→</button>
+              <button type="button" aria-label="Mover câmera para esquerda" title="Esquerda" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('left');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] text-[#1A1A2E] flex items-center justify-center cursor-pointer"><ChevronLeft className="w-6 h-6" strokeWidth={3} /></button>
+              <button type="button" aria-label="Parar movimento PTZ" title="Parar" onClick={(e)=>{e.stopPropagation(); ptzHeldRef.current = false; if (moveTimer.current) { clearInterval(moveTimer.current); moveTimer.current = null; } void doPtz('stop');}} className="h-12 rounded-lg border-2 border-[#1A1A2E] bg-[#FEE4E2] hover:bg-[#F04438]/20 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] text-[#B42318] flex items-center justify-center cursor-pointer"><Square className="w-5 h-5 fill-current" /></button>
+              <button type="button" aria-label="Mover câmera para direita" title="Direita" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('right');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] text-[#1A1A2E] flex items-center justify-center cursor-pointer"><ChevronRight className="w-6 h-6" strokeWidth={3} /></button>
               <div />
-              <button type="button" aria-label="Mover câmera para baixo" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('down');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-11 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] font-bold cursor-pointer">↓</button>
+              <button type="button" aria-label="Mover câmera para baixo" title="Baixo" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('down');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-lg border-2 border-[#1A1A2E] bg-white hover:bg-[#FFC857]/30 shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] text-[#1A1A2E] flex items-center justify-center cursor-pointer"><ChevronDown className="w-6 h-6" strokeWidth={3} /></button>
               <div />
             </div>
             <input type="range" min="0.2" max="1" step="0.1" value={ptzSpeed} onChange={(e)=>setPtzSpeed(Number(e.target.value))} aria-label="Velocidade PTZ" className="w-full mt-2.5 accent-[#FF5A36]" />
-            <div className="text-[10px] text-[#4A4A68] text-center mt-1">Segure direção; solte para parar.</div>
+            <div className="text-[10px] text-[#4A4A68] text-center mt-1 font-semibold">Segure para mover • solte para parar</div>
           </div>
 
           <div className="bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-xl p-3.5 shadow-[2px_2px_0px_#1A1A2E]">

@@ -52,3 +52,77 @@ export async function renderLineChartPng(opts:{title:string; series:Series[]; la
   labels.forEach((lb,i)=>{ if(i%step!==0 && i!==labels.length-1) return; const x=padL + (labels.length===1?plotW/2:i*(plotW/(labels.length-1))); drawText(buf,W,H,x-10,H-padB+6,lb.slice(0,5),[156,163,175,255],1); });
   return await png(W,H,buf);
 }
+
+export async function renderNetworkTopologyPng(opts: {
+  routerName: string;
+  routerIp: string;
+  wanIp?: string;
+  upstreamIp?: string;
+  upstreamLabel?: string;
+  neighbors?: Array<{ name: string; ip?: string; iface?: string; platform?: string }>;
+  devices: Array<{ name: string; ip?: string; mac?: string; online?: boolean; type?: string; conn?: string }>;
+}): Promise<Buffer> {
+  const devs = opts.devices.slice(0, 24);
+  const nbs = (opts.neighbors || []).slice(0, 8);
+  const cols = Math.max(1, Math.min(6, devs.length || 1));
+  const rows = Math.max(1, Math.ceil((devs.length || 1) / cols));
+  const H = Math.max(760, 430 + rows * 96);
+  const W = 1100;
+  const buf = Buffer.alloc(W * H * 4, 255); for (let i = 3; i < buf.length; i += 4) buf[i] = 255;
+  rect(buf, W, H, 0, 0, W, H, [18, 24, 38, 255]);
+  drawText(buf, W, H, 20, 16, 'TOPOLOGIA DE REDE (TEMPO REAL)', [229,231,235,255], 3);
+  drawText(buf, W, H, 20, 44, `${opts.routerName} - ${opts.routerIp}`.slice(0,70), [156,163,175,255], 2);
+  drawText(buf, W, H, 20, 64, `Gerado: ${new Date().toLocaleString('pt-BR')}`.slice(0,55), [107,114,128,255], 1);
+
+  const cx = Math.floor(W / 2);
+  const box = (x:number,y:number,w:number,h:number,fill:[number,number,number,number],stroke:[number,number,number,number],label:string[],sub?:string[]) => {
+    rect(buf,W,H,x,y,w,h,fill);
+    for(let i=0;i<w;i++){setPx(buf,W,H,x+i,y,stroke);setPx(buf,W,H,x+i,y+h-1,stroke);} 
+    for(let j=0;j<h;j++){setPx(buf,W,H,x,y+j,stroke);setPx(buf,W,H,x+w-1,y+j,stroke);} 
+    label.forEach((t,i)=>drawText(buf,W,H,x+8,y+8+i*14,t.slice(0,20),[229,231,235,255],2));
+    (sub||[]).forEach((t,i)=>drawText(buf,W,H,x+8,y+8+label.length*14+2+i*11,t.slice(0,26),[156,163,175,255],1));
+  };
+
+  const wanY=90, upY=180, rY=290, lanY=420;
+  box(cx-100, wanY, 200, 56, [39,39,42,255], [245,158,11,255], ['INTERNET'], [opts.wanIp||'WAN']);
+  box(cx-130, upY, 260, 68, [63,63,70,255], [251,191,36,255], [opts.upstreamLabel?.slice(0,18)||'UPSTREAM'], [opts.upstreamIp||'gateway']);
+  box(cx-130, rY, 260, 76, [55,65,81,255], [99,102,241,255], [opts.routerName.slice(0,18)||'MIKROTIK'], [opts.routerIp, 'RouterOS']);
+  line(buf,W,H,cx,wanY+56,cx,upY,[100,116,139,255]);
+  line(buf,W,H,cx,upY+68,cx,rY,[100,116,139,255]);
+
+  // Neighbors
+  if (nbs.length) {
+    const nW = 180, nH = 58, gap = 16;
+    const totalNW = nbs.length*nW + (nbs.length-1)*gap;
+    const nStart = Math.max(20, Math.round(cx - totalNW/2));
+    nbs.forEach((n, i) => {
+      const x = nStart + i*(nW+gap), y = 200;
+      line(buf,W,H,cx+130,y+28,x,y+28,[100,116,139,255]);
+      box(x,y,nW,nH,[30,41,59,255],[56,189,248,255],[n.name.slice(0,16)||'VIZINHO'], [n.ip||n.iface||'', n.platform||'']);
+    });
+  } else {
+    drawText(buf,W,H,W-360,210,'SEM VIZINHOS DISCOVERY',[156,163,175,255],1);
+  }
+
+  const bw = 160, bh = 66, gap = 14;
+  const totalW = cols * bw + (cols - 1) * gap;
+  const startX = Math.max(20, Math.round(cx - totalW / 2));
+  const lanBarW = Math.min(W-60, totalW + 40);
+  rect(buf,W,H,Math.round(cx-lanBarW/2),lanY-30,lanBarW,8,[71,85,105,255]);
+  line(buf,W,H,cx,rY+76,cx,lanY-30,[100,116,139,255]);
+
+  devs.forEach((d, i) => {
+    const col = i % cols;
+    const row = Math.floor(i / cols);
+    const x = startX + col * (bw + gap);
+    const y = lanY + row * (bh + 34);
+    const up = x + Math.round(bw/2);
+    line(buf,W,H,up,lanY-26,up,y,[71,85,105,255]);
+    const online = d.online !== false;
+    const stroke: [number,number,number,number] = online ? [34,197,94,255] : [239,68,68,255];
+    const fill: [number,number,number,number] = online ? [30,41,59,255] : [55,28,28,255];
+    box(x,y,bw,bh,fill,stroke,[ (d.name||'device').slice(0,15) ], [ (d.ip||'-').slice(0,20), (d.conn||d.type||'').slice(0,20) ]);
+  });
+  if (!devs.length) drawText(buf,W,H,cx-140,lanY+30,'SEM DISPOSITIVOS NO INVENTARIO',[156,163,175,255],2);
+  return await png(W, H, buf);
+}

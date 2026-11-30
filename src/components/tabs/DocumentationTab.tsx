@@ -117,25 +117,7 @@ const TABS_DOCUMENTATION: DocTab[] = [
     permissions: 'Restrito a administrador.',
     troubleshooting: 'Se falhar, confira OPENCODE_BIN/OPENCODE_MODEL e configuração em /opt/server-panel/.env e server-config.json (não versionados).'
   },
-  {
-    id: 'browser',
-    name: '6. Navegador Remoto',
-    icon: Monitor,
-    summary: 'Sessão de navegador headless controlada pelo painel (Chromium/Playwright).',
-    purpose: 'Permitir navegação/automação remota controlada para tarefas autorizadas no ambiente do servidor.',
-    whatYouCanDo: [
-      'Iniciar/parar/pausar/retomar sessão e navegar por URL.',
-      'Visualizar stream/screenshot e histórico de navegação (conforme UI).',
-      'Interagir com páginas quando a sessão estiver ativa.'
-    ],
-    indicators: [
-      { label: 'Status da sessão', desc: 'Running/stopped, URL/título atuais, clientes conectados e FPS/pausa.' },
-      { label: 'Timeout/recursos', desc: 'Sessão única e sujeita a limites (ex.: inatividade sem clientes) para economizar recursos.' }
-    ],
-    apis: 'GET /api/browser/status, /api/browser/screenshot, /api/browser/history; POST /api/browser/start, /api/browser/stop, /api/browser/pause, /api/browser/resume, /api/browser/navigate, /api/browser/ws-ticket (admin).',
-    permissions: 'Restrito a administrador.',
-    troubleshooting: 'Se não iniciar, valide Chromium/Playwright no host, perfil em /opt/server-panel/data/browser e logs: sudo journalctl -u server-panel -n 120.'
-  },
+
   {
     id: 'cameras',
     name: '7. Câmeras IP',
@@ -461,7 +443,7 @@ export const DocumentationTab: React.FC = () => {
             </div>
             <div className="p-4 rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] space-y-2">
               <h3 className="font-bold text-sm flex items-center gap-2"><Network className="w-4 h-4 text-[#12B76A]" />Proxy e integrações</h3>
-              <p className="text-[#4A4A68] leading-relaxed">Nginx publica o painel e faz proxy de <code className="font-mono text-[#1A1A2E]">/api/</code>, <code className="font-mono text-[#1A1A2E]">/ws</code>, <code className="font-mono text-[#1A1A2E]">/browser-ws</code> para <code className="font-mono text-[#1A1A2E]">127.0.0.1:3000</code> e <code className="font-mono text-[#1A1A2E]">/adguard-api/</code> para <code className="font-mono text-[#1A1A2E]">127.0.0.1:8081</code>. AdGuard Home em :53/:8081; n8n em container Docker (host :5678).</p>
+              <p className="text-[#4A4A68] leading-relaxed">Nginx publica o painel e faz proxy de <code className="font-mono text-[#1A1A2E]">/api/</code> para <code className="font-mono text-[#1A1A2E]">127.0.0.1:3000</code> e <code className="font-mono text-[#1A1A2E]">/adguard-api/</code> para <code className="font-mono text-[#1A1A2E]">127.0.0.1:8081</code>. AdGuard Home em :53/:8081; n8n em container Docker (host :5678).</p>
             </div>
           </div>
           <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] space-y-3">

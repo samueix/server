@@ -4,6 +4,7 @@ import { getServerConfig, saveServerConfig } from './credentialsManager.js';
 import {
   sendTelegramMessage,
   sendTelegramPhoto,
+  sendTelegramLocation,
   editTelegramMessageText,
   deleteTelegramMessage,
   answerTelegramCallbackQuery,
@@ -12,7 +13,6 @@ import {
   type InlineKeyboardButton,
   type InlineKeyboardMarkup,
 } from './telegramNotifier.js';
-import { takeScreenshot, getBrowserState, startBrowser, navigateBrowser, browserClickSelector, browserTypeText, browserPressKey, browserWait, browserGetInfo, browserEval } from './browserSession.js';
 import { getCameraStatus, cameraPtz, createCameraLiveToken } from './cameras.js';
 import { askOpencodeAgent, listOpencodeModels } from './opencode.js';
 import { getFullSystemSnapshot, getProcessesList } from './systemMonitor.js';
@@ -21,7 +21,7 @@ import { getSecurityAttackStatus } from './securityMonitor.js';
 import { mikrotikGetStatus, mikrotikGetBandwidth, mikrotikRunPing, mikrotikTraceroute, mikrotikDnsLookup, mikrotikGetDnsSettings, mikrotikSetDnsServers, mikrotikGetLogs, mikrotikBlockDevice, mikrotikUnblockDevice, mikrotikMakeLeaseStatic } from './mikrotik.js';
 import { listMikrotikDevices, listMikrotikEvents } from './db.js';
 import { getMetricsHistory } from './metricsHistory.js';
-import { renderLineChartPng } from './chartImage.js';
+import { renderLineChartPng, renderNetworkTopologyPng } from './chartImage.js';
 import { fetchAdGuardStats, fetchAdGuardQueryLog, setAdGuardDomainBlocked } from './adguardClient.js';
 import { execFile, spawn } from 'child_process';
 import dns from 'dns';
@@ -181,7 +181,7 @@ function mainMenuKeyboard(): InlineKeyboardMarkup {
         { text: '🧭 Trace', callback_data: 'act:trace' },
       ],
       [
-        { text: '📸 Browser', callback_data: 'act:print' },
+        { text: '🗺️ Topologia', callback_data: 'act:topology' },
         { text: '📷 Câmeras/PTZ', callback_data: 'act:camera' },
       ],
       [
@@ -663,6 +663,30 @@ async function buildDiskText(): Promise<string> {
   }
 }
 
+async function buildPrintText(): Promise<string> {
+  try {
+    const s: any = getFullSystemSnapshot();
+    const cpu = s?.cpu || {};
+    const mem = s?.memory?.ram || s?.memory || {};
+    const disk = s?.disk?.root || s?.disk?.[0] || {};
+    const up = s?.uptime?.uptime_human || 'N/D';
+    const temp = s?.temperature?.disponivel ? `${fmtNum(s.temperature.temperatura_c, 0)}°C` : 'N/D';
+    const ip = s?.network?.primary_ip || 'N/D';
+    return [
+      '🖨 <b>Print Rápido do Sistema</b>',
+      '',
+      `• <b>Uptime:</b> ${escapeHtml(up)}`,
+      `• <b>CPU:</b> ${fmtNum(cpu.uso_percentual ?? cpu.usage_percent)}% | <b>Temp:</b> ${escapeHtml(temp)}`,
+      `• <b>RAM:</b> ${fmtNum(mem.uso_percentual ?? mem.usage_percent)}%`,
+      `• <b>Disco:</b> ${fmtNum(disk.uso_percentual ?? disk.usage_percent)}%`,
+      `• <b>IP:</b> <code>${escapeHtml(ip)}</code>`,
+      `• <b>Gerado:</b> ${new Date().toLocaleString('pt-BR')}`,
+    ].join('\n');
+  } catch (e: any) {
+    return `❌ Erro ao gerar resumo: ${escapeHtml(e?.message || e)}`;
+  }
+}
+
 async function buildAccessText(): Promise<string> {
   try {
     const s: any = getFullSystemSnapshot();
@@ -716,117 +740,7 @@ async function buildDockerText(): Promise<string> {
   }
 }
 
-function wantsScreenshot(text: string): boolean {
-  return /\b(foto|print|screenshot|captura|printscreen|tela|imagem|screen)\b/i.test(text || '');
-}
 
-function stripScreenshotMarker(text: string): string {
-  return String(text || '')
-    .replace(/\[+SCREENSHOT(?:\s*\|\s*CAPTURA)?\]+/gi, '')
-    .replace(/\[+CAPTURA\]+/gi, '')
-    .trim();
-}
-
-function extractBrowserTarget(text: string): string | null {
-  const raw = String(text || '');
-  const m = raw.match(/https?:\/\/[^\s<>"')\]]+/i);
-  if (m) return m[0];
-  const t = raw.toLowerCase();
-  const map: Array<[RegExp, string]> = [
-    [/\byoutube\b|\byt\b/, 'https://www.youtube.com/'],
-    [/\bgoogle\b/, 'https://www.google.com/'],
-    [/\bgithub\b/, 'https://github.com/'],
-    [/\bwhatsapp\b/, 'https://web.whatsapp.com/'],
-    [/\bgmail\b/, 'https://mail.google.com/'],
-    [/\bchatgpt\b|\bopenai\b/, 'https://chatgpt.com/'],
-    [/\bfacebook\b/, 'https://www.facebook.com/'],
-    [/\binstagram\b/, 'https://www.instagram.com/'],
-    [/\btwitter\b|\bx\.com\b/, 'https://x.com/'],
-  ];
-  for (const [re, url] of map) if (re.test(t)) return url;
-  // generic subject: "foto do X", "print de X" -> search images
-  const subj = raw
-    .replace(/^(manda|me manda|envia|tira|faz|mostra|quero|ver)\b/ig, ' ')
-    .replace(/\b(uma|um|o|a|do|da|de|no|na|agora|pra mim|por favor|pfv|favor)\b/ig, ' ')
-    .replace(/\b(foto|print|screenshot|captura|printscreen|tela|imagem|screen)\b/ig, ' ')
-    .replace(/\s+/g, ' ').trim();
-  if (subj && subj.length >= 2 && subj.length <= 80) {
-    return 'https://www.bing.com/images/search?q=' + encodeURIComponent(subj) + '&setlang=pt-br&first=1';
-  }
-  return null;
-}
-
-async function trySendBrowserScreenshot(
-  chatId: string,
-  caption?: string,
-  replyMarkup?: InlineKeyboardMarkup,
-  requestedText?: string
-): Promise<{ ok: boolean; message?: string }> {
-  try {
-    let state = getBrowserState();
-    const targetUrl = extractBrowserTarget(requestedText || caption || '');
-    if (!state || (state.status !== 'running' && state.status !== 'paused')) {
-      try {
-        await sendTelegramMessage('🌐 Iniciando navegador remoto...', { chatId });
-        await startBrowser();
-        state = getBrowserState();
-      } catch (e: any) {
-        return { ok: false, message: `Não consegui iniciar o navegador remoto: ${e?.message || e}` };
-      }
-    }
-
-    if (targetUrl) {
-      try {
-        const cur = (getBrowserState().url || '').toLowerCase().replace(/\/$/, '');
-        const tgt = targetUrl.toLowerCase().replace(/\/$/, '');
-        const sameSite = cur === tgt || cur.startsWith(tgt + '/') || cur.startsWith(tgt);
-        if (!sameSite) {
-          await sendTelegramMessage(`🔎 Abrindo ${targetUrl} ...`, { chatId });
-          await navigateBrowser(targetUrl);
-          await new Promise(r => setTimeout(r, 3000));
-        }
-      } catch (e: any) {
-        return { ok: false, message: `Navegador ativo, mas falha ao abrir ${targetUrl}: ${e?.message || e}` };
-      }
-    }
-
-    state = getBrowserState();
-    if (!state?.url || state.url === 'about:blank') {
-      const fallback = targetUrl || 'https://www.google.com/';
-      try {
-        await navigateBrowser(fallback);
-        await new Promise(r => setTimeout(r, 3000));
-      } catch {}
-    }
-
-    // dismiss common consent/overlay popups best-effort
-    try {
-      const { browserEval } = await import('./browserSession.js');
-      await browserEval(`() => {
-        const clickByText = (re) => {
-          const els = Array.from(document.querySelectorAll('button,a,[role="button"]'));
-          const el = els.find(e => re.test((e.innerText||e.textContent||'').trim()));
-          if (el) { el.click(); return true; }
-          return false;
-        };
-        clickByText(/aceitar|accept|concordo|agree|got it|ok/i);
-        document.querySelector('#bnp_btn_accept,#bnp_close_link')?.click?.();
-        return true;
-      }`).catch(()=>{});
-      await new Promise(r=>setTimeout(r,1200));
-    } catch {}
-    const buf = await takeScreenshot();
-    if (!buf || !buf.length) return { ok: false, message: 'Não foi possível capturar a tela (imagem vazia).' };
-    const st2 = getBrowserState();
-    const cap = (caption || `📸 ${st2.title || st2.url || 'navegador remoto'}`).slice(0, 1024);
-    const sent = await sendTelegramPhoto(buf, cap, { chatId, replyMarkup });
-    if (!sent.ok) return { ok: false, message: sent.error || 'Falha ao enviar foto no Telegram.' };
-    return { ok: true };
-  } catch (e: any) {
-    const msg = e?.message || String(e);
-    return { ok: false, message: `Não consegui capturar a tela: ${msg}` };
-  }
-}
 
 function mikrotikMenuKeyboard(): InlineKeyboardMarkup {
   return {
@@ -994,6 +908,38 @@ async function sendBlocksChart(chatId: string): Promise<void> {
   } catch (e:any) {
     console.warn('[telegramBot] blocks chart error', e?.message||e);
     try { await sendTelegramMessage(`❌ Erro gráfico bloqueios: ${escapeHtml(String(e?.message||e)).slice(0,300)}`, { chatId, parseMode:'HTML', replyMarkup: reportFooterKeyboard('act:seguranca') }); } catch {}
+  }
+}
+
+async function sendTopologyToTelegram(chatId: string, editMessageId?: number): Promise<void> {
+  try {
+    const live: any = await mikrotikGetStatus();
+    const devices = (listMikrotikDevices() as any[]).slice(0, 24).map(d => ({
+      name: d.nickname || d.hostname || d.mac || d.ip || 'device',
+      ip: d.ip || d.last_ip || '',
+      mac: d.mac || '',
+      online: Number(d.online) === 1,
+      type: d.device_type || '',
+      conn: d.connection || d.interface || '',
+    }));
+    const wan = (live.addresses || []).find((a:any)=>a.interface==='ether1')?.address || '';
+    const upstreamIp = (live.routes || []).find((r:any)=>r['dst-address']==='0.0.0.0/0')?.gateway || '192.168.100.1';
+    const neighbors = (live.neighbors || []).map((n:any)=>({ name: n.identity || n['mac-address'] || 'vizinho', ip: n.address || '', iface: n.interface || '', platform: n.platform || '' }));
+    const png = await renderNetworkTopologyPng({
+      routerName: live.identity?.name || 'MikroTik',
+      routerIp: live.host || process.env.MIKROTIK_HOST || '192.168.100.39',
+      wanIp: wan,
+      upstreamIp,
+      upstreamLabel: 'UPSTREAM',
+      neighbors,
+      devices,
+    });
+    const caption = `🗺️ <b>Topologia da Rede (tempo real)</b>\n${escapeHtml(live.identity?.name||'MikroTik')} • ${devices.length} dispositivos • ${neighbors.length} vizinhos\nGerado: ${new Date().toLocaleString('pt-BR')}`;
+    const markup: InlineKeyboardMarkup = { inline_keyboard: [[{ text:'🔄 Atualizar', callback_data:'act:topology' }, { text:'⬅️ Menu', callback_data:'act:menu' }]] };
+    const sent = await sendTelegramPhoto(png, caption, { chatId, parseMode:'HTML', replyMarkup: markup });
+    if (!sent.ok) await sendTelegramMessage(`❌ Não consegui enviar topologia: ${escapeHtml(sent.error||'erro')}`, { chatId, parseMode:'HTML', replyMarkup: markup });
+  } catch (e:any) {
+    await sendTelegramMessage(`❌ Erro topologia: ${escapeHtml(e?.message||e)}`, { chatId, parseMode:'HTML', replyMarkup: { inline_keyboard:[[{text:'⬅️ Menu',callback_data:'act:menu'}]] } });
   }
 }
 
@@ -1189,96 +1135,14 @@ async function sendOrEditReport(
 }
 
 
-async function performYouTubePlay(requestText: string): Promise<{ ok: boolean; message: string; finalUrl?: string; title?: string }> {
-  const qMatch = requestText.match(/(?:m[uú]sica|video|v[ií]deo|toca|tocar|coloca|p[õo]e|abre)\s+(?:do\s+|da\s+|de\s+)?(.+)/i);
-  let query = qMatch ? qMatch[1] : requestText;
-  query = query.replace(/\b(no youtube|youtube|manda|uma foto|print|screenshot|abre|abrir|toca|tocar|coloca|p[õo]e)\b/gi, ' ')
-               .replace(/\s+/g, ' ').trim();
-  if (/sal\b.*matu[eê]/i.test(requestText)) query = 'Sal Matuê';
-  if (!query) query = requestText.trim().slice(0, 80);
 
-  try {
-    const st = getBrowserState();
-    if (!st || (st.status !== 'running' && st.status !== 'paused')) {
-      await startBrowser();
-    }
-    const searchUrl = 'https://www.youtube.com/results?search_query=' + encodeURIComponent(query);
-    await navigateBrowser(searchUrl);
-    await browserWait(3000);
-
-    const clicked = await browserEval(`() => {
-      const isVisible = (el) => !!el && (el.offsetParent !== null || el.getClientRects().length > 0);
-      const selectors = [
-        'ytd-video-renderer a#video-title',
-        'ytd-video-renderer a#thumbnail',
-        'a#video-title.yt-simple-endpoint',
-        'ytd-rich-item-renderer a#thumbnail',
-        'ytd-playlist-renderer a#video-title'
-      ];
-      for (const sel of selectors) {
-        const el = Array.from(document.querySelectorAll(sel)).find(isVisible);
-        if (el) { el.scrollIntoView({block:'center'}); el.click(); return sel; }
-      }
-      const a = Array.from(document.querySelectorAll('a[href*="/watch"]')).find(isVisible);
-      if (a) { a.click(); return 'a[href*=/watch]'; }
-      return null;
-    }`);
-    if (!clicked) {
-      const info = await browserGetInfo().catch(()=>({url:'',title:''}));
-      return { ok:false, message:`Não encontrei resultado clicável para "${query}" no YouTube.`, finalUrl: info.url, title: info.title };
-    }
-    await browserWait(4500);
-    await browserEval(`() => {
-      const clickText = (re) => {
-        const nodes = Array.from(document.querySelectorAll('button, tp-yt-paper-button, yt-button-shape button, [role="button"]'));
-        const el = nodes.find(b => re.test((b.textContent||'').trim()));
-        if (el) { el.click(); return true; }
-        return false;
-      };
-      clickText(/accept|aceitar|agree|concordo|i agree/i);
-      const play = document.querySelector('button.ytp-play-button');
-      if (play) { const label = (play.getAttribute('aria-label')||'').toLowerCase(); if (label.includes('play') || label.includes('reproduzir')) play.click(); }
-      const video = document.querySelector('video');
-      if (video && video.paused) { video.muted = true; video.play().catch(()=>{}); }
-      return true;
-    }`).catch(()=>{});
-    await browserWait(1500);
-    const info = await browserGetInfo().catch(()=>({url:'',title:''}));
-    return { ok:true, message:`Abri o YouTube e tentei tocar "${query}".`, finalUrl: info.url, title: info.title };
-  } catch (e:any) {
-    return { ok:false, message:`Falha ao controlar navegador: ${e?.message || e}` };
-  }
-}
 async function handleAiMessage(chatId: string, text: string): Promise<void> {
   const model = getEffectiveAiModel(chatId);
   const st = getState(chatId);
   st.mode = 'ai';
-  const screenshotRequested = wantsScreenshot(text);
-  const browserActionRequested = /\b(abrir|abre|toca|tocar|coloca|p[õo]e|pesquisa|buscar|navega|navegar|entra no|acessa|vai no|clique|clicar)\b/i.test(text)
-    && /\b(youtube|site|p[áa]gina|google|navegador|browser|link|http|www\.|m[uú]sica|video|v[ií]deo)\b/i.test(text);
-  const browserScreenshotRequested = screenshotRequested && !/\b(status|servi[cç]os?|seguran[cç]a|processos|rede|disco|docker|logs?)\b/i.test(text);
   let placeholderMsgId: number | undefined;
 
   try {
-    if (browserActionRequested) {
-      await sendTelegramMessage('🌐 Executando ação no navegador remoto...', { chatId });
-      const action = await performYouTubePlay(text);
-      const shot = await trySendBrowserScreenshot(chatId, (action.ok ? '✅ ' : '⚠️ ') + action.message + (action.finalUrl ? `\n${action.finalUrl}` : ''), undefined, text);
-      if (!shot.ok) {
-        await sendTelegramMessage((action.ok ? action.message : action.message) + `\n\n📷 ${shot.message || 'Sem captura.'}`, { chatId });
-      } else if (!action.ok) {
-        await sendTelegramMessage(action.message, { chatId });
-      }
-      return;
-    }
-
-    if (browserScreenshotRequested) {
-      const shot = await trySendBrowserScreenshot(chatId, undefined, undefined, text);
-      if (!shot.ok) {
-        await sendTelegramMessage(`📷 ${shot.message || 'Não consegui capturar a tela.'}`, { chatId });
-      }
-      return;
-    }
 
     const pending = await sendTelegramMessage(`⏳ Consultando IA (<code>${escapeHtml(model)}</code>)...`, {
       chatId,
@@ -1304,32 +1168,7 @@ async function handleAiMessage(chatId: string, text: string): Promise<void> {
     }
     persistState();
 
-    const wantsByReply = /\[+SCREENSHOT(?:\s*\|\s*CAPTURA)?\]+/i.test(reply) || /\[+CAPTURA\]+/i.test(reply);
-    reply = stripScreenshotMarker(reply);
-
     const footerMarkup = aiModeKeyboard();
-
-    if (screenshotRequested || wantsByReply) {
-      const captionBase =
-        reply && reply.length <= 900 ? reply : reply ? reply.slice(0, 900) + '…' : undefined;
-      const shot = await trySendBrowserScreenshot(chatId, captionBase, footerMarkup);
-      if (shot.ok) {
-        if (placeholderMsgId) {
-          await deleteTelegramMessage(chatId, placeholderMsgId);
-        }
-        if (reply.length > 900) {
-          await sendTelegramMessage(reply.slice(0, 3500) + (reply.length > 3500 ? '\n...[resposta truncada]' : ''), {
-            chatId,
-            replyMarkup: footerMarkup,
-          });
-        }
-        return;
-      } else if (screenshotRequested) {
-        const extra = shot.message ? `\n\n📷 ${shot.message}` : '';
-        reply = (reply || 'Aqui está o que posso informar.') + extra;
-      }
-    }
-
     const finalText = (reply || 'Sem resposta.').slice(0, 3900) + (reply.length > 3900 ? '\n...[resposta truncada]' : '');
     if (placeholderMsgId) {
       const edited = await editTelegramMessageText(chatId, placeholderMsgId, finalText, {
@@ -1421,7 +1260,7 @@ async function handleAction(
     return updated ? {} : { toast: 'Serviços já estão atualizados.' };
   }
   if (action === 'act:seguranca') {
-    const updated = await sendOrEditReport(chatId, 'act:seguranca', buildSecurityText, editMessageId, { extra:[{text:'📈 Bloqueios', callback_data:'chart:blocks'},{text:'🧱 AdGuard', callback_data:'ag:menu'}] });
+    const updated = await sendOrEditReport(chatId, 'act:seguranca', buildSecurityText, editMessageId, { extra:[{text:'📈 Bloqueios', callback_data:'chart:blocks'}] });
     return updated ? {} : { toast: 'Segurança já está atualizada.' };
   }
   if (action === 'act:processos') {
@@ -1480,9 +1319,12 @@ async function handleAction(
   }
 
   if (action === 'act:print') {
-    const markup: InlineKeyboardMarkup = { inline_keyboard: [[{ text: '📸 Nova Captura', callback_data: 'act:print' }, { text: '⬅️ Voltar ao Menu', callback_data: 'act:menu' }]] };
-    const shot = await trySendBrowserScreenshot(chatId, undefined, markup);
-    if (!shot.ok) await sendTelegramMessage(`📷 ${escapeHtml(shot.message || 'Navegador remoto indisponível.')}`, { chatId, parseMode: 'HTML', replyMarkup: reportFooterKeyboard('act:print') });
+    const text = await buildPrintText();
+    await sendTelegramMessage(text, { chatId, parseMode: 'HTML', replyMarkup: reportFooterKeyboard('act:print') });
+    return {};
+  }
+  if (action === 'act:topology') {
+    await sendTopologyToTelegram(chatId, editMessageId);
     return {};
   }
   if (action === 'act:camera') { await sendCameraMenu(chatId, editMessageId); return {}; }
@@ -1658,6 +1500,10 @@ async function handleCommand(chatId: string, raw: string): Promise<void> {
     await handleAction(chatId, 'act:print');
     return;
   }
+  if (lower === '/topologia' || lower === 'topologia' || lower === '/topology' || lower === 'topology' || lower === 'mapa' || lower === '/mapa') {
+    await handleAction(chatId, 'act:topology');
+    return;
+  }
   if (lower === '/camera' || lower === 'camera' || lower === 'câmera' || lower === 'foto camera' || lower === 'foto câmera') {
     await handleAction(chatId, 'act:camera');
     return;
@@ -1665,22 +1511,7 @@ async function handleCommand(chatId: string, raw: string): Promise<void> {
   if (lower === '/mikrotik' || lower === 'mikrotik' || lower === 'mikrotik status') { await handleAction(chatId, 'act:mikrotik'); return; }
 
   // Intenções rápidas no modo menu (evita ecoar mensagem sem ação)
-  if (/\b(desliga|desligar|encerra|encerrar|parar|fechar)\b.*\b(navegador|browser|chromium)\b/i.test(text)) {
-    const r = await (await import('./browserSession.js')).forceStopBrowser();
-    await sendTelegramMessage(`✅ Navegador remoto desligado. Status: <b>${escapeHtml(r.status)}</b>`, {
-      chatId, parseMode: 'HTML', replyMarkup: reportFooterKeyboard('act:print')
-    });
-    return;
-  }
-  if (wantsScreenshot(text)) {
-    const shot = await trySendBrowserScreenshot(chatId, undefined, reportFooterKeyboard('act:print'), text);
-    if (!shot.ok) {
-      await sendTelegramMessage(`📷 ${escapeHtml(shot.message || 'Não consegui capturar a tela.')}`, {
-        chatId, parseMode: 'HTML', replyMarkup: reportFooterKeyboard('act:print')
-      });
-    }
-    return;
-  }
+
 
   // Se usuário escolheu digitar IP/host para ping/trace
   if (st.pendingNetTool) {
@@ -1795,7 +1626,7 @@ async function processUpdate(update: any) {
     const data = typeof cb.data === 'string' ? cb.data : '';
     const messageId = typeof cb.message?.message_id === 'number' ? cb.message.message_id : undefined;
     const isSlowAction =
-      data === 'act:models' || data === 'act:print' || data === 'act:docker' || data === 'act:seguranca' ||
+      data === 'act:models' || data === 'act:print' || data === 'act:docker' || data === 'act:seguranca' || data === 'act:topology' ||
       data.startsWith('chart:') || data.startsWith('mk:') || data.startsWith('cam:');
     if (isSlowAction) {
       await answerTelegramCallbackQuery(cb.id, { text: '⏳...' });

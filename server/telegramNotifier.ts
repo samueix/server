@@ -204,12 +204,27 @@ function nowBR(): string {
   return new Date().toLocaleString('pt-BR');
 }
 
-export async function notifyTelegramLoginFailure(ip: string, attemptedUser: string): Promise<void> {
+export async function notifyTelegramLoginFailure(
+  ip: string,
+  attemptedUser: string,
+  geo?: { country?: string; city?: string; isp?: string; lat?: number; lon?: number }
+): Promise<void> {
   try {
     const c = getTelegramConfig();
     if (!c.enabled || !c.notifyOnLoginFailure || !isTelegramReady()) return;
-    const text = `⚠️ Falha de login no Server Panel\nUsuário tentado: ${attemptedUser}\nIP: ${ip}\nHorário: ${nowBR()}`;
-    await sendTelegramMessage(text);
+    const where = [geo?.city, geo?.country].filter(Boolean).join(', ');
+    const lines = [
+      `⚠️ <b>Tentativa de login/invasão no Server Panel</b>`,
+      `Usuário tentado: <code>${String(attemptedUser || '').replace(/[<&>]/g, '')}</code>`,
+      `IP: <code>${String(ip || '').replace(/[<&>]/g, '')}</code>`,
+      ...(where ? [`Localização: ${where}`] : []),
+      ...(geo?.isp ? [`ISP: ${geo.isp}`] : []),
+      `Horário: ${nowBR()}`,
+    ];
+    await sendTelegramMessage(lines.join('\n'), { parseMode: 'HTML' });
+    if (Number.isFinite(geo?.lat) && Number.isFinite(geo?.lon)) {
+      await sendTelegramLocation(Number(geo?.lat), Number(geo?.lon));
+    }
   } catch {}
 }
 
@@ -249,7 +264,7 @@ export async function sendTelegramPhoto(
     form.append('chat_id', chatId);
     const bytes = new Uint8Array(photo.length);
     bytes.set(photo);
-    form.append('photo', new Blob([bytes], { type: 'image/jpeg' }), 'screenshot.jpg');
+    form.append('photo', new Blob([bytes], { type: 'image/jpeg' }), 'image.jpg');
     if (caption) form.append('caption', caption.slice(0, 1024));
     if (opts?.parseMode) form.append('parse_mode', opts.parseMode);
     if (opts?.replyMarkup) form.append('reply_markup', JSON.stringify(opts.replyMarkup));
@@ -267,4 +282,20 @@ export async function sendTelegramPhoto(
   } catch (err: any) {
     return { ok: false, error: err?.message || 'Falha ao enviar foto no Telegram.' };
   }
+}
+
+export async function sendTelegramLocation(
+  latitude: number,
+  longitude: number,
+  opts?: { chatId?: string; replyMarkup?: InlineKeyboardMarkup }
+): Promise<TelegramResult> {
+  const c = getTelegramConfig();
+  if (!c.enabled) return { ok: false, skipped: true, error: 'Telegram desabilitado.' };
+  if (!c.botToken) return { ok: false, skipped: true, error: 'Bot token não configurado.' };
+  const chatId = (opts?.chatId || c.chatId || '').trim();
+  if (!chatId) return { ok: false, skipped: true, error: 'Chat ID não configurado.' };
+  if (!Number.isFinite(latitude) || !Number.isFinite(longitude)) return { ok: false, error: 'Coordenadas inválidas.' };
+  const payload: Record<string, any> = { chat_id: chatId, latitude, longitude };
+  if (opts?.replyMarkup) payload.reply_markup = opts.replyMarkup;
+  return telegramApi('sendLocation', c.botToken, payload);
 }

@@ -75,16 +75,15 @@ export interface SecurityStatusResponse {
 }
 
 // Armazena falhas de autenticação do próprio painel em memória
-let panelFailedAttempts: { ip: string; user: string; timestamp: Date }[] = [];
+let panelFailedAttempts: { ip: string; user: string; timestamp: Date; geo?: { lat?: number; lng?: number; accuracy?: number; source?: 'browser' | 'ip'; label?: string } }[] = [];
 let historyClearedAt: Date | null = null;
 
-export function getPanelFailedAttempts(limit = 100): { ip: string; user: string; timestamp: string; timestampMs: number }[] {
-  const list = panelFailedAttempts.slice(0, limit).map(a => ({ ip: a.ip, user: a.user, timestamp: a.timestamp.toISOString(), timestampMs: a.timestamp.getTime() }));
-  return list;
+export function getPanelFailedAttempts(limit = 100): { ip: string; user: string; timestamp: string; timestampMs: number; geo?: any }[] {
+  return panelFailedAttempts.slice(0, limit).map(a => ({ ip: a.ip, user: a.user, timestamp: a.timestamp.toISOString(), timestampMs: a.timestamp.getTime(), geo: a.geo }));
 }
 
 // Cache local de GeoIP em memória para resposta instantânea
-const geoCache = new Map<string, { country: string; city: string; isp: string; flag: string }>();
+const geoCache = new Map<string, { country: string; city: string; isp: string; flag: string; lat?: number; lon?: number }>();
 
 function getFlagEmoji(countryCode: string): string {
   if (!countryCode || countryCode.length !== 2) return '🌐';
@@ -95,11 +94,9 @@ function getFlagEmoji(countryCode: string): string {
   return String.fromCodePoint(...codePoints);
 }
 
-export async function resolveIpLocation(ip: string): Promise<{ country: string; city: string; isp: string; flag: string }> {
+export async function resolveIpLocation(ip: string): Promise<{ country: string; city: string; isp: string; flag: string; lat?: number; lon?: number }> {
   const cleanIp = ip.trim().replace(/^::ffff:/, '');
-  if (geoCache.has(cleanIp)) {
-    return geoCache.get(cleanIp)!;
-  }
+  if (geoCache.has(cleanIp)) return geoCache.get(cleanIp)!;
   const netInfo = classifyIpNetwork(cleanIp);
   if (netInfo.type !== 'public') {
     const loc = {
@@ -113,8 +110,8 @@ export async function resolveIpLocation(ip: string): Promise<{ country: string; 
   }
 
   try {
-    const res = await fetch(`http://ip-api.com/json/${cleanIp}?fields=status,country,countryCode,city,isp,org`, {
-      signal: AbortSignal.timeout(1200)
+    const res = await fetch(`http://ip-api.com/json/${cleanIp}?fields=status,country,countryCode,city,isp,org,lat,lon`, {
+      signal: AbortSignal.timeout(1500)
     });
     if (res.ok) {
       const data: any = await res.json();
@@ -124,7 +121,9 @@ export async function resolveIpLocation(ip: string): Promise<{ country: string; 
           country: data.country || 'Desconhecido',
           city: data.city || 'Desconhecida',
           isp: data.org || data.isp || 'Provedor Desconhecido',
-          flag
+          flag,
+          lat: typeof data.lat === 'number' ? data.lat : undefined,
+          lon: typeof data.lon === 'number' ? data.lon : undefined,
         };
         geoCache.set(cleanIp, loc);
         return loc;
@@ -137,13 +136,12 @@ export async function resolveIpLocation(ip: string): Promise<{ country: string; 
   return fallback;
 }
 
-export function recordPanelFailedLogin(ip: string, user: string) {
+export function recordPanelFailedLogin(ip: string, user: string, geo?: { lat?: number; lng?: number; accuracy?: number; source?: 'browser' | 'ip'; label?: string }) {
   const cleanIp = (ip || '').trim().replace(/^::ffff:/, '') || 'unknown';
   const cleanUser = (user || '').trim().slice(0, 64) || 'desconhecido';
-  panelFailedAttempts.unshift({ ip: cleanIp, user: cleanUser, timestamp: new Date() });
-  if (panelFailedAttempts.length > 500) {
-    panelFailedAttempts.length = 500;
-  }
+  const g = geo && typeof geo.lat === 'number' && typeof geo.lng === 'number' ? geo : undefined;
+  panelFailedAttempts.unshift({ ip: cleanIp, user: cleanUser, timestamp: new Date(), geo: g as any });
+  if (panelFailedAttempts.length > 500) panelFailedAttempts.length = 500;
 }
 
 export function getSecurityHistoryClearedAt(): Date | null {

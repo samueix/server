@@ -388,7 +388,7 @@ async function buildServerContextBlock(): Promise<string> {
       '\n[AdGuard Home]',
       adguardBlock,
       '\n[Recursos visuais]',
-      'Captura de tela: você pode enviar uma imagem no chat ao usuário incluindo o marcador [SCREENSHOT] na resposta (o sistema anexará automaticamente um screenshot JPEG do Navegador Remoto do painel, se houver sessão ativa em /api/browser/screenshot). Também funciona quando o usuário pedir foto/print/captura/tela. Não há DISPLAY gráfico local.',
+
       '[/CONTEXTO REAL DO SERVIDOR]'
     ];
     const block = parts.join('\n');
