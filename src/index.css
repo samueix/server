@@ -45,11 +45,20 @@
     --color-accent: #FFC857;
   }
 
+  html, body {
+    overflow-x: clip;
+  }
+
   body {
     font-family: 'IBM Plex Sans', -apple-system, sans-serif;
     background-color: #FFF7E8;
     color: #1A1A2E;
     letter-spacing: normal;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  button, [role="button"] {
+    cursor: pointer;
   }
 
   h1, h2, h3, .font-title {

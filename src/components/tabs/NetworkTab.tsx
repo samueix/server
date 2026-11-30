@@ -450,7 +450,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
       {/* 1. Endereçamento atual do servidor */}
-      <div className="p-4 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -486,21 +486,21 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
               <button
                 onClick={() => serverIpv4 && copyToClipboard(serverIpv4, 'ipv4-addr')}
                 disabled={!serverIpv4}
-                className="p-1 rounded bg-white text-[#1A1A2E] hover:bg-[#FF5A36] hover:text-white border border-[#1A1A2E] transition disabled:opacity-40"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 rounded bg-white text-[#1A1A2E] hover:bg-[#FF5A36] hover:text-white border border-[#1A1A2E] transition disabled:opacity-40 cursor-pointer"
                 title="Copiar IPv4"
               >
                 {copiedKey === 'ipv4-addr' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
-            <div className="text-base font-bold text-[#1A1A2E] font-mono select-all tabular-nums">{serverIpv4 || 'Não disponível'}</div>
+            <div className="text-base font-bold text-[#1A1A2E] font-mono select-all tabular-nums break-all">{serverIpv4 || 'Não disponível'}</div>
             
             {/* Comando SSH IPv4 */}
             <div className="pt-2 border-t border-[#1A1A2E]/20 flex items-center justify-between gap-2">
-              <code className="text-xs text-[#FF5A36] font-mono font-bold truncate">{sshIpv4Command || 'SSH IPv4 indisponível'}</code>
+              <code className="text-xs text-[#FF5A36] font-mono font-bold truncate min-w-0">{sshIpv4Command || 'SSH IPv4 indisponível'}</code>
               <button
                 onClick={() => sshIpv4Command && copyToClipboard(sshIpv4Command, 'ssh-ipv4')}
                 disabled={!sshIpv4Command}
-                className="p-1 text-[#1A1A2E] hover:text-[#FF5A36] shrink-0 disabled:opacity-40"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#1A1A2E] hover:text-[#FF5A36] shrink-0 disabled:opacity-40 cursor-pointer"
                 title="Copiar comando SSH IPv4"
               >
                 {copiedKey === 'ssh-ipv4' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -510,8 +510,8 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
           {/* IPv6 Card */}
           <div className="p-4 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex flex-col justify-between space-y-2.5">
-            <div className="flex items-center justify-between">
-              <div className="flex items-center gap-1.5">
+            <div className="flex items-center justify-between gap-2">
+              <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-xs text-[#4A4A68] font-bold font-sans uppercase tracking-wider">
                   IPv6 atual do servidor
                 </span>
@@ -520,7 +520,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
               <button
                 onClick={() => serverIpv6 && copyToClipboard(serverIpv6, 'ipv6-addr')}
                 disabled={!serverIpv6}
-                className="p-1 rounded bg-white text-[#1A1A2E] hover:bg-[#FF5A36] hover:text-white border border-[#1A1A2E] transition disabled:opacity-40"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 rounded bg-white text-[#1A1A2E] hover:bg-[#FF5A36] hover:text-white border border-[#1A1A2E] transition disabled:opacity-40 cursor-pointer"
                 title="Copiar IPv6"
               >
                 {copiedKey === 'ipv6-addr' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -530,11 +530,11 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
             {/* Comando SSH IPv6 */}
             <div className="pt-2 border-t border-[#1A1A2E]/20 flex items-center justify-between gap-2">
-              <code className="text-[11px] text-[#00A6FB] font-mono font-bold truncate">{sshIpv6Command || 'SSH IPv6 indisponível'}</code>
+              <code className="text-[11px] text-[#00A6FB] font-mono font-bold truncate min-w-0">{sshIpv6Command || 'SSH IPv6 indisponível'}</code>
               <button
                 onClick={() => sshIpv6Command && copyToClipboard(sshIpv6Command, 'ssh-ipv6')}
                 disabled={!sshIpv6Command}
-                className="p-1 text-[#1A1A2E] hover:text-[#FF5A36] shrink-0 disabled:opacity-40"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#1A1A2E] hover:text-[#FF5A36] shrink-0 disabled:opacity-40 cursor-pointer"
                 title="Copiar comando SSH IPv6"
               >
                 {copiedKey === 'ssh-ipv6' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -556,48 +556,48 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center justify-between p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold">ip -6 addr show scope global</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
+                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">ip -6 addr show scope global</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('ip -6 addr show scope global', 'cmd-ipv6-scope')}
-                  className="px-2 py-1 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
                 >
                   {copiedKey === 'cmd-ipv6-scope' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-ipv6-scope' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold">ip a</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
+                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">ip a</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('ip a', 'cmd-ip-a')}
-                  className="px-2 py-1 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
                 >
                   {copiedKey === 'cmd-ip-a' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-ip-a' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold">curl -6 https://ifconfig.co</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
+                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">curl -6 https://ifconfig.co</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('curl -6 https://ifconfig.co', 'cmd-curl-v6')}
-                  className="px-2 py-1 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
                 >
                   {copiedKey === 'cmd-curl-v6' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-curl-v6' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold">sudo netplan apply</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
+                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">sudo netplan apply</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('sudo netplan apply', 'cmd-netplan')}
-                  className="px-2 py-1 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
                 >
                   {copiedKey === 'cmd-netplan' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-netplan' ? 'Copiado!' : 'Copiar'}</span>
@@ -611,9 +611,9 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       {/* 2. GRÁFICOS DE VELOCIDADE */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
             <span className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5 font-sans">
-              <ArrowDown className="w-4 h-4 text-[#12B76A]" />
+              <ArrowDown className="w-4 h-4 text-[#12B76A] shrink-0" />
               Taxa de download ({network?.downloadSpeedFormatted || '0 B/s'})
             </span>
             <span className="text-xs font-mono font-bold text-[#4A4A68] bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]">Últimos 60s</span>
@@ -628,9 +628,9 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         </div>
 
         <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
-          <div className="flex items-center justify-between mb-2">
+          <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
             <span className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5 font-sans">
-              <ArrowUp className="w-4 h-4 text-[#00A6FB]" />
+              <ArrowUp className="w-4 h-4 text-[#00A6FB] shrink-0" />
               Taxa de upload ({network?.uploadSpeedFormatted || '0 B/s'})
             </span>
             <span className="text-xs font-mono font-bold text-[#4A4A68] bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]">Últimos 60s</span>
@@ -647,16 +647,16 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
       {/* 3. TODAS AS INTERFACES DE REDE DETALHADAS */}
       <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
-        <div className="p-4 sm:p-5 flex items-center justify-between border-b-2 border-[#1A1A2E]/10 bg-[#FFF7E8]/50">
-          <div className="flex items-center gap-2.5">
-            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
+        <div className="p-3.5 sm:p-5 flex items-center justify-between flex-wrap gap-2 border-b-2 border-[#1A1A2E]/10 bg-[#FFF7E8]/50">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
               <Network className="w-3.5 h-3.5 text-[#FF5A36]" />
             </div>
             <h3 className="text-sm font-bold font-title text-[#1A1A2E]">
               Interfaces de rede do Ubuntu Server ({interfaces.length})
             </h3>
           </div>
-          <span className="text-xs text-[#1A1A2E] font-mono font-bold bg-white px-2.5 py-0.5 rounded-full border border-[#1A1A2E] tabular-nums">
+          <span className="text-xs text-[#1A1A2E] font-mono font-bold bg-white px-2.5 py-0.5 rounded-full border border-[#1A1A2E] tabular-nums shrink-0">
             {interfaces.filter(i => i.status === 'UP').length} ativas / UP
           </span>
         </div>
@@ -668,7 +668,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
             return (
               <div 
                 key={idx} 
-                className="p-5 space-y-3.5"
+                className="p-3.5 sm:p-5 space-y-3.5"
               >
                 {/* Header da Interface */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
@@ -750,13 +750,13 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       </div>
 
       {/* 3.5 WI-FI E CONECTIVIDADE SEM FIO */}
-      <div className="p-4 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
+            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
               <Radio className="w-4 h-4 text-[#00A6FB]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Wi-Fi (wlo1) — potência, canal e redes vizinhas</h3>
               <p className="text-xs text-[#4A4A68] font-medium">Dados reais via wpa_supplicant (/proc/net/wireless + scan)</p>
             </div>
@@ -765,7 +765,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
             <span className={`text-xs font-mono font-bold px-3 py-1 rounded-full border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E] ${wifiInfo?.connected ? 'bg-[#D1FADF] text-[#12B76A]' : 'bg-[#FEE4E2] text-[#F04438]'}`}>
               {wifiInfo?.connected ? `Conectado: ${wifiInfo.ssid || 'Wi-Fi'}` : 'Desconectado'}
             </span>
-            <button onClick={() => fetchWifi(true)} disabled={wifiLoading} className="px-3 py-1.5 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-bold flex items-center gap-1.5 shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#FFEECB] disabled:opacity-50">
+            <button onClick={() => fetchWifi(true)} disabled={wifiLoading} className="px-3 py-1.5 min-h-[38px] rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-bold flex items-center gap-1.5 shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#FFEECB] disabled:opacity-50 cursor-pointer">
               <RefreshCw className={`w-3.5 h-3.5 ${wifiLoading ? 'animate-spin' : ''}`} /> Atualizar/Scan
             </button>
           </div>
@@ -792,18 +792,18 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         <div className="p-3 rounded-lg bg-white border-2 border-[#1A1A2E] space-y-2.5">
           <div className="text-xs font-bold text-[#1A1A2E]">Conectar/alterar rede Wi-Fi (salva no netplan e aplica)</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input value={wifiSsid} onChange={e=>setWifiSsid(e.target.value)} placeholder="SSID (nome da rede)" className="px-3 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-xs font-mono" />
-            <input value={wifiPass} onChange={e=>setWifiPass(e.target.value)} placeholder="Senha Wi-Fi" type="password" className="px-3 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-xs font-mono" />
-            <button onClick={handleWifiConnect} disabled={wifiBusy} className="px-3 py-2 rounded-md bg-[#00A6FB] text-white font-bold text-xs border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#0284c7] disabled:opacity-50">{wifiBusy ? 'Aplicando...' : 'Salvar e conectar'}</button>
+            <input value={wifiSsid} onChange={e=>setWifiSsid(e.target.value)} placeholder="SSID (nome da rede)" className="px-3 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono" />
+            <input value={wifiPass} onChange={e=>setWifiPass(e.target.value)} placeholder="Senha Wi-Fi" type="password" className="px-3 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono" />
+            <button onClick={handleWifiConnect} disabled={wifiBusy} className="px-3 py-2 min-h-[42px] sm:min-h-0 rounded-md bg-[#00A6FB] text-white font-bold text-xs border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#0284c7] disabled:opacity-50 cursor-pointer">{wifiBusy ? 'Aplicando...' : 'Salvar e conectar'}</button>
           </div>
           {wifiConfirmOpen && (
             <div className="p-3 rounded-lg bg-[#FEF0C7] border-2 border-[#1A1A2E] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
               <span className="font-medium text-[#7A2E0E]">
                 Aplicar Wi-Fi <b>"{wifiSsid}"</b> via netplan? Se você estiver acessando pelo Wi-Fi, a conexão pode cair brevemente.
               </span>
-              <div className="flex items-center gap-2 shrink-0">
-                <button type="button" onClick={() => setWifiConfirmOpen(false)} className="px-2.5 py-1 rounded bg-white border border-[#1A1A2E] font-bold">Cancelar</button>
-                <button type="button" onClick={executeWifiConnect} className="px-2.5 py-1 rounded bg-[#FF5A36] text-white border border-[#1A1A2E] font-bold">Confirmar e aplicar</button>
+              <div className="flex items-center gap-2 shrink-0 flex-wrap">
+                <button type="button" onClick={() => setWifiConfirmOpen(false)} className="px-3 py-1.5 min-h-[36px] rounded bg-white border border-[#1A1A2E] font-bold cursor-pointer">Cancelar</button>
+                <button type="button" onClick={executeWifiConnect} className="px-3 py-1.5 min-h-[36px] rounded bg-[#FF5A36] text-white border border-[#1A1A2E] font-bold cursor-pointer">Confirmar e aplicar</button>
               </div>
             </div>
           )}
@@ -812,10 +812,10 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         </div>
 
         <div className="overflow-x-auto rounded-lg border-2 border-[#1A1A2E] max-h-72">
-          <table className="w-full text-xs font-mono text-left text-[#1A1A2E]">
+          <table className="w-full min-w-[640px] text-xs font-mono text-left text-[#1A1A2E]">
             <thead className="bg-[#FFF7E8] text-[#1A1A2E] border-b-2 border-[#1A1A2E] font-sans font-bold sticky top-0 z-10">
               <tr>
-                <th className="py-2.5 px-3">SSID</th><th className="py-2.5 px-3">BSSID</th><th className="py-2.5 px-3">Canal</th><th className="py-2.5 px-3">Freq/Banda</th><th className="py-2.5 px-3">Potência</th><th className="py-2.5 px-3">Segurança</th><th className="py-2.5 px-3 text-center">Conexão</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">SSID</th><th className="py-2.5 px-3 whitespace-nowrap">BSSID</th><th className="py-2.5 px-3 whitespace-nowrap">Canal</th><th className="py-2.5 px-3 whitespace-nowrap">Freq/Banda</th><th className="py-2.5 px-3 whitespace-nowrap">Potência</th><th className="py-2.5 px-3 whitespace-nowrap">Segurança</th><th className="py-2.5 px-3 text-center whitespace-nowrap">Conexão</th>
               </tr>
             </thead>
             <tbody className="divide-y border-[#1A1A2E]/20 bg-white">
@@ -824,10 +824,10 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                   <td className="py-2.5 px-3 font-bold">{n.ssid || '(oculta)'}</td>
                   <td className="py-2.5 px-3 text-[#4A4A68]">{n.bssid}</td>
                   <td className="py-2.5 px-3 font-bold">{n.channel ?? '—'}</td>
-                  <td className="py-2.5 px-3">{n.frequency_mhz ?? '—'} MHz • {n.band}</td>
-                  <td className="py-2.5 px-3 font-bold">{n.signal_dbm != null ? `${n.signal_dbm} dBm` : '—'}{n.signal_percent != null ? ` (${n.signal_percent}%)` : ''}</td>
-                  <td className="py-2.5 px-3">{n.security}</td>
-                  <td className="py-2.5 px-3 text-center">{n.connected ? <span className="px-2 py-0.5 rounded-full text-[11px] bg-[#D1FADF] text-[#12B76A] border border-[#1A1A2E] font-bold">Atual</span> : <button onClick={()=>setWifiSsid(n.ssid && n.ssid!=='(oculta)' ? n.ssid : '')} className="px-2 py-0.5 rounded border border-[#1A1A2E] bg-[#FFF7E8] text-[11px] font-bold hover:bg-[#FFEECB]">Selecionar</button>}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap">{n.frequency_mhz ?? '—'} MHz • {n.band}</td>
+                  <td className="py-2.5 px-3 font-bold whitespace-nowrap">{n.signal_dbm != null ? `${n.signal_dbm} dBm` : '—'}{n.signal_percent != null ? ` (${n.signal_percent}%)` : ''}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap">{n.security}</td>
+                  <td className="py-2.5 px-3 text-center">{n.connected ? <span className="px-2 py-0.5 rounded-full text-[11px] bg-[#D1FADF] text-[#12B76A] border border-[#1A1A2E] font-bold">Atual</span> : <button onClick={()=>setWifiSsid(n.ssid && n.ssid!=='(oculta)' ? n.ssid : '')} className="px-2.5 py-1 min-h-[32px] rounded border border-[#1A1A2E] bg-[#FFF7E8] text-[11px] font-bold hover:bg-[#FFEECB] cursor-pointer">Selecionar</button>}</td>
                 </tr>
               )) : (
                 <tr><td colSpan={7} className="py-6 text-center text-[#4A4A68] font-mono">Nenhuma rede vizinha no cache. Clique em “Atualizar/Scan”.</td></tr>
@@ -839,7 +839,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
 
       {/* 4. CLIENTES ATIVOS NA REDE */}
-      <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -863,13 +863,13 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
             <div className="flex items-center bg-[#FFF7E8] p-0.5 rounded-md border-2 border-[#1A1A2E] text-xs font-mono shadow-[1.5px_1.5px_0px_#1A1A2E]">
               <button
                 onClick={() => setClientFilter('all')}
-                className={`px-3 py-1 rounded transition-colors font-bold ${clientFilter === 'all' ? 'bg-[#FF5A36] text-white shadow-[1px_1px_0px_#1A1A2E]' : 'text-[#1A1A2E] hover:bg-white'}`}
+                className={`px-3 py-1.5 min-h-[36px] rounded transition-colors font-bold cursor-pointer ${clientFilter === 'all' ? 'bg-[#FF5A36] text-white shadow-[1px_1px_0px_#1A1A2E]' : 'text-[#1A1A2E] hover:bg-white'}`}
               >
                 Todos
               </button>
               <button
                 onClick={() => setClientFilter('online')}
-                className={`px-3 py-1 rounded transition-colors font-bold ${clientFilter === 'online' ? 'bg-[#12B76A] text-white shadow-[1px_1px_0px_#1A1A2E]' : 'text-[#1A1A2E] hover:bg-white'}`}
+                className={`px-3 py-1.5 min-h-[36px] rounded transition-colors font-bold cursor-pointer ${clientFilter === 'online' ? 'bg-[#12B76A] text-white shadow-[1px_1px_0px_#1A1A2E]' : 'text-[#1A1A2E] hover:bg-white'}`}
               >
                 Online
               </button>
@@ -885,18 +885,18 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
             placeholder="Buscar por IP, nome, hostname, MAC ou fabricante..."
             value={clientSearch}
             onChange={(e) => setClientSearch(e.target.value)}
-            className="w-full pl-10 pr-3.5 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-xs text-[#1A1A2E] placeholder-[#4A4A68]/70 focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] font-mono transition-all"
+            className="w-full pl-10 pr-3.5 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-sm sm:text-xs min-h-[42px] sm:min-h-0 text-[#1A1A2E] placeholder-[#4A4A68]/70 focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] font-mono transition-all"
           />
         </div>
 
         {/* Tabela de Clientes Conectados */}
         <div className="overflow-x-auto rounded-lg border-2 border-[#1A1A2E] max-h-[420px]">
-          <table className="w-full text-xs font-mono text-left text-[#1A1A2E]">
+          <table className="w-full min-w-[820px] text-xs font-mono text-left text-[#1A1A2E]">
             <thead className="bg-[#FFF7E8] text-[#1A1A2E] text-xs border-b-2 border-[#1A1A2E] font-sans font-bold sticky top-0 z-10">
               <tr>
                 <th 
                   onClick={() => { setClientSort('ip'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition"
+                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     Endereço IPv4
@@ -905,35 +905,35 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                 </th>
                 <th 
                   onClick={() => { setClientSort('name'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition"
+                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     Nome / dispositivo
                     <ArrowUpDown className="w-3 h-3 text-[#4A4A68]" />
                   </div>
                 </th>
-                <th className="py-2.5 px-3">IPv6</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">IPv6</th>
                 <th 
                   onClick={() => { setClientSort('mac'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition"
+                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     Endereço MAC
                     <ArrowUpDown className="w-3 h-3 text-[#4A4A68]" />
                   </div>
                 </th>
-                <th className="py-2.5 px-3">Fabricante identificado</th>
-                <th className="py-2.5 px-3">Interface</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Fabricante identificado</th>
+                <th className="py-2.5 px-3 whitespace-nowrap">Interface</th>
                 <th 
                   onClick={() => { setClientSort('traffic'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition text-right"
+                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition text-right whitespace-nowrap"
                 >
                   <div className="flex items-center justify-end gap-1">
                     Consultas DNS
                     <ArrowUpDown className="w-3 h-3 text-[#4A4A68]" />
                   </div>
                 </th>
-                <th className="py-2.5 px-3 text-center">Status</th>
+                <th className="py-2.5 px-3 text-center whitespace-nowrap">Status</th>
               </tr>
             </thead>
             <tbody className="divide-y border-[#1A1A2E]/20 bg-white">

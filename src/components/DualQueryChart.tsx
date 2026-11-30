@@ -238,8 +238,8 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
             </span>
           ) : (
             <span className="flex items-center gap-1 text-[#4A4A68] text-[11px] font-mono font-semibold">
-              <Activity className="w-3.5 h-3.5 text-[#12B76A]" />
-              <span className="truncate max-w-[360px]">{rangeLabel}</span>
+              <Activity className="w-3.5 h-3.5 text-[#12B76A] shrink-0" />
+              <span className="truncate max-w-[210px] sm:max-w-[360px]">{rangeLabel}</span>
             </span>
           )}
         </div>
@@ -282,7 +282,7 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
               transform: hoverXPercent < 20 ? 'translateX(8px)' : hoverXPercent > 80 ? 'translateX(calc(-100% - 8px))' : 'translateX(-50%)'
             }}
           >
-            <div className="bg-white border-2 border-[#1A1A2E] rounded-lg p-2.5 shadow-[4px_4px_0px_#1A1A2E] text-xs font-mono min-w-[210px]">
+            <div className="bg-white border-2 border-[#1A1A2E] rounded-lg p-2.5 shadow-[4px_4px_0px_#1A1A2E] text-xs font-mono min-w-[180px] sm:min-w-[210px]">
               <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b-2 border-[#1A1A2E]">
                 <span className="font-bold text-[#1A1A2E] capitalize">{hoverTimeInfo.hourFormatted}</span>
                 {hoverTimeInfo.relativeLabel && <span className="text-[11px] font-semibold text-[#4A4A68]">{hoverTimeInfo.relativeLabel}</span>}
@@ -304,7 +304,7 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
       </div>
 
       <div className="mt-3 pt-3 border-t-2 border-[#1A1A2E]/10">
-        <div className="flex items-center justify-between text-[11px] font-mono font-bold text-[#4A4A68] mb-1.5">
+        <div className="flex items-center justify-between flex-wrap gap-1 text-[11px] font-mono font-bold text-[#4A4A68] mb-1.5">
           <span>Janela de tempo (1 min)</span>
           <span className="text-[#1A1A2E]">{fmtFull(windowStart)} — {fmtFull(windowEnd)}</span>
         </div>

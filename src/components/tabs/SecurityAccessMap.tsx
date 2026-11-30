@@ -78,28 +78,28 @@ export const SecurityAccessMap: React.FC = () => {
 
   return (
     <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl overflow-hidden">
-      <div className="p-4 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div>
+      <div className="p-3.5 sm:p-4 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
           <div className="flex items-center gap-2">
-            <MapPin className="w-4 h-4 text-[#FF5A36]" />
+            <MapPin className="w-4 h-4 text-[#FF5A36] shrink-0" />
             <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">Mapa de Acessos (24h)</h2>
           </div>
           <p className="text-[11px] text-[#4A4A68] mt-1">Localização exata do navegador quando permitida; caso contrário, geolocalização aproximada por IP (cidade/ISP). Sem localização, login é bloqueado.</p>
         </div>
         <div className="flex items-center gap-2 flex-wrap">
           {(['all','accepted','denied','blocked'] as const).map(f => (
-            <button key={f} onClick={() => setFilter(f)} className={`px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border-2 border-[#1A1A2E] ${filter===f?'bg-[#FF5A36] text-white':'bg-white text-[#1A1A2E]'}`}>
+            <button key={f} onClick={() => setFilter(f)} className={`px-2.5 py-1.5 min-h-[36px] rounded-lg text-[11px] font-mono font-bold border-2 border-[#1A1A2E] cursor-pointer ${filter===f?'bg-[#FF5A36] text-white':'bg-white text-[#1A1A2E]'}`}>
               {f==='all'?'Todos':outcomeMeta[f].label}
             </button>
           ))}
-          <button onClick={load} className="px-2.5 py-1.5 rounded-lg text-[11px] font-mono font-bold border-2 border-[#1A1A2E] bg-white flex items-center gap-1"><RefreshCw className={`w-3.5 h-3.5 ${loading?'animate-spin':''}`} />Atualizar</button>
+          <button onClick={load} className="px-2.5 py-1.5 min-h-[36px] rounded-lg text-[11px] font-mono font-bold border-2 border-[#1A1A2E] bg-white flex items-center gap-1 cursor-pointer"><RefreshCw className={`w-3.5 h-3.5 ${loading?'animate-spin':''}`} />Atualizar</button>
         </div>
       </div>
 
       {error && <div className="p-3 text-xs text-[#B42318] bg-[#FEE4E2] border-b border-[#F04438]">{error}</div>}
       {missingGeo > 0 && <div className="p-3 text-[11px] text-[#92400E] bg-[#FEF0C7] border-b border-[#F79009]">{missingGeo} evento(s) sem coordenadas não aparecem no mapa.</div>}
 
-      <div className="h-[420px] relative z-0 isolate overflow-hidden [&_.leaflet-container]:!z-0 [&_.leaflet-pane]:!z-[1] [&_.leaflet-top]:!z-[2] [&_.leaflet-bottom]:!z-[2]">
+      <div className="h-[300px] sm:h-[420px] relative z-0 isolate overflow-hidden [&_.leaflet-container]:!z-0 [&_.leaflet-pane]:!z-[1] [&_.leaflet-top]:!z-[2] [&_.leaflet-bottom]:!z-[2]">
         <MapContainer center={center} zoom={4} style={{ height: '100%', width: '100%', zIndex: 0 }}>
           <TileLayer attribution='&copy; OpenStreetMap contributors' url="https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png" />
           <FitBounds events={filtered} />

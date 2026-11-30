@@ -380,14 +380,14 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
       {/* 1. Faixa de status no topo */}
-      <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] divide-y sm:divide-y-0 sm:divide-x-2 divide-[#1A1A2E] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
-        <div className="p-4 bg-white">
+      <div className="rounded-xl bg-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] gap-[2px] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
+        <div className="p-3.5 sm:p-4 bg-white">
           <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Total de serviços</span>
           <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{counts.total}</div>
           <span className="text-[11px] text-[#717188] block">Monitorados</span>
         </div>
 
-        <div className="p-4 bg-[#ECFDF3]">
+        <div className="p-3.5 sm:p-4 bg-[#ECFDF3]">
           <span className="text-[#12B76A] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#12B76A]" />
             Ativos
@@ -396,13 +396,13 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
           <span className="text-[11px] text-[#12B76A]/80 font-medium block">Online no sistema</span>
         </div>
 
-        <div className="p-4 bg-white">
+        <div className="p-3.5 sm:p-4 bg-white">
           <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Parados</span>
           <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{counts.stopped}</div>
           <span className="text-[11px] text-[#717188] block">Offline / inativos</span>
         </div>
 
-        <div className="p-4 bg-white">
+        <div className="p-3.5 sm:p-4 bg-white">
           <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Habilitados no boot</span>
           <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{counts.enabled}</div>
           <span className="text-[11px] text-[#717188] block">Iniciam com o sistema</span>
@@ -410,10 +410,10 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
       </div>
 
       {/* Roteador MikroTik (fonte externa) */}
-      <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
+      <div className="p-3.5 sm:p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <span className={`w-2.5 h-2.5 rounded-full ${router ? 'bg-[#12B76A]' : 'bg-[#F04438]'}`} />
+          <div className="flex items-center gap-2 flex-wrap">
+            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${router ? 'bg-[#12B76A]' : 'bg-[#F04438]'}`} />
             <span className="font-black font-title text-sm">MikroTik RouterOS</span>
             <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#FFF7E8] border border-[#1A1A2E]">{router?.identity?.name || 'roteador'}</span>
             {router?.resource?.['board-name'] && <span className="text-[11px] font-mono text-[#4A4A68]">{router.resource['board-name']} · {router.resource.version}</span>}
@@ -434,7 +434,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
       </div>
 
       {/* 2. Barra de busca e filtros */}
-      <div className="p-3.5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="p-3.5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-[#717188] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -442,45 +442,45 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             placeholder="Buscar por nome, porta ou descrição..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs text-[#1A1A2E] font-bold placeholder-[#717188] focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono shadow-[2px_2px_0px_#1A1A2E]"
+            className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-sm sm:text-xs text-[#1A1A2E] font-bold placeholder-[#717188] focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono shadow-[2px_2px_0px_#1A1A2E]"
           />
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end text-xs font-mono">
-          <div className="flex items-center gap-1 bg-[#FFF7E8] p-1 rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]">
+        <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-between md:justify-end text-xs font-mono">
+          <div className="flex items-center gap-1 bg-[#FFF7E8] p-1 rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] overflow-x-auto max-w-full">
             <button
               onClick={() => setFilter('all')}
-              className={`px-3 py-1 rounded-md transition font-bold ${filter === 'all' ? 'bg-[#1A1A2E] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'all' ? 'bg-[#1A1A2E] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
             >
               Todos
             </button>
             <button
               onClick={() => setFilter('active')}
-              className={`px-3 py-1 rounded-md transition font-bold ${filter === 'active' ? 'bg-[#12B76A] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#12B76A]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'active' ? 'bg-[#12B76A] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#12B76A]'}`}
             >
               Ativos
             </button>
             <button
               onClick={() => setFilter('stopped')}
-              className={`px-3 py-1 rounded-md transition font-bold ${filter === 'stopped' ? 'bg-[#F04438] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#F04438]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'stopped' ? 'bg-[#F04438] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#F04438]'}`}
             >
               Parados
             </button>
             <button
               onClick={() => setFilter('enabled')}
-              className={`px-3 py-1 rounded-md transition font-bold ${filter === 'enabled' ? 'bg-[#00A6FB] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#00A6FB]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'enabled' ? 'bg-[#00A6FB] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#00A6FB]'}`}
             >
               Habilitados
             </button>
             <button
               onClick={() => setFilter('disabled')}
-              className={`px-3 py-1 rounded-md transition font-bold ${filter === 'disabled' ? 'bg-[#717188] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'disabled' ? 'bg-[#717188] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
             >
               Desabilitados
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {isStale && (
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">
                 Dado em cache / desatualizado
@@ -497,7 +497,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
               fetchServices();
             }}
             disabled={isRefreshing}
-            className="px-3.5 py-2 rounded-lg bg-[#FF5A36] text-[#1A1A2E] font-black text-xs font-mono flex items-center gap-1.5 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#e04826] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition disabled:opacity-50"
+            className="px-3.5 py-2 min-h-[40px] rounded-lg bg-[#FF5A36] text-[#1A1A2E] font-black text-xs font-mono flex items-center gap-1.5 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#e04826] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition disabled:opacity-50"
             title="Atualizar status dos serviços"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -522,7 +522,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                 key={idx}
                 className="p-3.5 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[#FFF7E8]/60 transition-colors"
               >
-                <div className="flex items-start gap-3 min-w-0">
+                <div className="flex items-start gap-3 min-w-0 flex-1">
                   <div className={`w-8 h-8 rounded-lg border-2 border-[#1A1A2E] flex items-center justify-center shrink-0 mt-0.5 ${
                     svc.isExternal ? 'bg-[#E0F2FE]' : isOnline ? 'bg-[#ECFDF3]' : 'bg-[#FFF7E8]'
                   }`}>
@@ -532,7 +532,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                       <ShieldCheck className={`w-4 h-4 ${isOnline ? 'text-[#12B76A]' : 'text-[#717188]'}`} />
                     )}
                   </div>
-                  <div className="min-w-0">
+                  <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
                       <span className="text-sm font-black text-[#1A1A2E] font-mono">{svc.nome}</span>
                       {svc.isExternal && (
@@ -546,8 +546,8 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-4 text-xs font-mono shrink-0 justify-between md:justify-end">
-                  <div className="text-right">
+                <div className="flex items-center flex-wrap gap-3 sm:gap-4 text-xs font-mono shrink-0 justify-between md:justify-end">
+                  <div className="text-left sm:text-right">
                     <span className="text-[11px] text-[#717188] font-sans font-bold block">Porta</span>
                     <span className="text-[#1A1A2E] font-bold tabular-nums">{svc.port || 'Nenhum'}</span>
                   </div>
@@ -564,7 +564,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                     <span className="text-[#1A1A2E] font-bold tabular-nums">{svc.isExternal ? 'Cloud' : svc.pid ? `PID ${svc.pid}` : 'systemd'}</span>
                   </div>
 
-                  <div className="pl-3 border-l-2 border-[#1A1A2E] min-w-[90px] text-right">
+                  <div className="pl-0 sm:pl-3 border-l-0 sm:border-l-2 border-[#1A1A2E] min-w-0 sm:min-w-[90px] text-left sm:text-right">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
                       svc.isExternal
                         ? 'bg-[#E0F2FE] text-[#00A6FB] border-[#00A6FB]'
@@ -584,11 +584,11 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                   </div>
 
                   {!svc.isExternal && (
-                    <div className="flex items-center gap-1 pl-2 border-l border-[#1A1A2E]/20">
+                    <div className="flex items-center gap-1.5 pl-0 sm:pl-2 border-l-0 sm:border-l border-[#1A1A2E]/20">
                       <button
                         type="button"
                         onClick={() => handleCopyCommand(svc.nome, 'status', (svc as any).canonicalUnit)}
-                        className="px-2 py-1 rounded bg-[#FFF7E8] hover:bg-[#FFC857]/50 border border-[#1A1A2E] text-[10px] font-mono font-bold flex items-center gap-1 shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-[0.5px]"
+                        className="px-2.5 py-1.5 rounded bg-[#FFF7E8] hover:bg-[#FFC857]/50 border border-[#1A1A2E] text-[10px] font-mono font-bold flex items-center gap-1 shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-[0.5px] min-h-[32px]"
                         title={`Copiar: sudo systemctl status ${(svc as any).canonicalUnit || svc.nome}`}
                         aria-label={`Copiar comando systemctl status para ${svc.nome}`}
                       >
@@ -598,7 +598,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                       <button
                         type="button"
                         onClick={() => handleCopyCommand(svc.nome, 'restart', (svc as any).canonicalUnit)}
-                        className="px-2 py-1 rounded bg-[#FFF7E8] hover:bg-[#FFC857]/50 border border-[#1A1A2E] text-[10px] font-mono font-bold flex items-center gap-1 shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-[0.5px]"
+                        className="px-2.5 py-1.5 rounded bg-[#FFF7E8] hover:bg-[#FFC857]/50 border border-[#1A1A2E] text-[10px] font-mono font-bold flex items-center gap-1 shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-[0.5px] min-h-[32px]"
                         title={`Copiar: sudo systemctl restart ${(svc as any).canonicalUnit || svc.nome}`}
                         aria-label={`Copiar comando systemctl restart para ${svc.nome}`}
                       >

@@ -385,18 +385,18 @@ export const DocumentationTab: React.FC = () => {
 
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
-      <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E] gap-2">
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-lg bg-[#FF5A36]/15 border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
               <BookOpen className="w-5 h-5 text-[#FF5A36]" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h1 className="text-base font-black font-title">Manual Operacional & Documentação Técnica</h1>
               <p className="text-xs text-[#4A4A68] font-medium">samuelserver • Ubuntu 26.04.1 LTS (kernel 7.0.0) • Nginx • AdGuard Home • Docker/n8n • Tailscale • Opencode</p>
             </div>
           </div>
-          <span className="text-xs font-mono font-bold text-[#FF5A36] bg-[#FFF7E8] border-2 border-[#1A1A2E] px-3 py-1.5 rounded-lg shadow-[2px_2px_0px_#1A1A2E] self-start sm:self-auto">Revisão: 2026-11-27</span>
+          <span className="text-xs font-mono font-bold text-[#FF5A36] bg-[#FFF7E8] border-2 border-[#1A1A2E] px-3 py-1.5 rounded-lg shadow-[2px_2px_0px_#1A1A2E] self-start sm:self-auto shrink-0">Revisão: 2026-11-27</span>
         </div>
         <div className="flex items-center gap-2 flex-wrap pt-3 text-xs">
           <span className="text-[#4A4A68] font-bold mr-1">Seções:</span>
@@ -407,16 +407,16 @@ export const DocumentationTab: React.FC = () => {
             { id: 'ops', label: 'Operação & Recuperação' },
             { id: 'update', label: 'Atualização' }
           ].map(s => (
-            <button key={s.id} onClick={() => setActiveSection(s.id)} className={`px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E] font-bold shadow-[2px_2px_0px_#1A1A2E] ${activeSection === s.id ? 'bg-[#FF5A36] text-white' : 'bg-[#FFF7E8] text-[#4A4A68] hover:text-[#1A1A2E]'}`}>{s.label}</button>
+            <button key={s.id} onClick={() => setActiveSection(s.id)} className={`min-h-[38px] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E] font-bold shadow-[2px_2px_0px_#1A1A2E] cursor-pointer ${activeSection === s.id ? 'bg-[#FF5A36] text-white' : 'bg-[#FFF7E8] text-[#4A4A68] hover:text-[#1A1A2E]'}`}>{s.label}</button>
           ))}
         </div>
       </div>
 
       {(activeSection === 'all' || activeSection === 'update') && (
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
           <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#1A1A2E] flex-wrap gap-2">
-            <div className="flex items-center gap-2"><Terminal className="w-4 h-4 text-[#FF5A36]" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Atualização Segura (backup, build, deploy, health-check, rollback)</h2></div>
-            <button onClick={() => copy(updateCmd, 'update')} className="flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#E04522]">
+            <div className="flex items-center gap-2 min-w-0"><Terminal className="w-4 h-4 text-[#FF5A36] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Atualização Segura (backup, build, deploy, health-check, rollback)</h2></div>
+            <button onClick={() => copy(updateCmd, 'update')} className="min-h-[38px] flex items-center gap-1.5 px-3 py-1.5 rounded-md text-xs font-mono font-bold bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#E04522] cursor-pointer shrink-0">
               {copiedKey === 'update' ? <><Check className="w-3.5 h-3.5" /><span>Copiado</span></> : <><Copy className="w-3.5 h-3.5" /><span>Copiar comando</span></>}
             </button>
           </div>
@@ -431,8 +431,8 @@ export const DocumentationTab: React.FC = () => {
       )}
 
       {(activeSection === 'all' || activeSection === 'overview') && (
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-          <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#1A1A2E]"><Layers className="w-5 h-5 text-[#00A6FB]" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Visão Geral da Arquitetura</h2></div>
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+          <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#1A1A2E]"><Layers className="w-5 h-5 text-[#00A6FB] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Visão Geral da Arquitetura</h2></div>
 
           <ArchitectureDiagram />
 
@@ -460,9 +460,9 @@ export const DocumentationTab: React.FC = () => {
       )}
 
       {(activeSection === 'all' || activeSection === 'tabs') && (
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
           <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#1A1A2E] flex-wrap gap-2">
-            <div className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#FF5A36]" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Manual das Abas (1–19, ordem real do painel)</h2></div>
+            <div className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#FF5A36] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Manual das Abas (1–19, ordem real do painel)</h2></div>
             <span className="text-xs font-mono font-bold text-[#4A4A68]">Clique para expandir</span>
           </div>
           <div className="space-y-3">
@@ -470,22 +470,22 @@ export const DocumentationTab: React.FC = () => {
               const Icon = tab.icon; const open = expandedTab === tab.id;
               return (
                 <div key={tab.id} className="rounded-xl border-2 border-[#1A1A2E] bg-white overflow-hidden shadow-[2px_2px_0px_#1A1A2E]">
-                  <button onClick={() => setExpandedTab(open ? null : tab.id)} className="w-full p-3.5 bg-[#FFF7E8] hover:bg-[#FFEECB] text-left flex items-center justify-between gap-3">
-                    <div className="flex items-center gap-3">
+                  <button onClick={() => setExpandedTab(open ? null : tab.id)} className="w-full p-3.5 bg-[#FFF7E8] hover:bg-[#FFEECB] text-left flex items-center justify-between flex-wrap sm:flex-nowrap gap-2.5 cursor-pointer">
+                    <div className="flex items-center gap-3 min-w-0 flex-1">
                       <div className="w-7 h-7 rounded-md bg-white border border-[#1A1A2E] flex items-center justify-center shrink-0"><Icon className="w-4 h-4 text-[#FF5A36]" /></div>
-                      <div><span className="font-bold font-title text-sm block">{tab.name}</span><span className="text-xs text-[#4A4A68] font-medium">{tab.summary}</span></div>
+                      <div className="min-w-0"><span className="font-bold font-title text-sm block">{tab.name}</span><span className="text-xs text-[#4A4A68] font-medium block">{tab.summary}</span></div>
                     </div>
-                    <span className="text-xs font-mono font-bold bg-white px-2 py-1 rounded border border-[#1A1A2E]">{open ? 'Recolher ▲' : 'Detalhes ▼'}</span>
+                    <span className="text-xs font-mono font-bold bg-white px-2.5 py-1.5 rounded border border-[#1A1A2E] shrink-0">{open ? 'Recolher ▲' : 'Detalhes ▼'}</span>
                   </button>
                   {open && (
-                    <div className="p-4 space-y-3.5 text-xs border-t-2 border-[#1A1A2E]">
+                    <div className="p-3.5 sm:p-4 space-y-3.5 text-xs border-t-2 border-[#1A1A2E]">
                       <div><strong className="text-[#4A4A68] uppercase tracking-wider block mb-1">Finalidade</strong><p className="leading-relaxed bg-[#FFF7E8]/50 p-2.5 rounded-lg border border-[#1A1A2E]/20">{tab.purpose}</p></div>
                       <div><strong className="text-[#4A4A68] uppercase tracking-wider block mb-1">O que você pode fazer</strong><ul className="list-disc pl-5 space-y-1">{tab.whatYouCanDo.map((i, idx) => <li key={idx}>{i}</li>)}</ul></div>
                       <div><strong className="text-[#4A4A68] uppercase tracking-wider block mb-1">Indicadores</strong><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{tab.indicators.map((ind, idx) => (<div key={idx} className="p-2 rounded bg-[#FFF7E8] border border-[#1A1A2E]/30"><span className="font-bold text-[#FF5A36] block">{ind.label}</span><span className="text-[#4A4A68]">{ind.desc}</span></div>))}</div></div>
                       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-[#1A1A2E]/20 font-mono text-[11px]">
-                        <div className="p-2.5 rounded bg-[#E0F2FE] border border-[#00A6FB] text-[#026AA2]"><strong className="block text-[10px] uppercase">APIs / Fonte</strong><span className="text-[#1A1A2E] font-medium break-words">{tab.apis}</span></div>
-                        <div className="p-2.5 rounded bg-[#D1FADF] border border-[#12B76A] text-[#027A48]"><strong className="block text-[10px] uppercase">Permissões</strong><span className="text-[#1A1A2E] font-medium">{tab.permissions}</span></div>
-                        <div className="p-2.5 rounded bg-[#FEE4E2] border border-[#F04438] text-[#B42318]"><strong className="block text-[10px] uppercase">Diagnóstico</strong><span className="text-[#1A1A2E] font-medium">{tab.troubleshooting}</span></div>
+                        <div className="p-2.5 rounded bg-[#E0F2FE] border border-[#00A6FB] text-[#026AA2] min-w-0"><strong className="block text-[10px] uppercase">APIs / Fonte</strong><span className="text-[#1A1A2E] font-medium break-words break-all sm:break-words">{tab.apis}</span></div>
+                        <div className="p-2.5 rounded bg-[#D1FADF] border border-[#12B76A] text-[#027A48] min-w-0"><strong className="block text-[10px] uppercase">Permissões</strong><span className="text-[#1A1A2E] font-medium break-words">{tab.permissions}</span></div>
+                        <div className="p-2.5 rounded bg-[#FEE4E2] border border-[#F04438] text-[#B42318] min-w-0"><strong className="block text-[10px] uppercase">Diagnóstico</strong><span className="text-[#1A1A2E] font-medium break-words">{tab.troubleshooting}</span></div>
                       </div>
                     </div>
                   )}
@@ -497,8 +497,8 @@ export const DocumentationTab: React.FC = () => {
       )}
 
       {(activeSection === 'all' || activeSection === 'ops') && (
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-          <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#1A1A2E]"><Terminal className="w-5 h-5 text-[#12B76A]" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Operação & Recuperação</h2></div>
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+          <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#1A1A2E]"><Terminal className="w-5 h-5 text-[#12B76A] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider">Operação & Recuperação</h2></div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs font-mono">
             <div className="p-4 rounded-xl border-2 border-[#1A1A2E] space-y-2"><span className="font-bold text-sm font-sans flex items-center gap-1.5"><Shield className="w-4 h-4 text-[#FF5A36]" />AdGuard Home</span><pre className="p-2.5 rounded bg-[#FFF7E8] border border-[#1A1A2E] text-[11px] overflow-x-auto">{`sudo systemctl status AdGuardHome --no-pager\nsudo systemctl restart AdGuardHome\ncurl -I http://127.0.0.1:8081/`}</pre></div>
             <div className="p-4 rounded-xl border-2 border-[#1A1A2E] space-y-2"><span className="font-bold text-sm font-sans flex items-center gap-1.5"><Globe className="w-4 h-4 text-[#00A6FB]" />Nginx & Painel</span><pre className="p-2.5 rounded bg-[#FFF7E8] border border-[#1A1A2E] text-[11px] overflow-x-auto">{`sudo nginx -t && sudo systemctl reload nginx\nsudo systemctl status server-panel --no-pager\ncurl -s -o /dev/null -w '%{http_code}\\n' http://127.0.0.1:3000/api/health`}</pre></div>

@@ -149,10 +149,10 @@ export const AdGuardStatsCard: React.FC = () => {
 
       {/* Tabela de Top Bloqueados / Consultados */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 border-b-2 border-[#1A1A2E] pb-2 font-mono">
+        <div className="flex items-center gap-1.5 border-b-2 border-[#1A1A2E] pb-2 font-mono overflow-x-auto">
           <button
             onClick={() => setActiveTab('blocked')}
-            className={`px-3 py-1 rounded-md text-xs font-bold transition border-2 border-[#1A1A2E] ${
+            className={`shrink-0 whitespace-nowrap min-h-[38px] px-3 py-1 rounded-md text-xs font-bold transition border-2 border-[#1A1A2E] cursor-pointer ${
               activeTab === 'blocked' ? 'bg-[#FF5A36] text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]' : 'bg-white text-[#1A1A2E] hover:bg-[#FFF7E8]'
             }`}
           >
@@ -160,7 +160,7 @@ export const AdGuardStatsCard: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('queried')}
-            className={`px-3 py-1 rounded-md text-xs font-bold transition border-2 border-[#1A1A2E] ${
+            className={`shrink-0 whitespace-nowrap min-h-[38px] px-3 py-1 rounded-md text-xs font-bold transition border-2 border-[#1A1A2E] cursor-pointer ${
               activeTab === 'queried' ? 'bg-[#00A6FB] text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]' : 'bg-white text-[#1A1A2E] hover:bg-[#FFF7E8]'
             }`}
           >
@@ -168,7 +168,7 @@ export const AdGuardStatsCard: React.FC = () => {
           </button>
           <button
             onClick={() => setActiveTab('clients')}
-            className={`px-3 py-1 rounded-md text-xs font-bold transition border-2 border-[#1A1A2E] ${
+            className={`shrink-0 whitespace-nowrap min-h-[38px] px-3 py-1 rounded-md text-xs font-bold transition border-2 border-[#1A1A2E] cursor-pointer ${
               activeTab === 'clients' ? 'bg-[#FFC857] text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]' : 'bg-white text-[#1A1A2E] hover:bg-[#FFF7E8]'
             }`}
           >
@@ -183,23 +183,23 @@ export const AdGuardStatsCard: React.FC = () => {
             </div>
           ) : activeTab === 'blocked' ? (
             stats.top_blocked_domains.slice(0, 6).map((item, idx) => (
-              <div key={item.domain + idx} className="py-2 flex items-center justify-between">
-                <span className="text-[#1A1A2E] font-semibold truncate pr-3">{idx + 1}. {item.domain}</span>
-                <span className="text-[#F04438] font-bold tabular-nums">{item.count}</span>
+              <div key={item.domain + idx} className="py-2 flex items-center justify-between gap-2">
+                <span className="text-[#1A1A2E] font-semibold truncate min-w-0 pr-2">{idx + 1}. {item.domain}</span>
+                <span className="text-[#F04438] font-bold tabular-nums shrink-0">{item.count}</span>
               </div>
             ))
           ) : activeTab === 'queried' ? (
             stats.top_queried_domains.slice(0, 6).map((item, idx) => (
-              <div key={item.domain + idx} className="py-2 flex items-center justify-between">
-                <span className="text-[#1A1A2E] font-semibold truncate pr-3">{idx + 1}. {item.domain}</span>
-                <span className="text-[#00A6FB] font-bold tabular-nums">{item.count}</span>
+              <div key={item.domain + idx} className="py-2 flex items-center justify-between gap-2">
+                <span className="text-[#1A1A2E] font-semibold truncate min-w-0 pr-2">{idx + 1}. {item.domain}</span>
+                <span className="text-[#00A6FB] font-bold tabular-nums shrink-0">{item.count}</span>
               </div>
             ))
           ) : (
             stats.top_clients.slice(0, 6).map((client, idx) => (
-              <div key={client.ip + idx} className="py-2 flex items-center justify-between">
-                <span className="text-[#1A1A2E] font-semibold">{client.ip}</span>
-                <span className="text-[#12B76A] font-bold tabular-nums">{client.count} ({client.percentage}%)</span>
+              <div key={client.ip + idx} className="py-2 flex items-center justify-between gap-2">
+                <span className="text-[#1A1A2E] font-semibold truncate min-w-0">{client.ip}</span>
+                <span className="text-[#12B76A] font-bold tabular-nums shrink-0">{client.count} ({client.percentage}%)</span>
               </div>
             ))
           )}

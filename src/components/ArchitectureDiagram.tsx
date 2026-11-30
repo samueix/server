@@ -1075,14 +1075,14 @@ export const ArchitectureDiagram: React.FC = () => {
   const svgHeight = Math.round(916 * zoom);
 
   return (
-    <div className="p-4 sm:p-5 rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] space-y-4">
+    <div className="p-3 sm:p-5 rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] space-y-4">
       {/* Cabeçalho e controles */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b-2 border-[#1A1A2E]">
-        <div className="flex items-start gap-2.5">
+        <div className="flex items-start gap-2.5 min-w-0">
           <div className="w-9 h-9 rounded-lg bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center shrink-0">
             <GitBranch className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <h3 className="font-black text-sm sm:text-base font-title text-[#1A1A2E]">
               Diagrama de Arquitetura do Painel (samuelserver)
             </h3>
@@ -1111,7 +1111,7 @@ export const ArchitectureDiagram: React.FC = () => {
                 key={z.id}
                 type="button"
                 onClick={z.onClick}
-                className={`px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-xs font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer transition-colors ${
+                className={`min-h-[36px] shrink-0 px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-xs font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer transition-colors ${
                   z.active ? 'bg-[#1A1A2E] text-white' : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857]/30'
                 }`}
                 title={z.label === '+' ? 'Ampliar' : z.label === '−' ? 'Reduzir' : z.label}
@@ -1143,7 +1143,7 @@ export const ArchitectureDiagram: React.FC = () => {
               key={f.id}
               type="button"
               onClick={() => setActiveLayer(f.id)}
-              className={`px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] font-bold shadow-[2px_2px_0px_#1A1A2E] cursor-pointer transition-colors ${
+              className={`min-h-[36px] shrink-0 px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] font-bold shadow-[2px_2px_0px_#1A1A2E] cursor-pointer transition-colors ${
                 activeLayer === f.id
                   ? f.activeClass
                   : 'bg-white text-[#4A4A68] hover:text-[#1A1A2E]'
@@ -1158,7 +1158,7 @@ export const ArchitectureDiagram: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveLayer('all')}
-            className="px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] bg-white text-xs font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#FFF8E7] cursor-pointer"
+            className="min-h-[36px] shrink-0 px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] bg-white text-xs font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#FFF8E7] cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" /> Mostrar tudo
           </button>
@@ -1168,7 +1168,7 @@ export const ArchitectureDiagram: React.FC = () => {
       {/* Canvas SVG Interativo */}
       <div
         ref={canvasRef}
-        className="rounded-xl border-2 border-[#1A1A2E] bg-white shadow-[3px_3px_0px_#1A1A2E] overflow-auto p-2 max-h-[75vh] relative cursor-grab active:cursor-grabbing"
+        className="rounded-xl border-2 border-[#1A1A2E] bg-white shadow-[3px_3px_0px_#1A1A2E] overflow-auto p-2 max-h-[60vh] sm:max-h-[75vh] relative cursor-grab active:cursor-grabbing"
         onPointerDown={handleCanvasPointerDown}
         onPointerMove={handleCanvasPointerMove}
         onPointerUp={endPan}
@@ -1595,9 +1595,9 @@ export const ArchitectureDiagram: React.FC = () => {
       <p className="text-[11px] font-mono text-[#4A4A68] -mt-1">Dica: <b>clique</b> em um bloco para ver a explicação • <b>arraste</b> para mover • segure <kbd className="px-1 py-0.5 border border-[#1A1A2E] rounded bg-white font-bold">Ctrl</kbd> e role o mouse para ampliar/reduzir.</p>
 
       {/* Painel Inspetor do Bloco Selecionado */}
-      <div ref={inspectorRef} className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] space-y-3 scroll-mt-4 ring-2 ring-transparent focus-within:ring-[#FF5A36]/30">
+      <div ref={inspectorRef} className="p-3 sm:p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] space-y-3 scroll-mt-4 ring-2 ring-transparent focus-within:ring-[#FF5A36]/30">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b-2 border-[#1A1A2E]">
-          <div className="flex items-center gap-2.5 flex-wrap">
+          <div className="flex items-center gap-2.5 flex-wrap min-w-0">
             <span
               className={`px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-bold ${
                 LAYER_META[selectedNode.layer].badgeBg
@@ -1609,12 +1609,12 @@ export const ArchitectureDiagram: React.FC = () => {
               <h4 className="text-sm font-black font-title text-[#1A1A2E]">{selectedNode.label}</h4>
               <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFDF3] border border-[#12B76A] text-[10px] font-bold text-[#027A48]"><Info className="w-3 h-3" /> Explicação</span>
             </div>
-            <code className="px-2 py-0.5 rounded bg-[#FFF7E8] border border-[#1A1A2E] text-[11px] font-mono font-bold text-[#1A1A2E]">
+            <code className="px-2 py-0.5 rounded bg-[#FFF7E8] border border-[#1A1A2E] text-[11px] font-mono font-bold text-[#1A1A2E] break-all">
               {selectedNode.file}
             </code>
           </div>
           {selectedNode.protocols && (
-            <span className="text-[11px] font-mono font-bold text-[#026AA2] bg-[#E0F4FE] border border-[#1A1A2E] px-2 py-0.5 rounded">
+            <span className="text-[11px] font-mono font-bold text-[#026AA2] bg-[#E0F4FE] border border-[#1A1A2E] px-2 py-0.5 rounded self-start sm:self-auto shrink-0">
               {selectedNode.protocols}
             </span>
           )}
@@ -1653,7 +1653,7 @@ export const ArchitectureDiagram: React.FC = () => {
                       key={edge.id}
                       type="button"
                       onClick={() => setSelectedNodeId(source.id)}
-                      className="px-2 py-1 rounded bg-white border border-[#1A1A2E] hover:bg-[#FFC857]/40 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                      className="min-h-[36px] px-2 py-1 rounded bg-white border border-[#1A1A2E] hover:bg-[#FFC857]/40 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
                     >
                       <span>{source.label}</span>
                       {edge.label && (
@@ -1684,7 +1684,7 @@ export const ArchitectureDiagram: React.FC = () => {
                       key={edge.id}
                       type="button"
                       onClick={() => setSelectedNodeId(target.id)}
-                      className="px-2 py-1 rounded bg-white border border-[#1A1A2E] hover:bg-[#00A6FB]/20 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                      className="min-h-[36px] px-2 py-1 rounded bg-white border border-[#1A1A2E] hover:bg-[#00A6FB]/20 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
                     >
                       <ArrowRight className="w-3 h-3 text-[#FF5A36]" />
                       <span>{target.label}</span>
@@ -1712,7 +1712,7 @@ export const ArchitectureDiagram: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyMermaid}
-              className="flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#E04522] cursor-pointer"
+              className="min-h-[36px] flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#E04522] cursor-pointer"
             >
               {copiedMermaid ? (
                 <>

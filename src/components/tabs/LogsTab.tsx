@@ -280,12 +280,12 @@ export const LogsTab: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
       {/* Top Banner & Header */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-lg bg-[#FF5A36]/15 border-2 border-[#1A1A2E] flex items-center justify-center text-[#FF5A36] shrink-0">
             <ScrollText className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
               <h2 className="text-base font-black text-[#1A1A2E] font-title">Logs de Sistema em Tempo Real</h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D1FADF] border border-[#12B76A] text-[#12B76A]">
@@ -300,8 +300,8 @@ export const LogsTab: React.FC = () => {
         </div>
 
         {/* Live Controls */}
-        <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-end">
-          <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-end">
+          <div className="flex items-center gap-2 flex-wrap">
             {Boolean(errorMessage) && (
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">
                 Dado em cache / desatualizado
@@ -312,39 +312,41 @@ export const LogsTab: React.FC = () => {
             </span>
           </div>
 
-          {/* Streaming Toggle */}
-          <button
-            onClick={() => setIsStreaming(!isStreaming)}
-            className={`flex items-center gap-2 px-3 py-2 rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${
-              isStreaming
-                ? 'bg-[#12B76A] text-white'
-                : 'bg-[#FFF7E8] text-[#4A4A68] hover:text-[#1A1A2E]'
-            }`}
-            title={isStreaming ? 'Pausar streaming ao vivo' : 'Iniciar streaming ao vivo'}
-          >
-            {isStreaming ? (
-              <>
-                <Pause className="w-3.5 h-3.5" />
-                <span>Streaming Ativo ({streamInterval / 1000}s)</span>
-              </>
-            ) : (
-              <>
-                <Play className="w-3.5 h-3.5 text-[#1A1A2E]" />
-                <span>Streaming Pausado</span>
-              </>
-            )}
-          </button>
+          <div className="flex items-center gap-2 flex-wrap">
+            {/* Streaming Toggle */}
+            <button
+              onClick={() => setIsStreaming(!isStreaming)}
+              className={`flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${
+                isStreaming
+                  ? 'bg-[#12B76A] text-white'
+                  : 'bg-[#FFF7E8] text-[#4A4A68] hover:text-[#1A1A2E]'
+              }`}
+              title={isStreaming ? 'Pausar streaming ao vivo' : 'Iniciar streaming ao vivo'}
+            >
+              {isStreaming ? (
+                <>
+                  <Pause className="w-3.5 h-3.5" />
+                  <span>Streaming Ativo ({streamInterval / 1000}s)</span>
+                </>
+              ) : (
+                <>
+                  <Play className="w-3.5 h-3.5 text-[#1A1A2E]" />
+                  <span>Streaming Pausado</span>
+                </>
+              )}
+            </button>
 
-          {/* Refresh manual */}
-          <button
-            onClick={() => loadLogs(true)}
-            disabled={isRefreshing}
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-white transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
-            title="Atualizar logs agora"
-          >
-            <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
-            <span>Atualizar</span>
-          </button>
+            {/* Refresh manual */}
+            <button
+              onClick={() => loadLogs(true)}
+              disabled={isRefreshing}
+              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-white transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+              title="Atualizar logs agora"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
+              <span>Atualizar</span>
+            </button>
+          </div>
         </div>
       </div>
 
@@ -386,19 +388,19 @@ export const LogsTab: React.FC = () => {
       {/* Stats and Filter Bar */}
       <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         {/* Search Input */}
-        <div className="relative flex-1 max-w-md">
+        <div className="relative flex-1 max-w-none md:max-w-md">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#717188]" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Pesquisar mensagens, processos, PIDs, erros..."
-            className="w-full pl-9 pr-7 py-2 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-[#1A1A2E] placeholder-[#717188] text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono transition shadow-[2px_2px_0px_#1A1A2E]"
+            className="w-full pl-9 pr-8 py-2 min-h-[42px] sm:min-h-0 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-[#1A1A2E] placeholder-[#717188] text-sm sm:text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono transition shadow-[2px_2px_0px_#1A1A2E]"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] text-xs font-bold px-1"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] text-sm font-bold px-1.5 py-1"
             >
               ×
             </button>
@@ -409,7 +411,7 @@ export const LogsTab: React.FC = () => {
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           <button
             onClick={() => setLevelFilter('all')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
               levelFilter === 'all'
                 ? 'bg-[#1A1A2E] text-white'
                 : 'bg-[#FFF7E8] text-[#4A4A68] hover:text-[#1A1A2E]'
@@ -419,7 +421,7 @@ export const LogsTab: React.FC = () => {
           </button>
           <button
             onClick={() => setLevelFilter('error')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
               levelFilter === 'error'
                 ? 'bg-[#F04438] text-white'
                 : 'bg-[#FEE4E2] text-[#F04438] hover:bg-[#FECDCA]'
@@ -430,7 +432,7 @@ export const LogsTab: React.FC = () => {
           </button>
           <button
             onClick={() => setLevelFilter('warn')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
               levelFilter === 'warn'
                 ? 'bg-[#F79009] text-white'
                 : 'bg-[#FEF0C7] text-[#B54708] hover:bg-[#FEDF89]'
@@ -441,7 +443,7 @@ export const LogsTab: React.FC = () => {
           </button>
           <button
             onClick={() => setLevelFilter('info')}
-            className={`px-3 py-1.5 rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
               levelFilter === 'info'
                 ? 'bg-[#00A6FB] text-white'
                 : 'bg-[#E0F2FE] text-[#026AA2] hover:bg-[#B9E6FE]'
@@ -453,14 +455,14 @@ export const LogsTab: React.FC = () => {
         </div>
 
         {/* Line Count Selector & Speed Selector */}
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-2 flex-wrap">
           <div className="flex items-center gap-1 bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg px-2 py-1">
             <span className="text-[11px] text-[#4A4A68] font-bold font-sans">Linhas:</span>
             {[50, 100, 200].map((num) => (
               <button
                 key={num}
                 onClick={() => setLineCount(num)}
-                className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition ${
+                className={`px-2 py-1 rounded text-[11px] font-mono font-bold transition min-h-[30px] ${
                   lineCount === num
                     ? 'bg-[#1A1A2E] text-white'
                     : 'text-[#4A4A68] hover:text-[#1A1A2E]'
@@ -480,7 +482,7 @@ export const LogsTab: React.FC = () => {
                   setStreamInterval(ms);
                   setIsStreaming(true);
                 }}
-                className={`px-2 py-0.5 rounded text-[11px] font-mono font-bold transition ${
+                className={`px-2 py-1 rounded text-[11px] font-mono font-bold transition min-h-[30px] ${
                   streamInterval === ms && isStreaming
                     ? 'bg-[#00A6FB] text-white'
                     : 'text-[#4A4A68] hover:text-[#1A1A2E]'
@@ -496,19 +498,19 @@ export const LogsTab: React.FC = () => {
       {/* Terminal Console View */}
       <div className="bg-white border-2 border-[#1A1A2E] rounded-xl overflow-hidden shadow-[4px_4px_0px_#1A1A2E]">
         {/* Terminal Header */}
-        <div className="bg-[#FFF7E8] border-b-2 border-[#1A1A2E] px-4 py-2.5 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <div className="flex items-center gap-1.5">
+        <div className="bg-[#FFF7E8] border-b-2 border-[#1A1A2E] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="flex items-center gap-1.5 shrink-0">
               <div className="w-3 h-3 rounded-full bg-[#F04438] border border-[#1A1A2E]" />
               <div className="w-3 h-3 rounded-full bg-[#FFC857] border border-[#1A1A2E]" />
               <div className="w-3 h-3 rounded-full bg-[#12B76A] border border-[#1A1A2E]" />
             </div>
-            <span className="text-[#1A1A2E] text-xs ml-2 font-bold">|</span>
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1A1A2E]">
-              <Terminal className="w-3.5 h-3.5 text-[#FF5A36]" />
-              <span>{logsData?.source_path || selectedSource}</span>
+            <span className="text-[#1A1A2E] text-xs ml-1 sm:ml-2 font-bold hidden sm:inline">|</span>
+            <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1A1A2E] min-w-0">
+              <Terminal className="w-3.5 h-3.5 text-[#FF5A36] shrink-0" />
+              <span className="truncate">{logsData?.source_path || selectedSource}</span>
               {logsData?.file_exists && (
-                <span className="text-[10px] text-[#12B76A] bg-[#D1FADF] px-1.5 py-0.5 rounded border border-[#12B76A]">
+                <span className="text-[10px] text-[#12B76A] bg-[#D1FADF] px-1.5 py-0.5 rounded border border-[#12B76A] shrink-0">
                   arquivo nativo
                 </span>
               )}
@@ -516,11 +518,11 @@ export const LogsTab: React.FC = () => {
           </div>
 
           {/* Action Toolbar */}
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 shrink-0">
             {/* Auto-scroll toggle */}
             <button
               onClick={() => setAutoScroll(!autoScroll)}
-              className={`flex items-center gap-1 px-2.5 py-1 rounded-md text-[11px] font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-md text-[11px] font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
                 autoScroll
                   ? 'bg-[#00A6FB] text-white'
                   : 'bg-white text-[#4A4A68] hover:text-[#1A1A2E]'
@@ -534,7 +536,7 @@ export const LogsTab: React.FC = () => {
             {/* Copy button */}
             <button
               onClick={handleCopyLogs}
-              className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-[11px] font-mono font-bold text-[#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-[11px] font-mono font-bold text-[#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
               title="Copiar logs exibidos"
             >
               {copied ? (
@@ -553,7 +555,7 @@ export const LogsTab: React.FC = () => {
             {/* Download button */}
             <button
               onClick={handleDownloadLog}
-              className="flex items-center gap-1 px-2.5 py-1 bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-[11px] font-mono font-bold text-[#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-[11px] font-mono font-bold text-[#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
               title="Baixar arquivo de log (.log)"
             >
               <Download className="w-3.5 h-3.5 text-[#1A1A2E]" />
@@ -563,7 +565,7 @@ export const LogsTab: React.FC = () => {
             {/* Clear View button */}
             <button
               onClick={handleClearView}
-              className="p-1 hover:bg-[#FEE4E2] text-[#F04438] border-2 border-[#1A1A2E] rounded-md transition"
+              className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center hover:bg-[#FEE4E2] text-[#F04438] border-2 border-[#1A1A2E] rounded-md transition"
               title="Limpar tela"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -573,14 +575,14 @@ export const LogsTab: React.FC = () => {
 
         {/* Error Notification */}
         {errorMessage && (
-          <div className="p-3 bg-[#FEF3F2] border-b-2 border-[#F04438] text-[#F04438] text-xs flex items-center justify-between font-bold">
+          <div className="p-3 bg-[#FEF3F2] border-b-2 border-[#F04438] text-[#F04438] text-xs flex flex-wrap items-center justify-between gap-2 font-bold">
             <div className="flex items-center gap-2">
               <AlertCircle className="w-4 h-4 text-[#F04438] shrink-0" />
               <span>{errorMessage}</span>
             </div>
             <button
               onClick={() => loadLogs(true)}
-              className="text-xs text-[#F04438] underline hover:text-[#B42318]"
+              className="text-xs text-[#F04438] underline hover:text-[#B42318] shrink-0"
             >
               Tentar novamente
             </button>
@@ -588,7 +590,7 @@ export const LogsTab: React.FC = () => {
         )}
 
         {/* Terminal Body */}
-        <div ref={terminalContainerRef} className="p-4 overflow-y-auto overflow-x-auto max-h-[560px] min-h-[380px] font-mono text-xs leading-relaxed selection:bg-[#FFEECB] bg-white text-[#1A1A2E]">
+        <div ref={terminalContainerRef} className="p-3 sm:p-4 overflow-y-auto overflow-x-auto max-h-[60vh] sm:max-h-[560px] min-h-[280px] sm:min-h-[380px] font-mono text-xs leading-relaxed selection:bg-[#FFEECB] bg-white text-[#1A1A2E]">
           {isLoading && !logsData ? (
             <div className="flex flex-col items-center justify-center py-20 text-[#717188] gap-3">
               <RefreshCw className="w-6 h-6 animate-spin text-[#FF5A36]" />

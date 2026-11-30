@@ -147,7 +147,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
   const isCable = connType === 'ethernet';
 
   return (
-    <div className="min-h-screen bg-[#FFF7E8] text-[#1A1A2E] flex flex-col justify-center items-center p-4 sm:p-6 font-sans relative overflow-hidden select-none">
+    <div className="min-h-screen bg-[#FFF7E8] text-[#1A1A2E] flex flex-col justify-center items-center px-3 py-5 sm:p-6 font-sans relative overflow-x-hidden overflow-y-auto select-none">
       <div
         className="absolute inset-0 pointer-events-none opacity-20 -z-0"
         style={{ backgroundImage: 'radial-gradient(#1A1A2E 1.2px, transparent 1.2px)', backgroundSize: '24px 24px' }}
@@ -156,9 +156,9 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
       <div className="absolute -bottom-20 -left-20 w-80 h-80 rounded-3xl bg-[#00A6FB] border-4 border-[#1A1A2E] rotate-12 -z-0 opacity-20 pointer-events-none shadow-[4px_4px_0px_#1A1A2E] login-float-slow" />
       <div className="absolute top-1/4 -left-10 w-24 h-24 rounded-xl bg-[#FF5A36] border-2 border-[#1A1A2E] -rotate-12 -z-0 opacity-20 pointer-events-none" />
 
-      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-5 md:gap-6 relative z-10 items-stretch login-enter">
+      <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-6 relative z-10 items-stretch login-enter">
         {/* Painel Esquerdo */}
-        <section className="md:col-span-5 bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] rounded-xl p-5 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
+        <section className="md:col-span-5 bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] rounded-xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
           <div className="absolute -right-5 -bottom-5 w-44 h-44 opacity-20 pointer-events-none select-none login-float-slow">
             <img src="/download.gif" alt="" className="w-full h-full object-contain" />
           </div>
@@ -217,12 +217,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
                 </div>
               </div>
 
-              <div className="p-2.5 rounded-lg bg-black/20 border border-white/30 flex items-center justify-between gap-2 min-w-0">
+              <div className="p-2.5 rounded-lg bg-black/20 border border-white/30 flex items-center justify-between flex-wrap gap-1.5 sm:gap-2 min-w-0">
                 <div className="flex items-center gap-1.5 text-white/85 shrink-0">
                   {isWifi ? <Wifi className="w-3.5 h-3.5 text-[#12B76A]" /> : <Network className="w-3.5 h-3.5 text-[#12B76A]" />}
                   <span>Interface ativa</span>
                 </div>
-                <span className="font-bold text-white text-right truncate">
+                <span className="font-bold text-white text-right text-[11px] sm:text-xs break-words min-w-0">
                   {isWifi ? (
                     <>
                       Wi-Fi{iface !== '—' ? ` • ${iface}` : ''}
@@ -250,7 +250,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
         </section>
 
         {/* Painel Direito */}
-        <section className="md:col-span-7 bg-white border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] rounded-xl p-5 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
+        <section className="md:col-span-7 bg-white border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] rounded-xl p-4 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
           <div>
             <div className="pb-3 mb-5 border-b-2 border-[#1A1A2E]">
               <h2 className="text-lg sm:text-xl font-bold font-title text-[#1A1A2E]">Acesso ao Sistema</h2>
@@ -294,7 +294,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
                     autoComplete="username"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="w-full pl-9 pr-3 py-2.5 rounded-lg bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-[#1A1A2E] placeholder-[#4A4A68]/60 text-xs font-mono focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] transition-all"
+                    className="w-full min-h-[44px] sm:min-h-0 pl-9 pr-3 py-2.5 rounded-lg bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-[#1A1A2E] placeholder-[#4A4A68]/60 text-sm sm:text-xs font-mono focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] transition-all"
                   />
                 </div>
               </div>
@@ -316,12 +316,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
                     required
                     autoComplete="current-password"
                     aria-describedby={capsLockOn ? 'capslock-hint' : undefined}
-                    className="w-full pl-9 pr-10 py-2.5 rounded-lg bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-[#1A1A2E] placeholder-[#4A4A68]/60 text-xs font-mono focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] transition-all"
+                    className="w-full min-h-[44px] sm:min-h-0 pl-9 pr-11 py-2.5 rounded-lg bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-[#1A1A2E] placeholder-[#4A4A68]/60 text-sm sm:text-xs font-mono focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] transition-all"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#4A4A68] hover:text-[#1A1A2E] transition p-1 rounded"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#4A4A68] hover:text-[#1A1A2E] transition rounded"
                     aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                     aria-pressed={showPassword}
                     title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
@@ -354,7 +354,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full py-3 rounded-lg bg-[#FF5A36] hover:bg-[#E04522] text-white font-bold text-xs border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#4A4A68] disabled:text-white disabled:cursor-wait mt-2 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                className="w-full min-h-[44px] py-3 rounded-lg bg-[#FF5A36] hover:bg-[#E04522] text-white font-bold text-sm sm:text-xs border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] transition-all flex items-center justify-center gap-2 cursor-pointer disabled:bg-[#4A4A68] disabled:text-white disabled:cursor-wait mt-2 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
               >
                 {loading ? (
                   <>

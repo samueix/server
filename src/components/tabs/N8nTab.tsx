@@ -180,12 +180,12 @@ export const N8nTab: React.FC = () => {
   return (
     <div className="space-y-6 font-sans text-[#1A1A2E]">
       {/* Header */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-4">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3 sm:gap-4 min-w-0">
           <div className="w-10 h-10 rounded-lg bg-[#FF5A36]/15 border-2 border-[#1A1A2E] text-[#FF5A36] flex items-center justify-center shrink-0">
             <GitBranch className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
               <h2 className="text-base font-black text-[#1A1A2E] font-title">n8n Workflow Automation</h2>
               {isOnline ? (
@@ -200,8 +200,8 @@ export const N8nTab: React.FC = () => {
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#4A4A68] mt-0.5 font-mono font-medium">
-              Plataforma de orquestração de fluxos, webhooks e automação em <code className="text-[#1A1A2E] font-bold">{n8nUrl}</code>
+            <p className="text-xs text-[#4A4A68] mt-0.5 font-mono font-medium break-words">
+              Plataforma de orquestração de fluxos, webhooks e automação em <code className="text-[#1A1A2E] font-bold break-all">{n8nUrl}</code>
             </p>
           </div>
         </div>
@@ -210,7 +210,7 @@ export const N8nTab: React.FC = () => {
           <button
             type="button"
             onClick={() => setShowN8nPanel((v) => !v)}
-            className={`flex items-center gap-1.5 px-3 py-2 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${
+            className={`min-h-[40px] flex items-center gap-1.5 px-3 py-2 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold transition cursor-pointer active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${
               showN8nPanel ? 'bg-[#FF5A36] text-white' : 'bg-[#FFF7E8] text-[#1A1A2E] hover:bg-[#FFEECB]'
             }`}
             title="Abrir/fechar painel nativo do n8n integrado"
@@ -221,7 +221,7 @@ export const N8nTab: React.FC = () => {
 
           <button
             onClick={() => setIsConfigModalOpen(true)}
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#FFF7E8] hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="min-h-[40px] flex items-center gap-1.5 px-3 py-2 bg-[#FFF7E8] hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] transition cursor-pointer active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
             title="Configurar chave da API do n8n"
           >
             <Key className="w-3.5 h-3.5 text-[#FF5A36]" />
@@ -231,7 +231,7 @@ export const N8nTab: React.FC = () => {
           <button
             onClick={() => handleN8nContainer(isOnline ? 'stop' : 'start')}
             disabled={containerAction !== null}
-            className={`flex items-center gap-1.5 px-3 py-2 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 ${
+            className={`min-h-[40px] flex items-center gap-1.5 px-3 py-2 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold transition cursor-pointer active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 ${
               isOnline ? 'bg-[#FEF0C7] hover:bg-[#FEE4C7] text-[#B54708]' : 'bg-[#D1FADF] hover:bg-[#bbf7d0] text-[#027A48]'
             }`}
             title={isOnline ? 'Parar n8n para economizar RAM' : 'Iniciar container n8n'}
@@ -244,7 +244,7 @@ export const N8nTab: React.FC = () => {
             href={n8nPanelUrl}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-[#00A6FB] hover:bg-[#0095e0] text-white rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="min-h-[40px] flex items-center gap-1.5 px-3.5 py-2 bg-[#00A6FB] hover:bg-[#0095e0] text-white rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
             title="Abrir n8n Web UI em nova aba"
           >
             <span>Abrir n8n (:5678)</span>
@@ -254,7 +254,7 @@ export const N8nTab: React.FC = () => {
           <button
             onClick={() => loadData(true)}
             disabled={refreshing}
-            className="flex items-center gap-1.5 px-3 py-2 bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-white transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+            className="min-h-[40px] flex items-center gap-1.5 px-3 py-2 bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-white transition cursor-pointer active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
             title="Atualizar status"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
@@ -266,7 +266,7 @@ export const N8nTab: React.FC = () => {
       {/* KPI Grid com Valores Reais */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         {/* Status */}
-        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5">
+        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#4A4A68] text-xs font-bold uppercase tracking-wider">
             <span>Status do Serviço</span>
             {isOnline ? (
@@ -290,7 +290,7 @@ export const N8nTab: React.FC = () => {
         </div>
 
         {/* Workflows Ativos */}
-        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5">
+        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#4A4A68] text-xs font-bold uppercase tracking-wider">
             <span>Fluxos Ativos</span>
             <Zap className="w-4 h-4 text-[#FFC857]" />
@@ -309,7 +309,7 @@ export const N8nTab: React.FC = () => {
         </div>
 
         {/* Autenticação API */}
-        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5">
+        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#4A4A68] text-xs font-bold uppercase tracking-wider">
             <span>Autenticação API</span>
             <Key className={`w-4 h-4 ${isApiConnected ? 'text-[#12B76A]' : 'text-[#FF5A36]'}`} />
@@ -334,7 +334,7 @@ export const N8nTab: React.FC = () => {
         </div>
 
         {/* Porta & Endpoint */}
-        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5">
+        <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-4 sm:p-5">
           <div className="flex items-center justify-between text-[#4A4A68] text-xs font-bold uppercase tracking-wider">
             <span>Porta / Protocolo</span>
             <Server className="w-4 h-4 text-[#00A6FB]" />
@@ -364,22 +364,22 @@ export const N8nTab: React.FC = () => {
       {/* Painel nativo do n8n embutido na mesma aba */}
       {showN8nPanel && (
         <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl overflow-hidden">
-          <div className="flex items-center justify-between px-4 py-2.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
-            <div className="flex items-center gap-2">
-              <GitBranch className="w-4 h-4 text-[#FF5A36]" />
-              <span className="font-title font-bold text-sm text-[#1A1A2E]">Interface do n8n (porta 5678)</span>
+          <div className="flex items-center justify-between flex-wrap gap-2 px-3.5 sm:px-4 py-2.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
+            <div className="flex items-center gap-2 min-w-0">
+              <GitBranch className="w-4 h-4 text-[#FF5A36] shrink-0" />
+              <span className="font-title font-bold text-sm text-[#1A1A2E] truncate">Interface do n8n (porta 5678)</span>
             </div>
-            <a href={n8nPanelUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-[11px] font-mono font-bold text-[#FF5A36] hover:underline">Abrir em nova aba</a>
+            <a href={n8nPanelUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-[11px] font-mono font-bold text-[#FF5A36] hover:underline shrink-0">Abrir em nova aba</a>
           </div>
-          <iframe src={n8nPanelUrl} title="n8n" className="w-full bg-white" style={{ height: '75vh', minHeight: '680px', border: '0' }} />
+          <iframe src={n8nPanelUrl} title="n8n" className="w-full bg-white h-[65vh] sm:h-[75vh] min-h-[420px] sm:min-h-[680px] border-0" />
         </div>
       )}
 
       {/* Alerta de Configuração / Orientação para o Usuário */}
       {(!isOnline || !isApiConnected) && (
-        <div className="p-5 rounded-xl bg-[#FEF0C7] border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] text-[#1A1A2E] text-xs space-y-3">
+        <div className="p-3.5 sm:p-5 rounded-xl bg-[#FEF0C7] border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] text-[#1A1A2E] text-xs space-y-3">
           <div className="flex items-center gap-2.5 text-[#B54708] font-black text-sm font-title">
-            <HelpCircle className="w-4 h-4" />
+            <HelpCircle className="w-4 h-4 shrink-0" />
             <span>Como finalizar a integração da API do n8n com o Server Panel:</span>
           </div>
           
@@ -394,11 +394,11 @@ export const N8nTab: React.FC = () => {
             <div className="p-4 rounded-lg bg-white border-2 border-[#1A1A2E] space-y-2 shadow-sm">
               <span className="font-bold text-[#1A1A2E] block">2. Gerar a Chave da API no n8n:</span>
               <p className="text-[#4A4A68] text-xs">
-                Abra <code className="text-[#FF5A36] font-mono font-bold">http://192.168.100.23:5678</code>, vá em <strong>Settings &gt; n8n API</strong> e clique em <strong>Create an API Key</strong>.
+                Abra <code className="text-[#FF5A36] font-mono font-bold break-all">http://192.168.100.23:5678</code>, vá em <strong>Settings &gt; n8n API</strong> e clique em <strong>Create an API Key</strong>.
               </p>
               <button
                 onClick={() => setIsConfigModalOpen(true)}
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF5A36] text-white font-bold text-xs border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition"
+                className="min-h-[38px] inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-[#FF5A36] text-white font-bold text-xs border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition cursor-pointer"
               >
                 <span>Colar Chave da API</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -409,13 +409,13 @@ export const N8nTab: React.FC = () => {
       )}
 
       {/* Workflows List */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5 space-y-4">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b-2 border-[#1A1A2E]">
-          <div className="flex items-center gap-2">
-            <div className="w-6 h-6 rounded bg-[#FF5A36]/15 border border-[#FF5A36] flex items-center justify-center">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-6 h-6 rounded bg-[#FF5A36]/15 border border-[#FF5A36] flex items-center justify-center shrink-0">
               <Layers className="w-3.5 h-3.5 text-[#FF5A36]" />
             </div>
-            <h3 className="text-sm font-black text-[#1A1A2E] font-title">Workflows de Automação do Servidor</h3>
+            <h3 className="text-sm font-black text-[#1A1A2E] font-title truncate">Workflows de Automação do Servidor</h3>
           </div>
 
           <div className="relative w-full sm:w-64">
@@ -425,7 +425,7 @@ export const N8nTab: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Filtrar workflows..."
-              className="w-full pl-8 pr-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs text-[#1A1A2E] font-bold placeholder-[#717188] focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono shadow-[2px_2px_0px_#1A1A2E]"
+              className="w-full min-h-[42px] sm:min-h-0 pl-8 pr-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-sm sm:text-xs text-[#1A1A2E] font-bold placeholder-[#717188] focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono shadow-[2px_2px_0px_#1A1A2E]"
             />
           </div>
         </div>
@@ -476,7 +476,7 @@ export const N8nTab: React.FC = () => {
                   href={`${n8nUrl}/workflow/${wf.id}`}
                   target="_blank"
                   rel="noopener noreferrer nofollow"
-                  className="px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-xs font-mono font-bold text-[#1A1A2E] transition flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                  className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-xs font-mono font-bold text-[#1A1A2E] transition flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
                 >
                   <span>Abrir Fluxo</span>
                   <ExternalLink className="w-3.5 h-3.5 text-[#FF5A36]" />
@@ -507,21 +507,21 @@ export const N8nTab: React.FC = () => {
 
       {/* Modal de Configuração da API do n8n */}
       {isConfigModalOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A1A2E]/70 select-none">
-          <div className="w-full max-w-lg rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[8px_8px_0px_#1A1A2E] p-6 text-[#1A1A2E] space-y-4">
-            <div className="flex items-center justify-between pb-3 border-b-2 border-[#1A1A2E]">
-              <div className="flex items-center gap-2.5">
-                <div className="w-8 h-8 rounded-lg bg-[#FF5A36]/15 border-2 border-[#1A1A2E] flex items-center justify-center text-[#FF5A36]">
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1A1A2E]/70 select-none">
+          <div className="w-full max-w-lg max-h-[92vh] overflow-y-auto rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[8px_8px_0px_#1A1A2E] p-4 sm:p-6 text-[#1A1A2E] space-y-4">
+            <div className="flex items-center justify-between gap-2 pb-3 border-b-2 border-[#1A1A2E]">
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div className="w-8 h-8 rounded-lg bg-[#FF5A36]/15 border-2 border-[#1A1A2E] flex items-center justify-center text-[#FF5A36] shrink-0">
                   <Key className="w-4 h-4" />
                 </div>
-                <div>
-                  <h3 className="text-sm font-black text-[#1A1A2E] font-title">Configurar Integração n8n</h3>
+                <div className="min-w-0">
+                  <h3 className="text-sm font-black text-[#1A1A2E] font-title truncate">Configurar Integração n8n</h3>
                   <p className="text-xs text-[#4A4A68] font-mono font-medium">Chave da Public API e URL</p>
                 </div>
               </div>
               <button
                 onClick={() => setIsConfigModalOpen(false)}
-                className="p-1 rounded-lg text-[#4A4A68] hover:text-[#1A1A2E] hover:bg-[#FFF7E8] transition"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 p-1 rounded-lg text-[#4A4A68] hover:text-[#1A1A2E] hover:bg-[#FFF7E8] transition cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -553,7 +553,7 @@ export const N8nTab: React.FC = () => {
                   onChange={(e) => setUrlInput(e.target.value)}
                   placeholder="http://192.168.100.23:5678 ou http://127.0.0.1:5678"
                   required
-                  className="w-full px-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#FF5A36] shadow-[2px_2px_0px_#1A1A2E]"
+                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono font-bold text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#FF5A36] shadow-[2px_2px_0px_#1A1A2E]"
                 />
               </div>
 
@@ -566,25 +566,25 @@ export const N8nTab: React.FC = () => {
                   value={apiKeyInput}
                   onChange={(e) => setApiKeyInput(e.target.value)}
                   placeholder="Cole aqui a chave gerada no n8n (ex: n8n_api_...)"
-                  className="w-full px-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#FF5A36] shadow-[2px_2px_0px_#1A1A2E]"
+                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono font-bold text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-[#FF5A36] shadow-[2px_2px_0px_#1A1A2E]"
                 />
                 <p className="text-xs text-[#717188] font-medium">
                   Gere em: <strong>n8n &gt; Settings ⚙️ &gt; n8n API &gt; Create an API Key</strong>
                 </p>
               </div>
 
-              <div className="pt-2 flex items-center justify-end gap-2.5">
+              <div className="pt-2 flex items-center justify-end flex-wrap gap-2.5">
                 <button
                   type="button"
                   onClick={() => setIsConfigModalOpen(false)}
-                  className="px-4 py-2 rounded-lg bg-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] text-xs font-bold transition hover:bg-[#FFF7E8]"
+                  className="min-h-[40px] px-4 py-2 rounded-lg bg-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] text-xs font-bold transition hover:bg-[#FFF7E8] cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={savingConfig}
-                  className="px-4 py-2 rounded-lg bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-white text-xs font-bold transition flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+                  className="min-h-[40px] px-4 py-2 rounded-lg bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-white text-xs font-bold transition flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50 cursor-pointer"
                 >
                   {savingConfig ? (
                     <>

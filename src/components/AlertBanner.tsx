@@ -86,12 +86,12 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
               </div>
             </div>
 
-            <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+            <div className="flex items-center gap-2 self-end sm:self-center shrink-0 flex-wrap justify-end">
               {alertHistory.length > 0 && (
                 <button
                   type="button"
                   onClick={() => setIsHistoryOpen(true)}
-                  className="px-2.5 py-1.5 rounded-md bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-bold text-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E] flex items-center gap-1 transition"
+                  className="min-h-[36px] px-2.5 py-1.5 rounded-md bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-bold text-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E] flex items-center gap-1 transition"
                   title="Ver histórico de alertas desta sessão"
                   aria-label="Ver histórico de alertas"
                 >
@@ -103,7 +103,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
               {onSelectTab && (
                 <button
                   onClick={() => onSelectTab(alert.tabTarget)}
-                  className="px-3 py-1.5 rounded-md bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-bold text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+                  className="min-h-[36px] px-3 py-1.5 rounded-md bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-bold text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
                 >
                   Inspecionar
                 </button>
@@ -112,7 +112,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
               {onDismissAlert && (
                 <button
                   onClick={() => onDismissAlert(alert.id)}
-                  className="p-1.5 rounded-md border-2 border-[#1A1A2E] bg-white text-[#1A1A2E] hover:bg-[#FFF7E8] transition shadow-[1px_1px_0px_#1A1A2E]"
+                  className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-md border-2 border-[#1A1A2E] bg-white text-[#1A1A2E] hover:bg-[#FFF7E8] transition shadow-[1px_1px_0px_#1A1A2E]"
                   title="Dispensar aviso por agora"
                   aria-label="Dispensar alerta"
                 >
@@ -126,33 +126,33 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
 
       {/* Modal Histórico dos últimos 20 alertas */}
       {isHistoryOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A1A2E]/60">
-          <div className="w-full max-w-xl rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[80vh] font-sans text-[#1A1A2E]">
-            <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
-              <div className="flex items-center gap-2">
-                <History className="w-4 h-4 text-[#FF5A36]" />
-                <h3 className="font-bold font-title text-sm">Histórico de Alertas da Sessão (Últimas 20 ocorrências)</h3>
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1A1A2E]/60">
+          <div className="w-full max-w-xl rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[88vh] font-sans text-[#1A1A2E]">
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
+              <div className="flex items-center gap-2 min-w-0">
+                <History className="w-4 h-4 text-[#FF5A36] shrink-0" />
+                <h3 className="font-bold font-title text-sm truncate">Histórico de Alertas da Sessão (Últimas 20 ocorrências)</h3>
               </div>
               <button
                 onClick={() => setIsHistoryOpen(false)}
-                className="p-1 rounded-md border border-[#1A1A2E] bg-white hover:bg-[#FFF7E8]"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1 rounded-md border border-[#1A1A2E] bg-white hover:bg-[#FFF7E8] shrink-0"
                 aria-label="Fechar histórico"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-4 overflow-y-auto space-y-2 flex-1 text-xs">
+            <div className="p-3 sm:p-4 overflow-y-auto space-y-2 flex-1 text-xs">
               {alertHistory.length === 0 ? (
                 <p className="text-center text-[#717188] py-6">Nenhum alerta registrado nesta sessão.</p>
               ) : (
                 alertHistory.map((item) => (
                   <div
                     key={item.id}
-                    className="p-3 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8]/50 shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-between gap-3"
+                    className="p-3 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8]/50 shadow-[2px_2px_0px_#1A1A2E] flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-3"
                   >
-                    <div>
-                      <div className="flex items-center gap-2">
+                    <div className="min-w-0">
+                      <div className="flex items-center gap-2 flex-wrap">
                         <span className="font-bold text-[#1A1A2E]">{item.title}</span>
                         <span className={`text-[10px] font-mono px-1.5 py-0.2 rounded border font-bold ${
                           item.level === 'critical' ? 'bg-[#FEE4E2] text-[#F04438] border-[#F04438]' : 'bg-[#FEF0C7] text-[#F79009] border-[#F79009]'

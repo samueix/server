@@ -22,7 +22,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
 }) => {
   if (isInitialLoad) {
     return (
-      <div className="p-6 my-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] text-center max-w-2xl mx-auto font-sans text-[#1A1A2E]">
+      <div className="p-4 sm:p-6 my-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] text-center max-w-2xl mx-auto font-sans text-[#1A1A2E]">
         <div className="w-12 h-12 rounded-xl bg-[#FEE4E2] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center mx-auto mb-3 text-[#F04438]">
           <WifiOff className="w-6 h-6" />
         </div>
@@ -32,11 +32,11 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
           Servidor offline
         </div>
 
-        <h2 className="text-xl font-bold font-title text-[#1A1A2E] mt-1">
+        <h2 className="text-lg sm:text-xl font-bold font-title text-[#1A1A2E] mt-1">
           Não foi possível conectar ao servidor de telemetria
         </h2>
 
-        <p className="text-xs text-[#4A4A68] mt-1 font-mono font-medium">
+        <p className="text-xs text-[#4A4A68] mt-1 font-mono font-medium break-all">
           Endpoint: <span className="text-[#1A1A2E] font-bold bg-[#FFF7E8] px-1.5 py-0.5 rounded border border-[#1A1A2E]/20">{apiUrl || '/api/system'}</span> (Servidor {serverIp})
         </p>
 
@@ -72,7 +72,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
             href={window.location.href}
             target="_blank"
             rel="noopener noreferrer nofollow"
-            className="px-4 py-2 rounded-md bg-[#FF5A36] hover:bg-[#E04522] text-white font-bold text-xs transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-md bg-[#FF5A36] hover:bg-[#E04522] text-white font-bold text-xs transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
           >
             <ExternalLink className="w-3.5 h-3.5" />
             <span>Abrir em nova aba</span>
@@ -80,7 +80,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
 
           <button
             onClick={onRetry}
-            className="px-4 py-2 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
           >
             <RefreshCw className="w-3.5 h-3.5 text-[#FF5A36]" />
             <span>Tentar novamente</span>
@@ -88,7 +88,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
 
           <button
             onClick={onOpenSettings}
-            className="px-4 py-2 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
           >
             <Settings className="w-3.5 h-3.5 text-[#00A6FB]" />
             <span>Configurar API</span>
@@ -97,7 +97,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
           {onOpenCodeViewer && (
             <button
               onClick={onOpenCodeViewer}
-              className="px-4 py-2 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 font-mono active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="w-full sm:w-auto min-h-[40px] px-4 py-2 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center gap-1.5 font-mono active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
             >
               <Terminal className="w-3.5 h-3.5 text-[#1A1A2E]" />
               <span>Scripts Python</span>
@@ -123,17 +123,17 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
         </div>
       </div>
 
-      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end">
+      <div className="flex items-center gap-2 shrink-0 w-full sm:w-auto justify-end flex-wrap">
         <button
           onClick={onRetry}
-          className="px-3 py-1.5 rounded-md bg-white hover:bg-[#FEE4E2] text-[#F04438] border-2 border-[#F04438] shadow-[2px_2px_0px_#F04438] text-xs font-bold transition flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          className="min-h-[38px] px-3 py-1.5 rounded-md bg-white hover:bg-[#FEE4E2] text-[#F04438] border-2 border-[#F04438] shadow-[2px_2px_0px_#F04438] text-xs font-bold transition flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
         >
           <RefreshCw className="w-3 h-3 text-[#F04438]" />
           <span>Reconectar</span>
         </button>
         <button
           onClick={onOpenSettings}
-          className="px-3 py-1.5 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-xs font-bold transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+          className="min-h-[38px] px-3 py-1.5 rounded-md bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-xs font-bold transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
         >
           Ajustar
         </button>

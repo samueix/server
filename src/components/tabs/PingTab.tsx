@@ -363,12 +363,12 @@ export const PingTab: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
       {/* Header */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center shrink-0">
             <Route className="w-5 h-5 text-[#FF5A36]" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h2 className="text-base sm:text-lg font-bold font-title text-[#1A1A2E]">Ping e rastreamento de rota</h2>
               <span className={`inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E] ${isTracing ? 'bg-[#FEF0C7] text-[#B54708]' : 'bg-[#D1FADF] text-[#12B76A]'}`}>
@@ -382,10 +382,10 @@ export const PingTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-3 flex-wrap">
+        <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap">
           <div className="flex items-center gap-1 bg-[#FFF7E8] p-1 rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]" title="Executar no servidor ou no roteador MikroTik">
-            <button onClick={()=>setPingSource('server')} className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold ${pingSource==='server'?'bg-[#1A1A2E] text-white':'text-[#4A4A68]'}`}>Servidor</button>
-            <button onClick={()=>setPingSource('router')} className={`px-2.5 py-1 rounded-md text-[11px] font-mono font-bold ${pingSource==='router'?'bg-[#FF5A36] text-white':'text-[#4A4A68]'}`}>Roteador</button>
+            <button onClick={()=>setPingSource('server')} className={`px-3 py-1.5 rounded-md text-xs sm:text-[11px] font-mono font-bold min-h-[34px] ${pingSource==='server'?'bg-[#1A1A2E] text-white':'text-[#4A4A68]'}`}>Servidor</button>
+            <button onClick={()=>setPingSource('router')} className={`px-3 py-1.5 rounded-md text-xs sm:text-[11px] font-mono font-bold min-h-[34px] ${pingSource==='router'?'bg-[#FF5A36] text-white':'text-[#4A4A68]'}`}>Roteador</button>
           </div>
           <div className="text-right hidden sm:block bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
             <span className="text-[10px] text-[#4A4A68] block font-mono font-bold uppercase tracking-wider">Último ping</span>
@@ -394,7 +394,7 @@ export const PingTab: React.FC = () => {
           <button
             onClick={() => loadPing(true)}
             disabled={refreshing}
-            className="flex items-center gap-1.5 px-3.5 py-2 bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-xs font-bold transition disabled:opacity-50 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+            className="flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-xs font-bold transition disabled:opacity-50 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
             <span>Atualizar ping</span>
@@ -409,9 +409,9 @@ export const PingTab: React.FC = () => {
       )}
 
       {/* Controle do traceroute (manual) */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-4 sm:p-5 space-y-3">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5 space-y-3">
         <div className="flex items-center gap-2">
-          <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
+          <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
             <Play className="w-4 h-4 text-[#FF5A36]" />
           </div>
           <div>
@@ -419,14 +419,14 @@ export const PingTab: React.FC = () => {
             <span className="text-[10px] text-[#4A4A68] font-mono">Escolha um alvo ou digite um IP/host e clique em Rastrear</span>
           </div>
         </div>
-        <div className="flex flex-col lg:flex-row gap-2 lg:items-end">
-          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2">
+        <div className="flex flex-col lg:flex-row gap-2.5 lg:items-end">
+          <div className="flex-1 grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div className="flex flex-col gap-1">
               <label className="text-[10px] font-mono font-bold text-[#4A4A68] uppercase tracking-wider">Alvo sugerido</label>
               <select
                 value={selectedHost}
                 onChange={(e) => setSelectedHost(e.target.value)}
-                className="text-xs font-mono font-semibold bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg px-2.5 py-2 shadow-[2px_2px_0px_#1A1A2E] focus:outline-none focus:border-[#FF5A36]"
+                className="text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-semibold bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg px-2.5 py-2 shadow-[2px_2px_0px_#1A1A2E] focus:outline-none focus:border-[#FF5A36]"
                 aria-label="Destino do traceroute"
               >
                 {targets.length > 0 ? targets.map(t => (
@@ -453,7 +453,7 @@ export const PingTab: React.FC = () => {
                     onChange={(e) => setCustomHost(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleRunTrace(); }}
                     placeholder="ex: 8.8.8.8, 1.1.1.1 ou google.com"
-                    className="w-full pl-8 pr-2.5 py-2 text-xs font-mono font-semibold bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg shadow-[2px_2px_0px_#1A1A2E] focus:outline-none focus:border-[#FF5A36] placeholder-[#717188]"
+                    className="w-full pl-8 pr-2.5 py-2 min-h-[42px] sm:min-h-0 text-sm sm:text-xs font-mono font-semibold bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg shadow-[2px_2px_0px_#1A1A2E] focus:outline-none focus:border-[#FF5A36] placeholder-[#717188]"
                   />
                 </div>
               </div>
@@ -463,7 +463,7 @@ export const PingTab: React.FC = () => {
             <button
               onClick={handleRunTrace}
               disabled={isTracing || !effectiveHost}
-              className="flex items-center justify-center gap-1.5 px-4 py-2 bg-[#FF5A36] hover:bg-[#E04522] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-xs font-bold transition disabled:opacity-50 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none min-w-[140px]"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] sm:min-h-0 bg-[#FF5A36] hover:bg-[#E04522] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-xs font-bold transition disabled:opacity-50 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none min-w-[140px]"
             >
               {isTracing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Route className="w-4 h-4" />}
               <span>{isTracing ? 'Rastreando...' : 'Rastrear rota'}</span>
@@ -501,7 +501,7 @@ export const PingTab: React.FC = () => {
       </div>
 
       {/* Path Trace */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5 space-y-4">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5 space-y-4">
         <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b-2 border-[#1A1A2E]/10">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -526,7 +526,7 @@ export const PingTab: React.FC = () => {
         )}
 
         {/* Mapa visual da rota */}
-        <div className="relative rounded-xl border-2 border-[#1A1A2E] bg-[#FFF7E8]/50 p-4 sm:p-5 overflow-x-auto">
+        <div className="relative rounded-xl border-2 border-[#1A1A2E] bg-[#FFF7E8]/50 p-3 sm:p-5 overflow-x-auto">
           {traceStatus === 'idle' && hops.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-10 text-[#4A4A68] font-mono text-xs gap-2 text-center">
               <Route className="w-8 h-8 text-[#FF5A36]/60" />
@@ -542,20 +542,20 @@ export const PingTab: React.FC = () => {
           ) : hops.length === 0 ? (
             <div className="py-8 text-center text-xs font-mono text-[#4A4A68]">Nenhum salto retornado. Tente rastrear novamente.</div>
           ) : (
-            <div className="min-w-[320px]">
+            <div className="min-w-0">
               {/* origem */}
-              <div className="flex items-center gap-3">
-                <div className="flex flex-col items-center w-10 shrink-0">
-                  <div className="w-9 h-9 rounded-full bg-[#FF5A36] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center z-10">
+              <div className="flex items-center gap-2.5 sm:gap-3 flex-wrap sm:flex-nowrap">
+                <div className="flex flex-col items-center w-9 sm:w-10 shrink-0">
+                  <div className="w-8 h-8 sm:w-9 sm:h-9 rounded-full bg-[#FF5A36] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center z-10">
                     <Server className="w-4 h-4 text-white" />
                   </div>
                   <div className="w-1 h-6 bg-[#1A1A2E]/30 relative overflow-hidden">
                     <div className="absolute left-0 right-0 h-3 bg-[#00A6FB] rounded-sm animate-bounce" style={{ animationDuration: '1.2s' }} />
                   </div>
                 </div>
-                <div className="flex-1 pb-4">
+                <div className="flex-1 min-w-0 pb-3 sm:pb-4">
                   <div className="text-xs font-bold text-[#1A1A2E]">Origem • samuelserver</div>
-                  <div className="text-[11px] font-mono text-[#4A4A68]">Este servidor → destino {traceTarget || effectiveHost}</div>
+                  <div className="text-[11px] font-mono text-[#4A4A68] break-all">Este servidor → destino {traceTarget || effectiveHost}</div>
                 </div>
                 <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border border-[#1A1A2E] ${isTracing ? 'bg-[#FEF0C7] text-[#92400E]' : 'bg-[#D1FADF] text-[#027A48]'}`}>
                   {isTracing ? 'EM ROTA' : traceReached ? 'ALCANÇADO' : traceStatus === 'error' ? 'ERRO' : 'CONCLUÍDO'}
@@ -597,8 +597,8 @@ export const PingTab: React.FC = () => {
                             <div className="text-[11px] font-mono font-semibold text-[#1A1A2E] break-all mt-0.5">{isTimeout ? '* * * (sem resposta neste salto)' : hop.host}</div>
                             {!isTimeout && hop.rdns && <div className="text-[10px] font-mono text-[#4A4A68] break-all">{hop.rdns}</div>}
                           </div>
-                          <div className="flex items-center gap-3 text-[11px] font-mono shrink-0 flex-wrap justify-end">
-                            <div className="text-right">
+                          <div className="flex items-center gap-3 text-[11px] font-mono shrink-0 flex-wrap justify-start sm:justify-end">
+                            <div className="text-left sm:text-right">
                               <div className="text-[#4A4A68] text-[10px]">média</div>
                               <div className="font-bold text-[#1A1A2E] tabular-nums">{isTimeout ? '--' : `${(hop.avg || hop.last || 0).toFixed(1)} ms`}</div>
                             </div>
@@ -643,8 +643,8 @@ export const PingTab: React.FC = () => {
       </div>
 
       {/* Tabela detalhada de saltos */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 mb-3">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5">
+        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b-2 border-[#1A1A2E]/10 mb-3">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
               <Activity className="w-3.5 h-3.5 text-[#FF5A36]" />
@@ -654,8 +654,8 @@ export const PingTab: React.FC = () => {
           <span className="text-xs font-mono font-bold text-[#1A1A2E] bg-[#FFF7E8] px-2.5 py-0.5 rounded-full border border-[#1A1A2E] tabular-nums">{hops.length} salto(s){isTracing ? '...' : ''}</span>
         </div>
         <div className="overflow-x-auto border-2 border-[#1A1A2E] rounded-lg">
-          <table className="w-full text-left text-xs text-[#1A1A2E]">
-            <thead className="bg-[#FFF7E8] text-[#1A1A2E] border-b-2 border-[#1A1A2E] font-sans font-bold">
+          <table className="w-full min-w-[680px] text-left text-xs text-[#1A1A2E]">
+            <thead className="bg-[#FFF7E8] text-[#1A1A2E] border-b-2 border-[#1A1A2E] font-sans font-bold whitespace-nowrap">
               <tr>
                 <th className="py-2.5 px-3">#</th>
                 <th className="py-2.5 px-3">Host / IP</th>
@@ -695,8 +695,8 @@ export const PingTab: React.FC = () => {
       </div>
 
       {/* Alvos de ping */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-5">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 mb-3">
+      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5">
+        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b-2 border-[#1A1A2E]/10 mb-3">
           <div className="flex items-center gap-2">
             <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
               <Crosshair className="w-3.5 h-3.5 text-[#FF5A36]" />
@@ -706,8 +706,8 @@ export const PingTab: React.FC = () => {
           <span className="text-xs font-mono font-bold text-[#1A1A2E] bg-[#FFF7E8] px-2.5 py-0.5 rounded-full border border-[#1A1A2E] tabular-nums">{targets.length} destinos</span>
         </div>
         <div className="overflow-x-auto border-2 border-[#1A1A2E] rounded-lg">
-          <table className="w-full text-left text-xs text-[#1A1A2E]">
-            <thead className="bg-[#FFF7E8] border-b-2 border-[#1A1A2E] font-sans font-bold">
+          <table className="w-full min-w-[540px] text-left text-xs text-[#1A1A2E]">
+            <thead className="bg-[#FFF7E8] border-b-2 border-[#1A1A2E] font-sans font-bold whitespace-nowrap">
               <tr>
                 <th className="py-2.5 px-3">Serviço / alvo</th>
                 <th className="py-2.5 px-3">Endereço</th>

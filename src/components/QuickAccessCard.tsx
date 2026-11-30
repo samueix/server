@@ -190,22 +190,22 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
             </div>
 
             {/* Quick Metrics Bar */}
-            <div className="grid grid-cols-3 gap-2 mb-3 p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] font-mono text-center shadow-[2px_2px_0px_#1A1A2E]">
-              <div>
+            <div className="grid grid-cols-3 gap-1.5 sm:gap-2 mb-3 p-2 sm:p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] font-mono text-center shadow-[2px_2px_0px_#1A1A2E]">
+              <div className="min-w-0">
                 <span className="text-[11px] text-[#4A4A68] block font-sans font-semibold">Bloqueio</span>
-                <span className={`text-sm font-bold tabular-nums ${isAdguardOnline && adguardStats ? 'text-[#12B76A]' : 'text-[#4A4A68]'}`}>
+                <span className={`text-xs sm:text-sm font-bold tabular-nums truncate block ${isAdguardOnline && adguardStats ? 'text-[#12B76A]' : 'text-[#4A4A68]'}`}>
                   {isAdguardOnline && adguardStats ? `${adguardStats.blocked_percentage}%` : 'N/D'}
                 </span>
               </div>
-              <div className="border-x-2 border-[#1A1A2E]">
+              <div className="border-x-2 border-[#1A1A2E] min-w-0 px-1">
                 <span className="text-[11px] text-[#4A4A68] block font-sans font-semibold">Consultas</span>
-                <span className={`text-sm font-bold tabular-nums ${isAdguardOnline && adguardStats ? 'text-[#1A1A2E]' : 'text-[#4A4A68]'}`}>
+                <span className={`text-xs sm:text-sm font-bold tabular-nums truncate block ${isAdguardOnline && adguardStats ? 'text-[#1A1A2E]' : 'text-[#4A4A68]'}`}>
                   {isAdguardOnline && adguardStats ? adguardStats.num_dns_queries.toLocaleString('pt-BR') : 'N/D'}
                 </span>
               </div>
-              <div>
+              <div className="min-w-0">
                 <span className="text-[11px] text-[#4A4A68] block font-sans font-semibold">Barrados</span>
-                <span className={`text-sm font-bold tabular-nums ${isAdguardOnline && adguardStats ? 'text-[#F04438]' : 'text-[#4A4A68]'}`}>
+                <span className={`text-xs sm:text-sm font-bold tabular-nums truncate block ${isAdguardOnline && adguardStats ? 'text-[#F04438]' : 'text-[#4A4A68]'}`}>
                   {isAdguardOnline && adguardStats ? adguardStats.num_blocked_filtering.toLocaleString('pt-BR') : 'N/D'}
                 </span>
               </div>
@@ -252,10 +252,10 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
           </div>
 
           {/* Action Buttons */}
-          <div className="mt-4 grid grid-cols-2 gap-2">
+          <div className="mt-4 grid grid-cols-1 sm:grid-cols-2 gap-2">
             <button
               onClick={() => setShowDetailedAdGuardStats(!showDetailedAdGuardStats)}
-              className="py-2 px-3 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+              className="min-h-[40px] py-2 px-3 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] text-xs font-bold transition flex items-center justify-center gap-1.5 shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             >
               <span>{showDetailedAdGuardStats ? 'Recolher estatísticas' : 'Ver domínios e DNS'}</span>
               {showDetailedAdGuardStats ? <ChevronUp className="w-3.5 h-3.5" /> : <ChevronDown className="w-3.5 h-3.5" />}
@@ -265,7 +265,7 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
               href={adguardUrl}
               target="_blank"
               rel="noopener noreferrer nofollow"
-              className="py-2 px-3 rounded-lg bg-[#FF5A36] hover:bg-[#ff441b] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+              className="min-h-[40px] py-2 px-3 rounded-lg bg-[#FF5A36] hover:bg-[#ff441b] text-white text-xs font-bold transition flex items-center justify-center gap-1.5 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
             >
               <span>Abrir AdGuard</span>
               <ExternalLink className="w-3.5 h-3.5" />
@@ -276,11 +276,11 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
         {/* Card 2: SSH do Ubuntu Server */}
         <div className="rounded-xl p-4 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col justify-between">
           <div>
-            <div className="flex items-start justify-between gap-3 mb-3">
-              <div className="flex items-center gap-2.5">
+            <div className="flex items-start justify-between flex-wrap gap-2 mb-3">
+              <div className="flex items-center gap-2.5 min-w-0">
                 <Terminal className="w-5 h-5 text-[#FF5A36] shrink-0" />
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex items-center gap-2 flex-wrap">
                     <h3 className="text-sm font-bold font-title text-[#1A1A2E]">SSH do Ubuntu Server</h3>
                     <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-mono font-bold bg-[#FFF7E8] text-[#1A1A2E] border-2 border-[#1A1A2E]">
                       Porta 22
@@ -293,7 +293,7 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
               </div>
 
               {/* Seletor IPv6 / IPv4 */}
-              <div className="flex items-center p-1 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-mono shadow-[2px_2px_0px_#1A1A2E]">
+              <div className="flex items-center p-1 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-mono shadow-[2px_2px_0px_#1A1A2E] shrink-0">
                 <button
                   onClick={() => setSelectedSshVersion('ipv6')}
                   className={`px-2.5 py-0.5 rounded font-bold transition-colors ${
@@ -328,13 +328,13 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
                   : 'bg-white border-[#1A1A2E]/30 opacity-60'
               }`}>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <div className="flex items-center gap-1.5 text-xs font-sans text-[#4A4A68] font-semibold">
-                    <span className="px-1.5 py-0.5 rounded bg-white text-[#1A1A2E] border border-[#1A1A2E] font-bold">IPv6</span>
-                    <span>ssh {userForCmd}@[{targetIpv6}]</span>
+                  <div className="flex items-center gap-1.5 text-xs font-sans text-[#4A4A68] font-semibold min-w-0 flex-1">
+                    <span className="px-1.5 py-0.5 rounded bg-white text-[#1A1A2E] border border-[#1A1A2E] font-bold shrink-0">IPv6</span>
+                    <span className="truncate">ssh {userForCmd}@[{targetIpv6}]</span>
                   </div>
                   <button
                     onClick={() => copyToClipboard(ipv6SshCmd, 'ssh-ipv6')}
-                    className="p-1 rounded bg-white border border-[#1A1A2E] text-[#1A1A2E] hover:bg-[#FFC857] transition shrink-0"
+                    className="p-1.5 rounded bg-white border border-[#1A1A2E] text-[#1A1A2E] hover:bg-[#FFC857] transition shrink-0"
                     title="Copiar comando SSH IPv6"
                   >
                     {copiedKey === 'ssh-ipv6' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -352,13 +352,13 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
                   : 'bg-white border-[#1A1A2E]/30 opacity-60'
               }`}>
                 <div className="flex items-center justify-between gap-2 mb-1">
-                  <div className="flex items-center gap-1.5 text-xs font-sans text-[#4A4A68] font-semibold">
-                    <span className="px-1.5 py-0.5 rounded bg-white text-[#1A1A2E] border border-[#1A1A2E] font-bold">IPv4</span>
-                    <span>ssh {userForCmd}@{serverIp}</span>
+                  <div className="flex items-center gap-1.5 text-xs font-sans text-[#4A4A68] font-semibold min-w-0 flex-1">
+                    <span className="px-1.5 py-0.5 rounded bg-white text-[#1A1A2E] border border-[#1A1A2E] font-bold shrink-0">IPv4</span>
+                    <span className="truncate">ssh {userForCmd}@{serverIp}</span>
                   </div>
                   <button
                     onClick={() => copyToClipboard(ipv4SshCmd, 'ssh-ipv4')}
-                    className="p-1 rounded bg-white border border-[#1A1A2E] text-[#1A1A2E] hover:bg-[#FFC857] transition shrink-0"
+                    className="p-1.5 rounded bg-white border border-[#1A1A2E] text-[#1A1A2E] hover:bg-[#FFC857] transition shrink-0"
                     title="Copiar comando SSH IPv4"
                   >
                     {copiedKey === 'ssh-ipv4' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}

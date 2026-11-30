@@ -376,7 +376,7 @@ export const AdGuardAiDashboard: React.FC = () => {
             <div className="flex items-start gap-2.5">
               <AlertTriangle className="w-5 h-5 text-[#F79009] shrink-0 mt-0.5" />
               <div className="space-y-1 flex-1">
-                <div className="flex items-center justify-between">
+                <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="font-bold text-[#1A1A2E]">
                     {directStatus.diagnostic === 'MIXED_CONTENT'
                       ? 'Diagnóstico: Bloqueio de Conteúdo Misto (Mixed Content) pelo Navegador'
@@ -386,7 +386,7 @@ export const AdGuardAiDashboard: React.FC = () => {
                       ? 'Diagnóstico: Autenticação Necessária (HTTP 401)'
                       : 'Diagnóstico: O dispositivo não conseguiu acessar o AdGuard nessa rede'}
                   </span>
-                  <span className="px-2 py-0.5 rounded-full bg-white text-[10px] font-mono text-[#F79009] border-2 border-[#1A1A2E] font-bold">
+                  <span className="px-2 py-0.5 rounded-full bg-white text-[10px] font-mono text-[#F79009] border-2 border-[#1A1A2E] font-bold shrink-0">
                     {directStatus.diagnostic}
                   </span>
                 </div>
@@ -435,20 +435,20 @@ export const AdGuardAiDashboard: React.FC = () => {
                     placeholder="Usuário (ex: samuel)"
                     value={authUsername}
                     onChange={(e) => setAuthUsername(e.target.value)}
-                    className="px-3 py-1.5 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs text-[#1A1A2E] focus:outline-none focus:bg-white font-mono"
+                    className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-sm sm:text-xs text-[#1A1A2E] focus:outline-none focus:bg-white font-mono"
                   />
                   <input
                     type="password"
                     placeholder="Senha do AdGuard"
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
-                    className="px-3 py-1.5 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs text-[#1A1A2E] focus:outline-none focus:bg-white font-mono"
+                    className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-sm sm:text-xs text-[#1A1A2E] focus:outline-none focus:bg-white font-mono"
                   />
                   <button
                     onClick={() => {
                       adguardDirectClient.setCredentials(authUsername, authPassword);
                     }}
-                    className="px-3.5 py-1.5 rounded-md bg-[#12B76A] hover:bg-[#0fa05b] text-white font-bold border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-xs font-mono"
+                    className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-md bg-[#12B76A] hover:bg-[#0fa05b] text-white font-bold border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-xs font-mono cursor-pointer"
                   >
                     Salvar & conectar
                   </button>
@@ -601,13 +601,13 @@ export const AdGuardAiDashboard: React.FC = () => {
       {/* Visual Analytics Row: Time-series Traffic & Category Distribution */}
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-3">
         {/* Timeline Chart */}
-        <div className="lg:col-span-2 p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
-          <div className="flex items-center justify-between mb-3">
+        <div className="lg:col-span-2 p-3.5 sm:p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div>
               <h3 className="text-xs font-bold font-title text-[#1A1A2E]">Linha do tempo de consultas DNS (24 horas)</h3>
               <p className="text-xs text-[#4A4A68]">Volume total versus consultas filtradas</p>
             </div>
-            <div className="flex items-center gap-3 text-xs font-mono">
+            <div className="flex items-center flex-wrap gap-3 text-xs font-mono">
               <span className="flex items-center gap-1.5 text-[#00A6FB] font-bold">
                 <span className="w-2.5 h-2.5 rounded-sm bg-[#00A6FB]" />
                 Total ({totalQueries.toLocaleString()})
@@ -711,11 +711,11 @@ export const AdGuardAiDashboard: React.FC = () => {
       {/* Main Intelligence Center: Filter Bar, Blocked Table & Query Stream */}
       <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
         {/* Tabs Bar */}
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-4 py-3 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] gap-3">
-          <div className="flex items-center gap-1.5">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center justify-between px-3 sm:px-4 py-3 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] gap-3">
+          <div className="flex items-center flex-wrap sm:flex-nowrap gap-1.5">
             <button
               onClick={() => setActiveTabSubView('blocked_domains')}
-              className={`px-3 py-1.5 rounded-md text-xs font-mono transition border-2 border-[#1A1A2E] ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-mono transition border-2 border-[#1A1A2E] cursor-pointer ${
                 activeTabSubView === 'blocked_domains'
                   ? 'bg-[#FF5A36] text-white shadow-[2px_2px_0px_#1A1A2E] font-bold'
                   : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857] font-semibold'
@@ -725,7 +725,7 @@ export const AdGuardAiDashboard: React.FC = () => {
             </button>
             <button
               onClick={() => setActiveTabSubView('query_stream')}
-              className={`px-3 py-1.5 rounded-md text-xs font-mono transition flex items-center gap-1.5 border-2 border-[#1A1A2E] ${
+              className={`min-h-[38px] px-3 py-1.5 rounded-md text-xs font-mono transition flex items-center gap-1.5 border-2 border-[#1A1A2E] cursor-pointer ${
                 activeTabSubView === 'query_stream'
                   ? 'bg-[#00A6FB] text-white shadow-[2px_2px_0px_#1A1A2E] font-bold'
                   : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857] font-semibold'
@@ -744,7 +744,7 @@ export const AdGuardAiDashboard: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por domínio, empresa..."
-              className="w-full pl-9 pr-3 py-1.5 text-xs bg-white border-2 border-[#1A1A2E] rounded-md text-[#1A1A2E] placeholder-[#4A4A68] focus:outline-none focus:bg-[#FFF7E8] font-mono shadow-[2px_2px_0px_#1A1A2E]"
+              className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-3 py-1.5 text-sm sm:text-xs bg-white border-2 border-[#1A1A2E] rounded-md text-[#1A1A2E] placeholder-[#4A4A68] focus:outline-none focus:bg-[#FFF7E8] font-mono shadow-[2px_2px_0px_#1A1A2E]"
             />
           </div>
         </div>
@@ -778,7 +778,7 @@ export const AdGuardAiDashboard: React.FC = () => {
         {/* View 1: Blocked Domains Table */}
         {activeTabSubView === 'blocked_domains' && (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#1A1A2E]">
+            <table className="w-full min-w-[780px] text-left text-xs text-[#1A1A2E]">
               <thead className="text-xs text-[#4A4A68] bg-[#FFF7E8] border-b-2 border-[#1A1A2E] font-mono font-bold">
                 <tr>
                   <th className="py-2.5 px-4 font-bold">Domínio bloqueado</th>
@@ -923,7 +923,7 @@ export const AdGuardAiDashboard: React.FC = () => {
         {/* View 2: Real-time Query Log Stream */}
         {activeTabSubView === 'query_stream' && (
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs text-[#1A1A2E]">
+            <table className="w-full min-w-[720px] text-left text-xs text-[#1A1A2E]">
               <thead className="text-xs text-[#4A4A68] bg-[#FFF7E8] border-b-2 border-[#1A1A2E] font-mono font-bold">
                 <tr>
                   <th className="py-2.5 px-4 font-bold">Horário</th>
@@ -1008,16 +1008,17 @@ export const AdGuardAiDashboard: React.FC = () => {
 
       {/* Settings / Connection Drawer Modal */}
       {showConfigModal && (
-        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4">
-          <div className="relative bg-white border-2 border-[#1A1A2E] w-full max-w-md rounded-xl p-5 shadow-[8px_8px_0px_#1A1A2E]">
+        <div className="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-2.5 sm:p-4">
+          <div className="relative bg-white border-2 border-[#1A1A2E] w-full max-w-md rounded-xl p-4 sm:p-5 shadow-[8px_8px_0px_#1A1A2E] max-h-[92vh] overflow-y-auto">
             <button
               onClick={() => setShowConfigModal(false)}
-              className="absolute top-4 right-4 text-[#1A1A2E] hover:bg-[#F04438] hover:text-white p-1 rounded-md border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition"
+              className="absolute top-3.5 right-3.5 w-9 h-9 sm:w-auto sm:h-auto flex items-center justify-center text-[#1A1A2E] hover:bg-[#F04438] hover:text-white p-1.5 rounded-md border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition cursor-pointer"
+              aria-label="Fechar configuração"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-2.5 mb-4">
+            <div className="flex items-center gap-2.5 mb-4 pr-10">
               <Settings className="w-5 h-5 text-[#FF5A36] shrink-0" />
               <div>
                 <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Configuração da conexão direta</h3>
@@ -1035,14 +1036,14 @@ export const AdGuardAiDashboard: React.FC = () => {
                   value={customEndpoint}
                   onChange={(e) => setCustomEndpoint(e.target.value)}
                   placeholder="/adguard-api ou http://localhost:8081"
-                  className="w-full px-3 py-2 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-md text-[#1A1A2E] font-mono focus:outline-none focus:bg-white shadow-[2px_2px_0px_#1A1A2E]"
+                  className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-md text-sm sm:text-xs text-[#1A1A2E] font-mono focus:outline-none focus:bg-white shadow-[2px_2px_0px_#1A1A2E]"
                 />
                 <span className="text-[10px] text-[#4A4A68] mt-1 block">
                   Padrão recomendado: /adguard-api (proxy Nginx automático sem restrição de IP)
                 </span>
               </div>
 
-              <div className="grid grid-cols-2 gap-3 pt-1">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
                 <div>
                   <label className="block text-[#1A1A2E] font-bold mb-1 font-mono">
                     Usuário (opcional):
@@ -1052,7 +1053,7 @@ export const AdGuardAiDashboard: React.FC = () => {
                     value={authUsername}
                     onChange={(e) => setAuthUsername(e.target.value)}
                     placeholder="samuel"
-                    className="w-full px-3 py-2 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-md text-[#1A1A2E] focus:outline-none focus:bg-white font-mono shadow-[2px_2px_0px_#1A1A2E]"
+                    className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-md text-sm sm:text-xs text-[#1A1A2E] focus:outline-none focus:bg-white font-mono shadow-[2px_2px_0px_#1A1A2E]"
                   />
                 </div>
                 <div>
@@ -1064,7 +1065,7 @@ export const AdGuardAiDashboard: React.FC = () => {
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full px-3 py-2 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-md text-[#1A1A2E] focus:outline-none focus:bg-white font-mono shadow-[2px_2px_0px_#1A1A2E]"
+                    className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-md text-sm sm:text-xs text-[#1A1A2E] focus:outline-none focus:bg-white font-mono shadow-[2px_2px_0px_#1A1A2E]"
                   />
                 </div>
               </div>
@@ -1085,17 +1086,17 @@ export const AdGuardAiDashboard: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex items-center justify-end gap-2 pt-2">
+              <div className="flex items-center justify-end flex-wrap gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowConfigModal(false)}
-                  className="px-3.5 py-2 rounded-lg text-[#1A1A2E] hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] transition font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-lg text-[#1A1A2E] hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] transition font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 rounded-lg bg-[#FF5A36] hover:bg-[#ff441b] text-white font-bold transition font-mono border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-lg bg-[#FF5A36] hover:bg-[#ff441b] text-white font-bold transition font-mono border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer"
                 >
                   Salvar e reconectar
                 </button>

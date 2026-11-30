@@ -94,40 +94,41 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
   return (
     <div 
       id="domain-modal-backdrop" 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/60 select-none"
       onClick={onClose}
     >
       <div 
         id="domain-modal-container"
-        className="w-full max-w-2xl bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[8px_8px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[90vh] text-[#1A1A2E] relative"
+        className="w-full max-w-2xl bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[8px_8px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh] text-[#1A1A2E] relative"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-start sm:items-center justify-between flex-wrap gap-2 px-3.5 sm:px-5 py-3.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
+          <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <Server className="w-5 h-5 text-[#00A6FB] shrink-0" />
-            <div>
-              <div className="flex items-center gap-2">
-                <h3 className="text-sm font-bold font-mono text-[#1A1A2E]">{domain.domain}</h3>
+            <div className="min-w-0 flex-1">
+              <div className="flex items-center gap-2 min-w-0">
+                <h3 className="text-sm font-bold font-mono text-[#1A1A2E] break-all">{domain.domain}</h3>
                 <button 
                   onClick={handleCopy}
-                  className="p-1 rounded bg-white border border-[#1A1A2E] text-[#1A1A2E] hover:bg-[#FFC857] transition"
+                  className="p-1.5 rounded bg-white border border-[#1A1A2E] text-[#1A1A2E] hover:bg-[#FFC857] transition shrink-0"
                   title="Copiar domínio"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
                 </button>
               </div>
-              <div className="flex items-center gap-1.5 text-xs text-[#4A4A68] mt-0.5">
-                <Building2 className="w-3.5 h-3.5 text-[#4A4A68]" />
-                <span className="font-semibold">{domain.organization || 'Empresa desconhecida'}</span>
+              <div className="flex items-center gap-1.5 text-xs text-[#4A4A68] mt-0.5 min-w-0">
+                <Building2 className="w-3.5 h-3.5 text-[#4A4A68] shrink-0" />
+                <span className="font-semibold truncate">{domain.organization || 'Empresa desconhecida'}</span>
               </div>
             </div>
           </div>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2 shrink-0 ml-auto">
             {getRiskBadge(domain.risk)}
             <button
               onClick={onClose}
-              className="p-1.5 rounded-md text-[#1A1A2E] hover:bg-[#F04438] hover:text-white border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition"
+              className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-md text-[#1A1A2E] hover:bg-[#F04438] hover:text-white border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition"
+              aria-label="Fechar"
             >
               <X className="w-4 h-4" />
             </button>
@@ -135,10 +136,10 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
           {/* AI Explanation Box */}
           <div className="p-3.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]">
-            <div className="flex items-center justify-between mb-1.5">
+            <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5">
               <div className="flex items-center gap-1.5 text-xs font-bold text-[#FF5A36]">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Análise de IA (Gemini)</span>
@@ -223,11 +224,11 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between px-5 py-3 border-t-2 border-[#1A1A2E] bg-[#FFF7E8]">
+        <div className="flex items-center justify-between flex-wrap gap-2 px-3.5 sm:px-5 py-3 border-t-2 border-[#1A1A2E] bg-[#FFF7E8]">
           <button
             onClick={handleTriggerReanalyze}
             disabled={isReanalyzing}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-[#FF5A36] hover:bg-[#ff441b] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] transition disabled:opacity-50 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-lg bg-[#FF5A36] hover:bg-[#ff441b] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] transition disabled:opacity-50 active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isReanalyzing ? 'animate-spin' : ''}`} />
             <span>{isReanalyzing ? 'Consultando...' : 'Reanalisar com IA'}</span>
@@ -235,7 +236,7 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
 
           <button
             onClick={onClose}
-            className="px-4 py-2 text-xs font-bold rounded-lg bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            className="min-h-[40px] px-4 py-2 text-xs font-bold rounded-lg bg-white hover:bg-[#FFF7E8] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ml-auto"
           >
             Fechar
           </button>

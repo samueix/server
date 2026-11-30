@@ -10,9 +10,9 @@ export const ServerPanelLogo: React.FC<ServerPanelLogoProps> = ({
   className = '' 
 }) => {
   return (
-    <div className={`flex items-center gap-2.5 select-none ${className}`}>
+    <div className={`flex items-center gap-2 sm:gap-2.5 select-none min-w-0 ${className}`}>
       {/* Vibrant Ubuntu Circle of Friends Roundel */}
-      <div className="relative w-8 h-8 rounded-full bg-[#FF5A36] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center shrink-0 p-1.5 transition-transform hover:rotate-6">
+      <div className="relative w-7 h-7 sm:w-8 sm:h-8 rounded-full bg-[#FF5A36] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center shrink-0 p-1.5 transition-transform hover:rotate-6">
         <svg 
           viewBox="0 0 16 16" 
           fill="none" 
@@ -24,11 +24,11 @@ export const ServerPanelLogo: React.FC<ServerPanelLogoProps> = ({
       </div>
 
       {!compact && (
-        <div className="flex flex-col leading-tight">
-          <span className="text-sm font-bold font-title text-[#1A1A2E] tracking-tight">
+        <div className="flex flex-col leading-tight min-w-0">
+          <span className="text-xs sm:text-sm font-bold font-title text-[#1A1A2E] tracking-tight truncate">
             Ubuntu Server
           </span>
-          <span className="text-[11px] font-mono font-medium text-[#4A4A68]">
+          <span className="text-[10px] sm:text-[11px] font-mono font-medium text-[#4A4A68] truncate">
             samuelserver
           </span>
         </div>

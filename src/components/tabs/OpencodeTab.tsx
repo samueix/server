@@ -310,7 +310,7 @@ export const OpencodeTab: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
       {/* Top Banner Neo-brutalist */}
-      <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-[#00A6FB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center text-white shrink-0">
             <Bot className="w-7 h-7" />
@@ -338,23 +338,23 @@ export const OpencodeTab: React.FC = () => {
       {/* AGENTE INTERATIVO */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Coluna Central do Chat */}
-          <div className="lg:col-span-8 flex flex-col h-[680px] bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl overflow-hidden">
+          <div className="lg:col-span-8 flex flex-col h-[70vh] min-h-[440px] max-h-[680px] lg:h-[680px] bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl overflow-hidden">
             {/* Header do Chat */}
-            <div className="p-3.5 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex items-center justify-between gap-2 flex-wrap">
-              <div className="flex items-center gap-2">
-                <span className="w-2.5 h-2.5 rounded-full bg-[#12B76A] animate-pulse" />
-                <span className="text-xs font-bold font-title text-[#1A1A2E]">
+            <div className="p-3 sm:p-3.5 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2 min-w-0">
+                <span className="w-2.5 h-2.5 rounded-full bg-[#12B76A] animate-pulse shrink-0" />
+                <span className="text-xs font-bold font-title text-[#1A1A2E] truncate">
                   Sessão Ativa: {sessions.find(s => s.id === currentSessionId)?.title || 'Nova Conversa'}
                 </span>
                 {sessions.find(s => s.id === currentSessionId)?.source === 'telegram' && (
-                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#0088cc]/10 text-[#0088cc] border border-[#0088cc]/30">
+                  <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#0088cc]/10 text-[#0088cc] border border-[#0088cc]/30 shrink-0">
                     Telegram
                   </span>
                 )}
               </div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 {/* Seletor de Modelo de IA */}
-                <div className="flex items-center gap-1.5 bg-white border-2 border-[#1A1A2E] rounded-lg px-2 py-1 shadow-[1px_1px_0px_#1A1A2E]">
+                <div className="flex items-center gap-1.5 bg-white border-2 border-[#1A1A2E] rounded-lg px-2 py-1 shadow-[1px_1px_0px_#1A1A2E] min-h-[36px]">
                   <Sparkles className="w-3.5 h-3.5 text-[#FF5A36] shrink-0" />
                   <label htmlFor="model-select" className="sr-only">Modelo de IA</label>
                   <select
@@ -362,7 +362,7 @@ export const OpencodeTab: React.FC = () => {
                     aria-label="Modelo de IA"
                     value={selectedModel}
                     onChange={(e) => handleModelChange(e.target.value)}
-                    className="bg-transparent text-xs font-mono font-bold text-[#1A1A2E] focus:outline-none cursor-pointer"
+                    className="bg-transparent text-xs font-mono font-bold text-[#1A1A2E] focus:outline-none cursor-pointer max-w-[190px] sm:max-w-none truncate"
                   >
                     {models.map((m) => (
                       <option key={m} value={m}>
@@ -374,7 +374,7 @@ export const OpencodeTab: React.FC = () => {
 
                 <button
                   onClick={handleStartNewSession}
-                  className="flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                  className="min-h-[36px] flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer"
                 >
                   <PlusCircle className="w-3.5 h-3.5 text-[#FF5A36]" />
                   <span>Nova Conversa</span>
@@ -404,9 +404,10 @@ export const OpencodeTab: React.FC = () => {
                       <button
                         key={idx}
                         onClick={() => handleSendMessage(q.prompt)}
-                        className="p-2.5 text-left bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] font-bold shadow-[2px_2px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                        className="min-h-[42px] p-2.5 text-left bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] font-bold shadow-[2px_2px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center gap-1.5 cursor-pointer"
                       >
-                        ⚡ {q.label}
+                        <Zap className="w-3.5 h-3.5 text-[#FF5A36] shrink-0" />
+                        <span>{q.label}</span>
                       </button>
                     ))}
                   </div>
@@ -418,7 +419,7 @@ export const OpencodeTab: React.FC = () => {
                     className={`flex flex-col ${msg.role === 'user' ? 'items-end' : 'items-start'}`}
                   >
                     <div
-                      className={`max-w-[85%] rounded-xl p-3.5 border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] ${
+                      className={`max-w-[92%] sm:max-w-[85%] rounded-xl p-3 sm:p-3.5 border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] break-words ${
                         msg.role === 'user'
                           ? 'bg-[#FF5A36] text-white font-mono text-xs'
                           : (sessions.find(s => s.id === currentSessionId)?.source === 'telegram'
@@ -517,12 +518,12 @@ export const OpencodeTab: React.FC = () => {
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Pergunte ao Lux e Opencode sobre seu servidor Ubuntu, Nginx, AdGuard ou Tailscale..."
-                  className="flex-1 p-2.5 bg-[#FFF7E8]/60 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] placeholder-[#717188] focus:outline-none focus:border-[#FF5A36] focus:bg-white"
+                  className="flex-1 min-w-0 min-h-[42px] p-2.5 bg-[#FFF7E8]/60 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs font-mono font-bold text-[#1A1A2E] placeholder-[#717188] focus:outline-none focus:border-[#FF5A36] focus:bg-white"
                 />
                 <button
                   type="submit"
                   disabled={sending || !prompt.trim()}
-                  className="flex items-center gap-1 px-4 py-2.5 bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 transition shrink-0"
+                  className="min-h-[42px] flex items-center gap-1 px-3 sm:px-4 py-2.5 bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 transition shrink-0 cursor-pointer"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Enviar</span>
@@ -534,7 +535,7 @@ export const OpencodeTab: React.FC = () => {
           {/* Coluna Lateral: Resumo de Tokens & Status do Agente */}
           <div className="lg:col-span-4 space-y-4">
             {/* Widget Rápido de Quota de Tokens */}
-            <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
+            <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
               <div className="flex items-center justify-between border-b-2 border-[#1A1A2E] pb-2.5">
                 <div className="flex items-center gap-2">
                   <Zap className="w-4 h-4 text-[#FF5A36]" />
@@ -542,7 +543,7 @@ export const OpencodeTab: React.FC = () => {
                     Consumo de Tokens Hoje
                   </h3>
                 </div>
-                <button onClick={fetchMetrics} className="hover:text-[#FF5A36]" title="Atualizar quota">
+                <button onClick={fetchMetrics} className="p-1.5 hover:text-[#FF5A36] cursor-pointer" title="Atualizar quota" aria-label="Atualizar quota">
                   <RefreshCw className="w-3.5 h-3.5" />
                 </button>
               </div>
@@ -564,7 +565,7 @@ export const OpencodeTab: React.FC = () => {
                     className="h-full bg-[#12B76A] transition-all"
                   />
                 </div>
-                <div className="flex justify-between text-[10px] font-mono font-bold text-[#717188] mt-1">
+                <div className="flex justify-between flex-wrap gap-1 text-[10px] font-mono font-bold text-[#717188] mt-1">
                   <span>{metrics ? `${metrics.quotaPercentUsed}% utilizado` : '0%'}</span>
                   <span>Total histórico: {metrics ? metrics.tokensTotal.toLocaleString('pt-BR') : '--'}</span>
                 </div>
@@ -596,7 +597,7 @@ export const OpencodeTab: React.FC = () => {
             </div>
 
             {/* Contexto do Servidor (Injetado no Prompt) */}
-            <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-2.5">
+            <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-2.5">
               <div className="flex items-center gap-2 border-b-2 border-[#1A1A2E] pb-2">
                 <Cpu className="w-4 h-4 text-[#00A6FB]" />
                 <h3 className="text-xs font-black font-title uppercase tracking-wider text-[#1A1A2E]">

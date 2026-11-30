@@ -229,15 +229,15 @@ export const SecurityTab: React.FC = () => {
 
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
-      <div className="flex items-center gap-2 p-1 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E] w-fit">
-        <button onClick={() => setSubTab('dashboard')} className={`px-3 py-2 rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 ${subTab==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><LayoutDashboard className="w-4 h-4" />Visão Geral</button>
-        <button onClick={() => setSubTab('map')} className={`px-3 py-2 rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 ${subTab==='map'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><MapPinned className="w-4 h-4" />Mapa de Acessos</button>
+      <div className="flex items-center gap-2 p-1 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E] w-full sm:w-fit flex-wrap">
+        <button onClick={() => setSubTab('dashboard')} className={`flex-1 sm:flex-initial justify-center px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 cursor-pointer ${subTab==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><LayoutDashboard className="w-4 h-4" />Visão Geral</button>
+        <button onClick={() => setSubTab('map')} className={`flex-1 sm:flex-initial justify-center px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 cursor-pointer ${subTab==='map'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><MapPinned className="w-4 h-4" />Mapa de Acessos</button>
       </div>
       {subTab === 'map' && <SecurityAccessMap />} 
       {subTab === 'dashboard' && (<>
 
       {/* Banner Principal de Status de Ameaça */}
-      <div className={`p-6 rounded-xl border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] transition-all ${
+      <div className={`p-4 sm:p-6 rounded-xl border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] transition-all ${
         error
           ? 'bg-[#FFF7E8]'
           : isUnderAttack 
@@ -247,8 +247,8 @@ export const SecurityTab: React.FC = () => {
           : 'bg-[#D1FADF]'
       }`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <div className={`w-14 h-14 rounded-xl border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] flex items-center justify-center shrink-0 ${
+          <div className="flex items-start gap-3 sm:gap-4 min-w-0">
+            <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] flex items-center justify-center shrink-0 ${
               error
                 ? 'bg-[#FFF7E8] text-[#1A1A2E]'
                 : isUnderAttack 
@@ -292,10 +292,10 @@ export const SecurityTab: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-2 self-start md:self-auto shrink-0 flex-wrap justify-end">
+          <div className="flex items-center gap-2 w-full md:w-auto justify-start md:justify-end shrink-0 flex-wrap">
             <button
               onClick={() => setAutoRefresh(!autoRefresh)}
-              className={`px-3 py-2 rounded-lg text-xs font-mono font-bold border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none ${
+              className={`px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer ${
                 autoRefresh ? 'bg-[#D1FADF] text-[#12B76A]' : 'bg-white text-[#717188]'
               }`}
               title="Alternar atualização automática a cada 6s"
@@ -307,7 +307,7 @@ export const SecurityTab: React.FC = () => {
             <button
               onClick={handleClearHistory}
               disabled={clearing}
-              className="px-3 py-2 bg-white hover:bg-[#FFEECB] text-[#1A1A2E] text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+              className="px-3 py-2 min-h-[40px] bg-white hover:bg-[#FFEECB] text-[#1A1A2E] text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 cursor-pointer"
               title="Zerar e limpar histórico de falhas e auditoria"
             >
               {clearing ? 'Limpando...' : 'Limpar Histórico'}
@@ -316,7 +316,7 @@ export const SecurityTab: React.FC = () => {
             <button
               onClick={() => fetchSecurityStatus(true)}
               disabled={refreshing}
-              className="flex items-center gap-1.5 px-3 py-2 bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span>Verificar Agora</span>
@@ -347,7 +347,7 @@ export const SecurityTab: React.FC = () => {
             onClick={() => {
               void copyTextSafe('sudo truncate -s 0 /var/log/auth.log && sudo truncate -s 0 /var/log/btmp && sudo systemctl restart ssh');
             }}
-            className="px-3 py-1.5 bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 shrink-0"
+            className="px-3 py-2 min-h-[40px] bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5 text-white" />
             <span>Copiar Comando</span>
@@ -450,10 +450,10 @@ export const SecurityTab: React.FC = () => {
       </div>
 
       {/* Gráfico Upgraded de Distribuição Temporal dos Ataques (Últimas 12 Horas) */}
-      <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3">
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#1A1A2E] pb-3">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#FF5A36]" />
+            <Activity className="w-4 h-4 text-[#FF5A36] shrink-0" />
             <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
               Gráfico Temporal de Tentativas de Invasão & Ataques (Por Hora)
             </h2>
@@ -464,47 +464,49 @@ export const SecurityTab: React.FC = () => {
         </div>
 
         {/* Bar Chart Container */}
-        <div className="pt-4 pb-2">
-          <div className="h-44 w-full flex items-end gap-2 sm:gap-3 px-2 border-b-2 border-[#1A1A2E]">
-            {hourlyList.map((slot, idx) => {
-              const heightPercent = maxHourlyCount > 0 ? Math.max(8, Math.round((slot.count / maxHourlyCount) * 100)) : 8;
-              const hasAttacks = slot.count > 0;
+        <div className="pt-4 pb-2 overflow-x-auto">
+          <div className="min-w-[380px] sm:min-w-0">
+            <div className="h-44 w-full flex items-end gap-2 sm:gap-3 px-2 border-b-2 border-[#1A1A2E]">
+              {hourlyList.map((slot, idx) => {
+                const heightPercent = maxHourlyCount > 0 ? Math.max(8, Math.round((slot.count / maxHourlyCount) * 100)) : 8;
+                const hasAttacks = slot.count > 0;
 
-              return (
-                <div key={idx} className="flex-1 flex flex-col items-center gap-1 group relative h-full justify-end">
-                  {/* Tooltip Hover */}
-                  <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#1A1A2E] text-white px-2 py-1 rounded text-[10px] font-mono font-bold pointer-events-none whitespace-nowrap z-20 shadow-md">
-                    {slot.hour}: {slot.count} tentativa(s)
+                return (
+                  <div key={idx} className="flex-1 flex flex-col items-center gap-1 group relative h-full justify-end">
+                    {/* Tooltip Hover */}
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#1A1A2E] text-white px-2 py-1 rounded text-[10px] font-mono font-bold pointer-events-none whitespace-nowrap z-20 shadow-md">
+                      {slot.hour}: {slot.count} tentativa(s)
+                    </div>
+
+                    <span className="text-[10px] font-mono font-bold text-[#1A1A2E] mb-1">
+                      {slot.count > 0 ? slot.count : ''}
+                    </span>
+
+                    <div
+                      style={{ height: `${heightPercent}%` }}
+                      className={`w-full rounded-t-md border-2 border-[#1A1A2E] transition-all duration-300 ${
+                        slot.count >= 10
+                          ? 'bg-[#F04438]'
+                          : slot.count >= 4
+                          ? 'bg-[#FFC857]'
+                          : hasAttacks
+                          ? 'bg-[#00A6FB]'
+                          : 'bg-[#FFF7E8]'
+                      }`}
+                    />
                   </div>
+                );
+              })}
+            </div>
 
-                  <span className="text-[10px] font-mono font-bold text-[#1A1A2E] mb-1">
-                    {slot.count > 0 ? slot.count : ''}
-                  </span>
-
-                  <div
-                    style={{ height: `${heightPercent}%` }}
-                    className={`w-full rounded-t-md border-2 border-[#1A1A2E] transition-all duration-300 ${
-                      slot.count >= 10
-                        ? 'bg-[#F04438]'
-                        : slot.count >= 4
-                        ? 'bg-[#FFC857]'
-                        : hasAttacks
-                        ? 'bg-[#00A6FB]'
-                        : 'bg-[#FFF7E8]'
-                    }`}
-                  />
-                </div>
-              );
-            })}
-          </div>
-
-          {/* Horários no eixo X */}
-          <div className="flex items-center justify-between gap-1 px-2 pt-2 text-[10px] font-mono font-bold text-[#717188]">
-            {hourlyList.map((slot, idx) => (
-              <span key={idx} className="flex-1 text-center truncate">
-                {slot.hour}
-              </span>
-            ))}
+            {/* Horários no eixo X */}
+            <div className="flex items-center justify-between gap-1 px-2 pt-2 text-[10px] font-mono font-bold text-[#717188]">
+              {hourlyList.map((slot, idx) => (
+                <span key={idx} className="flex-1 text-center truncate">
+                  {slot.hour}
+                </span>
+              ))}
+            </div>
           </div>
         </div>
 
@@ -543,16 +545,16 @@ export const SecurityTab: React.FC = () => {
           </div>
 
           <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs font-mono text-[#1A1A2E]">
+              <table className="w-full min-w-[760px] text-left text-xs font-mono text-[#1A1A2E]">
                 <thead className="bg-[#FFF7E8]/60 border-b-2 border-[#1A1A2E] font-black text-xs">
                   <tr>
-                    <th className="py-2.5 px-3.5">Origem & Localidade (GeoIP)</th>
-                    <th className="py-2.5 px-3.5">Horário</th>
-                    <th className="py-2.5 px-3.5">Usuário Alvo</th>
-                    <th className="py-2.5 px-3.5">Diagnóstico da Falha</th>
-                    <th className="py-2.5 px-3.5">Tentativas</th>
-                    <th className="py-2.5 px-3.5 text-center">Status UFW</th>
-                    <th className="py-2.5 px-3.5 text-right">Ação Rápida</th>
+                    <th className="py-2.5 px-3.5 whitespace-nowrap">Origem & Localidade (GeoIP)</th>
+                    <th className="py-2.5 px-3.5 whitespace-nowrap">Horário</th>
+                    <th className="py-2.5 px-3.5 whitespace-nowrap">Usuário Alvo</th>
+                    <th className="py-2.5 px-3.5 whitespace-nowrap">Diagnóstico da Falha</th>
+                    <th className="py-2.5 px-3.5 whitespace-nowrap">Tentativas</th>
+                    <th className="py-2.5 px-3.5 text-center whitespace-nowrap">Status UFW</th>
+                    <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Ação Rápida</th>
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-[#E2DFD8]">
@@ -644,7 +646,7 @@ export const SecurityTab: React.FC = () => {
                                 type="button"
                                 disabled={managingIp === item.ip}
                                 onClick={() => handleToggleBlockUfw(item.ip, isBlocked)}
-                                className={`px-2.5 py-1 text-white rounded text-[10px] font-mono font-bold border border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-50 ${
+                                className={`px-2.5 py-1.5 min-h-[34px] whitespace-nowrap text-white rounded text-[10px] font-mono font-bold border border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-50 cursor-pointer ${
                                   isBlocked ? 'bg-[#12B76A] hover:bg-[#0E9355]' : 'bg-[#F04438] hover:bg-[#D92D20]'
                                 }`}
                                 title={isBlocked ? 'Desbloquear este IP no firewall UFW' : 'Banir este IP imediatamente no firewall UFW'}
@@ -704,7 +706,7 @@ export const SecurityTab: React.FC = () => {
       </div>
 
       {/* CASO DE ATAQUE - ATENÇÃO MÁXIMA (DETALHADO) */}
-      <div className="p-5 bg-[#FEF3F2] border-2 border-[#F04438] shadow-[4px_4px_0px_#F04438] rounded-xl space-y-4">
+      <div className="p-3.5 sm:p-5 bg-[#FEF3F2] border-2 border-[#F04438] shadow-[4px_4px_0px_#F04438] rounded-xl space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b-2 border-[#F04438]/40 pb-3">
           <div className="flex items-start gap-3">
             <div className="w-10 h-10 rounded-lg bg-[#F04438] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
@@ -754,21 +756,21 @@ export const SecurityTab: React.FC = () => {
 
         <div className="p-3 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-xs text-[#1A1A2E]">
           <div className="font-black font-mono mb-1">Contenção rápida (UFW) — aplicar com cautela</div>
-          <code className="block p-2 rounded bg-white border border-[#1A1A2E] font-mono text-[11px] select-all">sudo ufw insert 1 deny from &lt;IP_ATACANTE&gt; comment 'ataque detectado no painel'</code>
-          <div className="text-[11px] text-[#4A4A68] mt-1">Reverter se necessário: <code className="font-mono">sudo ufw delete deny from &lt;IP_ATACANTE&gt;</code>. Sempre confirmar que a origem não é confiável antes de aplicar.</div>
+          <code className="block p-2 rounded bg-white border border-[#1A1A2E] font-mono text-[11px] select-all break-all">sudo ufw insert 1 deny from &lt;IP_ATACANTE&gt; comment 'ataque detectado no painel'</code>
+          <div className="text-[11px] text-[#4A4A68] mt-1">Reverter se necessário: <code className="font-mono break-all">sudo ufw delete deny from &lt;IP_ATACANTE&gt;</code>. Sempre confirmar que a origem não é confiável antes de aplicar.</div>
         </div>
       </div>
 
       {/* 5. Linha do Tempo de Incidentes e Auditoria Detalhada */}
-      <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3">
-        <div className="flex items-center justify-between pb-3 border-b-2 border-[#1A1A2E]">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#FF5A36]" />
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3">
+        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b-2 border-[#1A1A2E]">
+          <div className="flex items-center gap-2 min-w-0">
+            <Clock className="w-4 h-4 text-[#FF5A36] shrink-0" />
             <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
               Auditoria em Tempo Real: Últimas Tentativas Registradas no Servidor
             </h2>
           </div>
-          <span className="text-[11px] font-mono font-bold text-[#717188]">
+          <span className="text-[11px] font-mono font-bold text-[#717188] shrink-0">
             {data?.recentIncidents?.length || 0} incidentes catalogados
           </span>
         </div>

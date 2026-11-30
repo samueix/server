@@ -84,27 +84,28 @@ ADGUARD_USERNAME=
 ADGUARD_PASSWORD=`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/60 select-none">
-      <div className="relative w-full max-w-3xl rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[8px_8px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/60 select-none">
+      <div className="relative w-full max-w-3xl rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[8px_8px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]">
         {/* Modal Header */}
-        <div className="flex items-center justify-between px-5 py-3.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
-          <div className="flex items-center gap-2.5">
+        <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
+          <div className="flex items-center gap-2.5 min-w-0">
             <Terminal className="w-5 h-5 text-[#FF5A36] shrink-0" />
-            <div>
-              <h2 className="text-sm font-bold font-title text-[#1A1A2E]">Instalação e scripts do Ubuntu Server</h2>
-              <p className="text-xs text-[#4A4A68]">Comandos operacionais para o servidor</p>
+            <div className="min-w-0">
+              <h2 className="text-sm font-bold font-title text-[#1A1A2E] truncate">Instalação e scripts do Ubuntu Server</h2>
+              <p className="text-xs text-[#4A4A68] truncate">Comandos operacionais para o servidor</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-md flex items-center justify-center text-[#1A1A2E] hover:bg-[#F04438] hover:text-white border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition"
+            className="min-w-[36px] min-h-[36px] rounded-md flex items-center justify-center text-[#1A1A2E] hover:bg-[#F04438] hover:text-white border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition shrink-0"
+            aria-label="Fechar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 px-5 pt-3 pb-2.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] text-xs font-mono overflow-x-auto">
+        <div className="flex items-center gap-1.5 px-3.5 sm:px-5 pt-3 pb-2.5 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] text-xs font-mono overflow-x-auto">
           <button
             onClick={() => setActiveTab('install')}
             className={`px-3 py-1.5 rounded-md font-bold transition whitespace-nowrap border-2 border-[#1A1A2E] ${
@@ -158,7 +159,7 @@ ADGUARD_PASSWORD=`;
         </div>
 
         {/* Tab Content */}
-        <div className="p-5 overflow-y-auto space-y-3.5 font-mono text-xs">
+        <div className="p-3.5 sm:p-5 overflow-y-auto space-y-3.5 font-mono text-xs">
           {activeTab === 'install' && (
             <div className="space-y-3">
               <div className="p-3 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-[#1A1A2E] font-sans text-xs shadow-[2px_2px_0px_#1A1A2E]">
@@ -166,11 +167,11 @@ ADGUARD_PASSWORD=`;
               </div>
 
               <div>
-                <div className="flex items-center justify-between text-[#4A4A68] text-xs mb-1.5 font-sans font-semibold">
-                  <span>Comando de instalação no Ubuntu:</span>
+                <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] text-xs mb-1.5 font-sans font-semibold">
+                  <span className="min-w-0">Comando de instalação no Ubuntu:</span>
                   <button
                     onClick={() => copyToClipboard(installScriptCmd, 'install')}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold shrink-0"
                   >
                     {copiedKey === 'install' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'install' ? 'Copiado!' : 'Copiar'}</span>
@@ -186,11 +187,11 @@ ADGUARD_PASSWORD=`;
           {activeTab === 'curl' && (
             <div className="space-y-3">
               <div>
-                <div className="flex items-center justify-between text-[#4A4A68] text-xs mb-1.5 font-sans font-semibold">
-                  <span>Comandos de teste no terminal:</span>
+                <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] text-xs mb-1.5 font-sans font-semibold">
+                  <span className="min-w-0">Comandos de teste no terminal:</span>
                   <button
                     onClick={() => copyToClipboard(curlTestCmd, 'curl')}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold shrink-0"
                   >
                     {copiedKey === 'curl' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'curl' ? 'Copiado!' : 'Copiar'}</span>
@@ -205,11 +206,11 @@ ADGUARD_PASSWORD=`;
 
           {activeTab === 'systemd' && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[#4A4A68] text-xs font-sans font-semibold mb-1">
-                <span>Arquivo <code className="text-[#00A6FB] font-mono font-bold">/etc/systemd/system/server-monitor.service</code>:</span>
+              <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] text-xs font-sans font-semibold mb-1">
+                <span className="min-w-0 break-all">Arquivo <code className="text-[#00A6FB] font-mono font-bold">/etc/systemd/system/server-monitor.service</code>:</span>
                 <button
                   onClick={() => copyToClipboard(systemdServiceText, 'systemd')}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold shrink-0"
                 >
                   {copiedKey === 'systemd' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'systemd' ? 'Copiado!' : 'Copiar'}</span>
@@ -223,11 +224,11 @@ ADGUARD_PASSWORD=`;
 
           {activeTab === 'env' && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between text-[#4A4A68] text-xs font-sans font-semibold mb-1">
-                <span>Arquivo <code className="text-[#00A6FB] font-mono font-bold">/opt/server-monitor/.env</code>:</span>
+              <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] text-xs font-sans font-semibold mb-1">
+                <span className="min-w-0 break-all">Arquivo <code className="text-[#00A6FB] font-mono font-bold">/opt/server-monitor/.env</code>:</span>
                 <button
                   onClick={() => copyToClipboard(envExampleText, 'env')}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-md bg-white hover:bg-[#FFC857] text-[#1A1A2E] transition border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] font-bold shrink-0"
                 >
                   {copiedKey === 'env' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'env' ? 'Copiado!' : 'Copiar'}</span>
@@ -253,10 +254,10 @@ sudo certbot --nginx -d monitor.seudominio.com`}
         </div>
 
         {/* Modal Footer */}
-        <div className="px-5 py-3 border-t-2 border-[#1A1A2E] bg-[#FFF7E8] flex items-center justify-end">
+        <div className="px-3.5 sm:px-5 py-3 border-t-2 border-[#1A1A2E] bg-[#FFF7E8] flex items-center justify-end">
           <button
             onClick={onClose}
-            className="px-4 py-2 rounded-lg bg-white hover:bg-[#FFC857] text-[#1A1A2E] font-bold text-xs transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+            className="min-h-[40px] px-4 py-2 rounded-lg bg-white hover:bg-[#FFC857] text-[#1A1A2E] font-bold text-xs transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
           >
             Fechar
           </button>

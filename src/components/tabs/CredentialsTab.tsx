@@ -214,12 +214,12 @@ export const CredentialsTab: React.FC = () => {
   return (
     <form onSubmit={handleSave} className="space-y-4 font-sans text-[#1A1A2E]">
       {/* Header */}
-      <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
-        <div className="flex items-center gap-3.5">
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+        <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-lg bg-[#FFC857]/30 border-2 border-[#1A1A2E] flex items-center justify-center text-[#B54708] shrink-0">
             <Key className="w-5 h-5" />
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
               <h1 className="text-base font-black text-[#1A1A2E] font-title">
                 Gerenciador de Credenciais & Variáveis
@@ -235,12 +235,12 @@ export const CredentialsTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="flex items-center gap-2 self-end md:self-auto shrink-0">
+        <div className="flex items-center gap-2 w-full md:w-auto justify-end shrink-0 flex-wrap">
           <button
             type="button"
             onClick={loadCredentials}
             disabled={loading}
-            className="p-2 bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center p-2 bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition cursor-pointer"
             title="Recarregar"
           >
             <RefreshCw className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
@@ -249,7 +249,7 @@ export const CredentialsTab: React.FC = () => {
           <button
             type="submit"
             disabled={saving}
-            className="flex items-center gap-1.5 px-4 py-2 bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 transition"
+            className="flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 transition cursor-pointer"
           >
             <Save className={`w-3.5 h-3.5 ${saving ? 'animate-spin' : ''}`} />
             <span>{saving ? 'Gravando no disco...' : 'Salvar Todas as Variáveis'}</span>
@@ -274,7 +274,7 @@ export const CredentialsTab: React.FC = () => {
       {/* Grid de Seções */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* 1. Ubuntu Server (Usuário e Senha) */}
-        <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
+        <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
           <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#1A1A2E]">
             <Server className="w-4 h-4 text-[#FF5A36]" />
             <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
@@ -291,7 +291,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.ubuntu.user || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, ubuntu: { ...prev.ubuntu, user: e.target.value } } : null)}
               placeholder="samuel"
-              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
             />
           </div>
 
@@ -305,12 +305,12 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.ubuntu.password || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, ubuntu: { ...prev.ubuntu, password: e.target.value } } : null)}
                 placeholder="Senha de acesso local do usuário"
-                className="w-full pl-3 pr-10 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
+                className="w-full pl-3 pr-11 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
               />
               <button
                 type="button"
                 onClick={() => toggleShowPass('ubuntu')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] p-1"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
               >
                 {showPass['ubuntu'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -325,13 +325,13 @@ export const CredentialsTab: React.FC = () => {
               type="number"
               value={config?.ubuntu.sshPort || 22}
               onChange={(e) => setConfig(prev => prev ? { ...prev, ubuntu: { ...prev.ubuntu, sshPort: Number(e.target.value) || 22 } } : null)}
-              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
             />
           </div>
         </div>
 
         {/* 2. AdGuard Home (API & Senha) */}
-        <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
+        <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
           <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#1A1A2E]">
             <Shield className="w-4 h-4 text-[#12B76A]" />
             <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
@@ -348,7 +348,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.adguard.url || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, adguard: { ...prev.adguard, url: e.target.value } } : null)}
               placeholder="http://127.0.0.1:8081"
-              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
             />
           </div>
 
@@ -361,7 +361,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.adguard.username || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, adguard: { ...prev.adguard, username: e.target.value } } : null)}
               placeholder="admin"
-              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
             />
           </div>
 
@@ -375,12 +375,12 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.adguard.password || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, adguard: { ...prev.adguard, password: e.target.value } } : null)}
                 placeholder="Senha de acesso da interface web :8081"
-                className="w-full pl-3 pr-10 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
+                className="w-full pl-3 pr-11 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E] focus:outline-none focus:bg-white focus:border-[#FF5A36]"
               />
               <button
                 type="button"
                 onClick={() => toggleShowPass('adguard')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] p-1"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
               >
                 {showPass['adguard'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -389,7 +389,7 @@ export const CredentialsTab: React.FC = () => {
         </div>
 
         {/* 3. Server Panel (Logins e Senhas do Painel Web) */}
-        <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4 md:col-span-2">
+        <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4 md:col-span-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E] gap-2">
             <div className="flex items-center gap-2">
               <div className="w-8 h-8 rounded-lg bg-[#FF5A36] text-white flex items-center justify-center font-bold">
@@ -432,7 +432,7 @@ export const CredentialsTab: React.FC = () => {
                   value={config?.auth.adminUser || ''}
                   onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, adminUser: e.target.value } } : null)}
                   placeholder="admin"
-                  className="w-full p-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#FF5A36]"
+                  className="w-full p-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#FF5A36]"
                 />
               </div>
 
@@ -447,12 +447,12 @@ export const CredentialsTab: React.FC = () => {
                     value={config?.auth.adminPass || ''}
                     onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, adminPass: e.target.value } } : null)}
                     placeholder="Senha de acesso administrador"
-                    className="w-full pl-3 pr-10 py-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#FF5A36]"
+                    className="w-full pl-3 pr-11 py-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#FF5A36]"
                   />
                   <button
                     type="button"
                     onClick={() => toggleShowPass('adminPass')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] p-1"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
                     title={showPass['adminPass'] ? 'Ocultar senha' : 'Ver senha'}
                   >
                     {showPass['adminPass'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -463,7 +463,7 @@ export const CredentialsTab: React.FC = () => {
 
             {/* Conta de Usuário Padrão */}
             <div className="p-4 rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] space-y-3 shadow-[2px_2px_0px_#1A1A2E]">
-              <div className="flex items-center justify-between">
+              <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="text-xs font-black font-title uppercase text-[#00A6FB] flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#00A6FB]" />
                   Conta de Usuário Padrão
@@ -481,7 +481,7 @@ export const CredentialsTab: React.FC = () => {
                   value={config?.auth.userUser || ''}
                   onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, userUser: e.target.value } } : null)}
                   placeholder="user"
-                  className="w-full p-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#00A6FB]"
+                  className="w-full p-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#00A6FB]"
                 />
               </div>
 
@@ -496,12 +496,12 @@ export const CredentialsTab: React.FC = () => {
                     value={config?.auth.userPass || ''}
                     onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, userPass: e.target.value } } : null)}
                     placeholder="Senha de acesso comum"
-                    className="w-full pl-3 pr-10 py-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#00A6FB]"
+                    className="w-full pl-3 pr-11 py-2.5 bg-white border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-[#1A1A2E] focus:outline-none focus:border-[#00A6FB]"
                   />
                   <button
                     type="button"
                     onClick={() => toggleShowPass('userPass')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] p-1"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
                     title={showPass['userPass'] ? 'Ocultar senha' : 'Ver senha'}
                   >
                     {showPass['userPass'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -513,7 +513,7 @@ export const CredentialsTab: React.FC = () => {
         </div>
 
         {/* 4. n8n Automation Workflows */}
-        <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
+        <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5">
           <div className="flex items-center gap-2 pb-2.5 border-b-2 border-[#1A1A2E]">
             <Workflow className="w-4 h-4 text-[#00A6FB]" />
             <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
@@ -530,7 +530,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.n8n.url || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, n8n: { ...prev.n8n, url: e.target.value } } : null)}
               placeholder="http://127.0.0.1:5678"
-              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E]"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
             />
           </div>
 
@@ -544,12 +544,12 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.n8n.apiKey || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, n8n: { ...prev.n8n, apiKey: e.target.value } } : null)}
                 placeholder="Token de autenticação n8n"
-                className="w-full pl-3 pr-10 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E]"
+                className="w-full pl-3 pr-11 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
               />
               <button
                 type="button"
                 onClick={() => toggleShowPass('n8n')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] p-1"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
               >
                 {showPass['n8n'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -559,20 +559,20 @@ export const CredentialsTab: React.FC = () => {
       </div>
 
       {/* 5. Telegram (Bot & Notificações) */}
-      <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5 md:col-span-2">
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3.5 md:col-span-2">
         <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#1A1A2E] flex-wrap gap-2">
-          <div className="flex items-center gap-2">
-            <div className="w-8 h-8 rounded-lg bg-[#0088cc] text-white flex items-center justify-center border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E]">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#0088cc] text-white flex items-center justify-center border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] shrink-0">
               <Shield className="w-4 h-4" />
             </div>
-            <div>
+            <div className="min-w-0">
               <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
                 5. Telegram (Bot & Notificações)
               </h2>
               <p className="text-[11px] text-[#4A4A68] font-medium">Bot interativo: menu, status, segurança e chat com IA (Google). Envie /start no Telegram após ativar.</p>
             </div>
           </div>
-          <label className="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-mono font-bold cursor-pointer">
+          <label className="inline-flex items-center gap-2 px-3 py-1.5 min-h-[40px] rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-mono font-bold cursor-pointer">
             <input
               type="checkbox"
               checked={config?.telegram?.enabled === true}
@@ -595,9 +595,9 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.telegram?.botToken || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, botToken: e.target.value } } : prev)}
                 placeholder="123456:ABC..."
-                className="w-full pl-3 pr-10 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E]"
+                className="w-full pl-3 pr-11 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
               />
-              <button type="button" onClick={() => toggleShowPass('telegramToken')} className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] p-1">
+              <button type="button" onClick={() => toggleShowPass('telegramToken')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer">
                 {showPass['telegramToken'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
@@ -610,7 +610,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.telegram?.chatId || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, chatId: e.target.value } } : prev)}
               placeholder="Ex: 123456789 ou -100..."
-              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E]"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
             />
             <p className="text-[11px] text-[#717188]">Com o bot ativo, envie /start para @SAMUEL_MIKROBOT: ele responde com menu e vincula o chat automaticamente (se vazio). Ou use “Detectar chat”.</p>
           </div>
@@ -622,35 +622,35 @@ export const CredentialsTab: React.FC = () => {
               value={config?.telegram?.aiModel || 'google/gemini-3.5-flash'}
               onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, aiModel: e.target.value } } : prev)}
               placeholder="google/gemini-3.5-flash"
-              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-xs font-mono text-[#1A1A2E]"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
             />
             <p className="text-[11px] text-[#717188]">Modelo usado quando você fala com a IA pelo Telegram. Sugestões Google: google/gemini-3.5-flash, google/gemini-3.8-flash, google/gemini-3.7-flash. Em falha do Google, tenta fallback automático.</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs font-mono font-bold">
-          <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[#FFF7E8] border border-[#1A1A2E]">
+          <label className="flex items-center gap-2 p-2.5 min-h-[42px] rounded-lg bg-[#FFF7E8] border border-[#1A1A2E] cursor-pointer">
             <input type="checkbox" checked={config?.telegram?.notifyOnLoginFailure !== false} onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, notifyOnLoginFailure: e.target.checked } } : prev)} />
             <span>Falhas de login</span>
           </label>
-          <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[#FFF7E8] border border-[#1A1A2E]">
+          <label className="flex items-center gap-2 p-2.5 min-h-[42px] rounded-lg bg-[#FFF7E8] border border-[#1A1A2E] cursor-pointer">
             <input type="checkbox" checked={config?.telegram?.notifyOnLoginSuccess === true} onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, notifyOnLoginSuccess: e.target.checked } } : prev)} />
             <span>Logins bem-sucedidos</span>
           </label>
-          <label className="flex items-center gap-2 p-2.5 rounded-lg bg-[#FFF7E8] border border-[#1A1A2E]">
+          <label className="flex items-center gap-2 p-2.5 min-h-[42px] rounded-lg bg-[#FFF7E8] border border-[#1A1A2E] cursor-pointer">
             <input type="checkbox" checked={config?.telegram?.notifyOnBlockIp !== false} onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, notifyOnBlockIp: e.target.checked } } : prev)} />
             <span>Bloqueio/Desbloqueio UFW</span>
           </label>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap pt-1">
-          <button type="button" onClick={() => testTelegram('status')} disabled={!!telegramBusy} className="px-3 py-1.5 bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] disabled:opacity-50">
+          <button type="button" onClick={() => testTelegram('status')} disabled={!!telegramBusy} className="px-3 py-1.5 min-h-[40px] bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] disabled:opacity-50 cursor-pointer">
             {telegramBusy === 'status' ? 'Verificando...' : 'Verificar conexão'}
           </button>
-          <button type="button" onClick={() => testTelegram('updates')} disabled={!!telegramBusy} className="px-3 py-1.5 bg-[#FFF7E8] hover:bg-[#FFEECB] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] disabled:opacity-50">
+          <button type="button" onClick={() => testTelegram('updates')} disabled={!!telegramBusy} className="px-3 py-1.5 min-h-[40px] bg-[#FFF7E8] hover:bg-[#FFEECB] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] disabled:opacity-50 cursor-pointer">
             {telegramBusy === 'updates' ? 'Buscando...' : 'Detectar chat'}
           </button>
-          <button type="button" onClick={() => testTelegram('test')} disabled={!!telegramBusy} className="px-3 py-1.5 bg-[#0088cc] hover:bg-[#0077b3] text-white border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] disabled:opacity-50">
+          <button type="button" onClick={() => testTelegram('test')} disabled={!!telegramBusy} className="px-3 py-1.5 min-h-[40px] bg-[#0088cc] hover:bg-[#0077b3] text-white border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold shadow-[2px_2px_0px_#1A1A2E] disabled:opacity-50 cursor-pointer">
             {telegramBusy === 'test' ? 'Enviando...' : 'Enviar teste'}
           </button>
           <span className="text-[11px] text-[#717188]">Salve as alterações para persistir token/chat e preferências.</span>
@@ -658,7 +658,7 @@ export const CredentialsTab: React.FC = () => {
       </div>
 
       {/* 6. Variáveis Personalizadas Extras */}
-      <div className="p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4">
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4">
         <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#1A1A2E] flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#FF5A36]" />
@@ -670,7 +670,7 @@ export const CredentialsTab: React.FC = () => {
           <button
             type="button"
             onClick={addCustomVariable}
-            className="flex items-center gap-1.5 px-3 py-1.5 bg-[#FFF7E8] hover:bg-[#FFEECB] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition"
+            className="flex items-center gap-1.5 px-3 py-1.5 min-h-[38px] bg-[#FFF7E8] hover:bg-[#FFEECB] border-2 border-[#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none transition cursor-pointer"
           >
             <Plus className="w-3.5 h-3.5 text-[#FF5A36]" />
             <span>Adicionar Nova Variável</span>
@@ -693,7 +693,7 @@ export const CredentialsTab: React.FC = () => {
                     value={v.key}
                     onChange={(e) => updateCustomVariable(v.id, 'key', e.target.value)}
                     placeholder="NOME_DA_VARIAVEL"
-                    className="w-full p-2 bg-white border border-[#1A1A2E] rounded text-xs font-mono font-bold text-[#1A1A2E]"
+                    className="w-full p-2 bg-white border border-[#1A1A2E] rounded text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-[#1A1A2E]"
                   />
                 </div>
                 <div className="w-full sm:w-1/3">
@@ -702,7 +702,7 @@ export const CredentialsTab: React.FC = () => {
                     value={v.value}
                     onChange={(e) => updateCustomVariable(v.id, 'value', e.target.value)}
                     placeholder="Valor"
-                    className="w-full p-2 bg-white border border-[#1A1A2E] rounded text-xs font-mono text-[#1A1A2E]"
+                    className="w-full p-2 bg-white border border-[#1A1A2E] rounded text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
                   />
                 </div>
                 <div className="w-full sm:w-1/3 flex items-center gap-2">
@@ -711,12 +711,12 @@ export const CredentialsTab: React.FC = () => {
                     value={v.description}
                     onChange={(e) => updateCustomVariable(v.id, 'description', e.target.value)}
                     placeholder="Descrição breve"
-                    className="w-full p-2 bg-white border border-[#1A1A2E] rounded text-xs font-mono text-[#717188]"
+                    className="w-full p-2 bg-white border border-[#1A1A2E] rounded text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#717188]"
                   />
                   <button
                     type="button"
                     onClick={() => removeCustomVariable(v.id)}
-                    className="p-2 text-[#F04438] hover:bg-[#FEE4E2] rounded border border-transparent hover:border-[#F04438] transition"
+                    className="min-w-[40px] min-h-[40px] flex items-center justify-center shrink-0 text-[#F04438] hover:bg-[#FEE4E2] rounded border border-transparent hover:border-[#F04438] transition cursor-pointer"
                     title="Excluir variável"
                   >
                     <Trash2 className="w-4 h-4" />

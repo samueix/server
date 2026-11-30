@@ -59,28 +59,29 @@ export const SecurityUnlockModal: React.FC = () => {
 
   return (
     <div 
-      className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A1A2E]/60 select-none"
+      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1A1A2E]/60 select-none"
       onKeyDown={handleKeyDown}
     >
       <div 
-        className="w-full max-w-md rounded-xl bg-white border-2 border-[#1A1A2E] p-6 shadow-[6px_6px_0px_#1A1A2E] text-[#1A1A2E] relative animate-in fade-in zoom-in-95 duration-150"
+        className="w-full max-w-md rounded-xl bg-white border-2 border-[#1A1A2E] p-4 sm:p-6 max-h-[92vh] overflow-y-auto shadow-[6px_6px_0px_#1A1A2E] text-[#1A1A2E] relative animate-in fade-in zoom-in-95 duration-150"
       >
         {/* Close button */}
         <button
           onClick={closeModal}
-          className="absolute top-5 right-5 p-1 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] hover:bg-white transition shadow-[1px_1px_0px_#1A1A2E]"
+          className="absolute top-3.5 right-3.5 sm:top-5 sm:right-5 min-w-[36px] min-h-[36px] flex items-center justify-center p-1 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E] hover:bg-white transition shadow-[1px_1px_0px_#1A1A2E]"
           title="Fechar"
+          aria-label="Fechar"
         >
           <X className="w-4 h-4" />
         </button>
 
         {/* Header */}
-        <div className="flex items-center gap-3 mb-4 pb-3 border-b-2 border-[#1A1A2E]">
+        <div className="flex items-center gap-3 mb-4 pb-3 pr-10 border-b-2 border-[#1A1A2E]">
           <div className="w-10 h-10 rounded-lg bg-[#FFC857] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center text-[#1A1A2E] shrink-0">
             <Lock className="w-5 h-5" />
           </div>
-          <div>
-            <h3 className="text-base font-bold font-title text-[#1A1A2E] flex items-center gap-2">
+          <div className="min-w-0">
+            <h3 className="text-base font-bold font-title text-[#1A1A2E] flex items-center gap-2 flex-wrap">
               <span>Cofre de segurança</span>
               <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#FEE4E2] text-[#F04438] border border-[#F04438]">
                 Acesso restrito
@@ -116,13 +117,13 @@ export const SecurityUnlockModal: React.FC = () => {
                   if (error) setError(null);
                 }}
                 placeholder="Digite a senha mestre de acesso..."
-                className="w-full px-3 py-2 pr-10 rounded-md bg-[#FFF7E8]/40 border-2 border-[#1A1A2E] text-[#1A1A2E] text-xs focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] font-mono transition"
+                className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 pr-11 rounded-md bg-[#FFF7E8]/40 border-2 border-[#1A1A2E] text-[#1A1A2E] text-sm sm:text-xs focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] font-mono transition"
                 autoComplete="current-password"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3 top-1/2 -translate-y-1/2 p-1 rounded text-[#4A4A68] hover:text-[#1A1A2E] transition"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 w-8 h-8 flex items-center justify-center rounded text-[#4A4A68] hover:text-[#1A1A2E] transition"
                 title={showPassword ? 'Ocultar senha' : 'Exibir senha'}
               >
                 {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -146,18 +147,18 @@ export const SecurityUnlockModal: React.FC = () => {
           )}
 
           {/* Action buttons */}
-          <div className="flex items-center justify-end gap-2.5 pt-3 border-t-2 border-[#1A1A2E]/20">
+          <div className="flex items-center justify-end flex-wrap gap-2.5 pt-3 border-t-2 border-[#1A1A2E]/20">
             <button
               type="button"
               onClick={closeModal}
-              className="px-3.5 py-2 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] hover:bg-white text-[#1A1A2E] text-xs font-bold transition shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="min-h-[40px] px-3.5 py-2 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] hover:bg-white text-[#1A1A2E] text-xs font-bold transition shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
             >
               Cancelar
             </button>
             <button
               type="submit"
               disabled={loading}
-              className="px-4 py-2 rounded-md bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+              className="min-h-[40px] px-4 py-2 rounded-md bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
             >
               <Key className="w-3.5 h-3.5" />
               <span>{loading ? 'Verificando...' : 'Desbloquear senhas'}</span>

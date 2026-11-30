@@ -156,7 +156,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
   const anyHidden = Object.values(hiddenCores).some(Boolean);
 
   return (
-    <div className="rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] p-3.5 sm:p-4 space-y-3 shadow-[2px_2px_0px_#1A1A2E]">
+    <div className="rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] p-3 sm:p-4 space-y-3 shadow-[2px_2px_0px_#1A1A2E]">
       {/* Header do gráfico multi-core */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
@@ -175,12 +175,12 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center gap-1.5 self-start sm:self-auto">
+        <div className="flex items-center gap-1.5 flex-wrap self-start sm:self-auto">
           {anyHidden && (
             <button
               type="button"
               onClick={showAllCores}
-              className="px-2.5 py-1 rounded-md bg-white hover:bg-[#FFC857]/30 border-2 border-[#1A1A2E] text-[11px] font-mono font-bold text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] cursor-pointer"
+              className="min-h-[36px] px-2.5 py-1 rounded-md bg-white hover:bg-[#FFC857]/30 border-2 border-[#1A1A2E] text-[11px] font-mono font-bold text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] cursor-pointer"
             >
               Mostrar todos
             </button>
@@ -188,7 +188,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('lines')}
-            className={`px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer ${
+            className={`min-h-[36px] px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer ${
               viewMode === 'lines'
                 ? 'bg-[#1A1A2E] text-white'
                 : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857]/30'
@@ -200,7 +200,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('bars')}
-            className={`px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer ${
+            className={`min-h-[36px] px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer ${
               viewMode === 'bars'
                 ? 'bg-[#1A1A2E] text-white'
                 : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857]/30'
@@ -499,7 +499,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
               type="button"
               onClick={() => toggleCore(cIdx)}
               title={isHidden ? `Exibir Core ${cIdx}` : `Ocultar Core ${cIdx} no gráfico`}
-              className={`px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] flex items-center gap-1.5 cursor-pointer transition-opacity ${
+              className={`min-h-[34px] px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] flex items-center gap-1.5 cursor-pointer transition-opacity ${
                 isHidden
                   ? 'bg-white/60 opacity-45'
                   : 'bg-white shadow-[1.5px_1.5px_0px_#1A1A2E] hover:bg-[#FFC857]/20'

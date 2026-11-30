@@ -198,9 +198,9 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
           </div>
         </div>
 
-        <div className="divide-y-2 sm:divide-y-0 sm:divide-x-2 divide-[#1A1A2E]/20 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-[2px] bg-[#1A1A2E]/20 text-xs">
           {alerts.map(alert => (
-            <div key={alert.id} className="p-3.5 bg-white space-y-1">
+            <div key={alert.id} className="p-3 sm:p-3.5 bg-white space-y-1">
               <div className="flex items-center justify-between">
                 <span className="text-[#4A4A68] text-xs font-semibold truncate">{alert.title}</span>
                 <span className={`w-2 h-2 rounded-full border border-[#1A1A2E] shrink-0 ${
@@ -217,7 +217,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 2. Processador (CPU) Detalhado */}
-      <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -230,7 +230,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-4 text-xs font-mono">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
             <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
               <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilização</span>
               <span className="text-lg font-bold text-[#1A1A2E] tabular-nums">{isConnected ? `${cpuPercent.toFixed(1)}%` : 'N/D'}</span>
@@ -243,7 +243,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
         </div>
 
         <div>
-          <div className="flex items-center justify-between text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
             <span className="font-sans font-bold text-[#1A1A2E]">Carga da CPU (60s)</span>
             <span className="tabular-nums">Mín: {cpuMin.toFixed(1)}% | Média: {cpuAvg.toFixed(1)}% | Máx: {cpuMax.toFixed(1)}%</span>
           </div>
@@ -353,7 +353,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 3. Memória RAM & Swap */}
-      <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -366,7 +366,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-4 text-xs font-mono">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
             <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
               <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilizada</span>
               <span className="text-lg font-bold text-[#1A1A2E] tabular-nums">{isConnected ? `${ramPercent.toFixed(1)}%` : 'N/D'}</span>
@@ -379,7 +379,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
         </div>
 
         <div>
-          <div className="flex items-center justify-between text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
             <span className="font-sans font-bold text-[#1A1A2E]">Uso de memória (60s)</span>
             <span className="tabular-nums">Uso: {ramUsed.toFixed(2)} GB | Livre: {ramAvail.toFixed(2)} GB</span>
           </div>
@@ -419,7 +419,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 4. Sensores de Temperatura */}
-      <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -432,7 +432,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-4 text-xs font-mono">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
             <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
               <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Atual</span>
               <span className="text-lg font-bold text-[#FFC857] tabular-nums">
@@ -450,7 +450,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
 
         {hasTemp && tempHistory.length > 0 ? (
           <div>
-            <div className="flex items-center justify-between text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
+            <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
               <span className="font-sans font-bold text-[#1A1A2E]">Histórico térmico (60s)</span>
               <span className="tabular-nums">Mín: {tempMin?.toFixed(1)}°C | Média: {tempAvg?.toFixed(1)}°C | Máx: {tempMax?.toFixed(1)}°C</span>
             </div>
@@ -496,7 +496,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 5. Armazenamento */}
-      <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -516,7 +516,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
         </div>
 
         <div className="overflow-x-auto border-2 border-[#1A1A2E] rounded-lg">
-          <table className="w-full text-xs font-mono text-left text-[#1A1A2E]">
+          <table className="w-full min-w-[640px] text-xs font-mono text-left text-[#1A1A2E]">
             <thead className="bg-[#FFF7E8] text-[#1A1A2E] text-xs border-b-2 border-[#1A1A2E] font-sans font-bold">
               <tr>
                 <th className="py-2.5 px-3">Dispositivo</th>
@@ -566,7 +566,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 6. Rede Detalhada */}
-      <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
@@ -579,7 +579,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
               </span>
             </div>
           </div>
-          <div className="flex items-center gap-4 text-xs font-mono">
+          <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
             <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
               <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Download</span>
               <span className="text-lg font-bold text-[#12B76A] tabular-nums">{isConnected ? downloadSpeed : 'N/D'}</span>
@@ -592,7 +592,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
         </div>
 
         <div>
-          <div className="flex items-center justify-between text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
             <span className="font-sans font-bold text-[#1A1A2E]">Download (KB/s - 60s)</span>
             <span className="tabular-nums">Pico download: {netPeakDown.toFixed(1)} KB/s | Pico upload: {netPeakUp.toFixed(1)} KB/s</span>
           </div>

@@ -32,7 +32,7 @@ function Stat({ label, value, sub }: { label: string; value: React.ReactNode; su
   return <div className="bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E]"><div className="text-[11px] font-bold uppercase tracking-wider text-[#4A4A68]">{label}</div><div className="text-lg font-black font-title text-[#1A1A2E] mt-1 break-all">{value}</div>{sub && <div className="text-[11px] font-mono text-[#4A4A68] mt-1">{sub}</div>}</div>;
 }
 function Table({ cols, rows }: { cols: string[]; rows: React.ReactNode[][] }) {
-  return <div className="overflow-auto border-2 border-[#1A1A2E] rounded-xl bg-white shadow-[2px_2px_0px_#1A1A2E]"><table className="w-full text-xs font-mono"><thead className="bg-[#FFF7E8]"><tr>{cols.map(c=><th key={c} className="text-left p-2 border-b-2 border-[#1A1A2E]">{c}</th>)}</tr></thead><tbody>{rows.length?rows.map((r,i)=><tr key={i} className="border-b border-[#1A1A2E]/10 last:border-b-0">{r.map((c,j)=><td key={j} className="p-2 align-top">{c}</td>)}</tr>):<tr><td className="p-3 text-[#4A4A68]" colSpan={cols.length}>Sem dados</td></tr>}</tbody></table></div>;
+  return <div className="overflow-auto border-2 border-[#1A1A2E] rounded-xl bg-white shadow-[2px_2px_0px_#1A1A2E]"><table className="w-full min-w-[560px] text-xs font-mono"><thead className="bg-[#FFF7E8]"><tr>{cols.map(c=><th key={c} className="text-left p-2 border-b-2 border-[#1A1A2E] whitespace-nowrap">{c}</th>)}</tr></thead><tbody>{rows.length?rows.map((r,i)=><tr key={i} className="border-b border-[#1A1A2E]/10 last:border-b-0">{r.map((c,j)=><td key={j} className="p-2 align-top">{c}</td>)}</tr>):<tr><td className="p-3 text-[#4A4A68]" colSpan={cols.length}>Sem dados</td></tr>}</tbody></table></div>;
 }
 
 type TopoKind = 'router' | 'wan' | 'lan' | 'port' | 'device' | 'gateway';
@@ -199,12 +199,12 @@ function TopologyMap({ root, pos, onMove }: { root: TopoNode; pos: Record<string
   const [zoom, setZoom] = useState(1);
   const [panning, setPanning] = useState<{sx:number;sy:number;ox:number;oy:number}|null>(null);
   return (
-    <div className="relative border-2 border-[#1A1A2E] rounded-xl bg-[#fffdf7] overflow-hidden" style={{height:460}}
+    <div className="relative h-[320px] sm:h-[460px] border-2 border-[#1A1A2E] rounded-xl bg-[#fffdf7] overflow-auto"
       onWheel={(e)=>{ e.preventDefault(); const d=e.deltaY>0?-0.08:0.08; setZoom(z=>Math.min(2,Math.max(0.4, +(z+d).toFixed(2)))); }}
       onMouseMove={(e)=>{ if(drag){ onMove(drag.id, Math.max(0, drag.ox + (e.clientX-drag.sx)/zoom), Math.max(0, drag.oy + (e.clientY-drag.sy)/zoom)); } else if(panning){ setPan({x:panning.ox+(e.clientX-panning.sx), y:panning.oy+(e.clientY-panning.sy)}); } }}
       onMouseUp={()=>{setDrag(null); setPanning(null);}} onMouseLeave={()=>{setDrag(null); setPanning(null);}}
       onMouseDown={(e)=>{ if((e.target as HTMLElement).closest('[data-node]')) return; setPanning({sx:e.clientX,sy:e.clientY,ox:pan.x,oy:pan.y}); }}>
-      <div className="absolute top-2 right-2 z-10 flex gap-1"><button className="px-2 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button><button className="px-2 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded" onClick={()=>setZoom(z=>Math.max(0.4,z-0.1))}>-</button><button className="px-2 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}>Reset</button></div>
+      <div className="absolute top-2 right-2 z-10 flex gap-1"><button className="min-h-[34px] px-2.5 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded cursor-pointer" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button><button className="min-h-[34px] px-2.5 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded cursor-pointer" onClick={()=>setZoom(z=>Math.max(0.4,z-0.1))}>-</button><button className="min-h-[34px] px-2.5 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded cursor-pointer" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}>Reset</button></div>
       <div style={{transform:`translate(${pan.x}px,${pan.y}px) scale(${zoom})`, transformOrigin:'0 0', minWidth:1400, minHeight:900, position:'relative'}}>
         <svg className="absolute top-0 left-0 pointer-events-none" width={1400} height={900}>
           {flat.filter(f=>f.parentId).map(f=>{ const a=getPos(byId.get(f.parentId!)); const b=getPos(f); if(!a||!b) return null; return <line key={f.id} x1={a.x+210} y1={a.y+28} x2={b.x} y2={b.y+28} stroke="#1A1A2E" strokeOpacity="0.35" strokeWidth="2" />; })}
@@ -355,12 +355,12 @@ export const MikroTikTab: React.FC = () => {
   const neighbors = (data?.neighbors || []) as any[];
 
   return <div className="space-y-4 font-sans text-[#1A1A2E]">
-    <div className="p-4 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex items-start gap-3"><div className="w-10 h-10 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center"><Router className="w-5 h-5 text-[#FF5A36]"/></div><div><h2 className="text-lg sm:text-xl font-black font-title tracking-tight">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#4A4A68] font-medium mt-0.5">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''} • IP atual: <span className="font-mono font-bold text-[#1A1A2E]">{currentMkIp}</span></p></div></div>
+    <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex items-start gap-3 min-w-0"><div className="w-10 h-10 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center shrink-0"><Router className="w-5 h-5 text-[#FF5A36]"/></div><div className="min-w-0"><h2 className="text-lg sm:text-xl font-black font-title tracking-tight">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#4A4A68] font-medium mt-0.5 break-words">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''} • IP atual: <span className="font-mono font-bold text-[#1A1A2E]">{currentMkIp}</span></p></div></div>
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1 p-1 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg">
-          <button onClick={()=>{setMkView('dashboard'); localStorage.setItem('mikrotik_view','dashboard');}} className={`px-2.5 py-1.5 rounded text-xs font-bold border ${mkView==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Dashboard</button>
-          <button onClick={()=>{setMkView('webui'); localStorage.setItem('mikrotik_view','webui');}} className={`px-2.5 py-1.5 rounded text-xs font-bold border ${mkView==='webui'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Web UI MikroTik</button>
+          <button onClick={()=>{setMkView('dashboard'); localStorage.setItem('mikrotik_view','dashboard');}} className={`min-h-[36px] px-2.5 py-1.5 rounded text-xs font-bold border cursor-pointer ${mkView==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Dashboard</button>
+          <button onClick={()=>{setMkView('webui'); localStorage.setItem('mikrotik_view','webui');}} className={`min-h-[36px] px-2.5 py-1.5 rounded text-xs font-bold border cursor-pointer ${mkView==='webui'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Web UI MikroTik</button>
         </div>
         <button type="button" onClick={()=>exportData('json')} disabled={busyExport==='jsondevices'} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-60"><Download className="w-4 h-4"/>{busyExport==='jsondevices'?'Gerando...':'Relatório JSON'}</button>
         <button type="button" onClick={()=>exportData('csv','devices')} disabled={busyExport==='csvdevices'} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-60"><Download className="w-4 h-4"/>{busyExport==='csvdevices'?'Gerando...':'Inventário CSV'}</button>
@@ -371,11 +371,11 @@ export const MikroTikTab: React.FC = () => {
     {loading && <div className="p-8 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] text-center font-semibold text-[#4A4A68]">Consultando MikroTik...</div>}
     {data?.ok && mkView === 'webui' && (
       <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
-        <div className="px-4 py-3 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] flex items-center justify-between gap-2 flex-wrap">
+        <div className="px-3.5 sm:px-4 py-3 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] flex items-center justify-between gap-2 flex-wrap">
           <div className="text-xs font-mono text-[#4A4A68]">WebFig/WebUI embutido via proxy do painel (mesma origem). IP MikroTik: <b className="text-[#1A1A2E]">{currentMkIp}</b></div>
-          <a href={webUiUrl} target="_blank" rel="noreferrer" className="px-2.5 py-1.5 rounded-lg bg-white border-2 border-[#1A1A2E] text-xs font-bold">Abrir em nova aba</a>
+          <a href={webUiUrl} target="_blank" rel="noreferrer" className="min-h-[36px] inline-flex items-center px-2.5 py-1.5 rounded-lg bg-white border-2 border-[#1A1A2E] text-xs font-bold">Abrir em nova aba</a>
         </div>
-        <iframe title="MikroTik WebUI" src={webUiUrl} className="w-full h-[75vh] bg-white" />
+        <iframe title="MikroTik WebUI" src={webUiUrl} className="w-full h-[65vh] sm:h-[75vh] bg-white" />
       </div>
     )}
     {data?.ok && mkView === 'dashboard' && <>
@@ -473,7 +473,7 @@ export const MikroTikTab: React.FC = () => {
             const rows = devices.map((d:any)=>{ const ip=String(d.ip||d.last_ip||''); const b=bw.get(ip); return { d, ip, rx:Number(b?.rx_bps||0), tx:Number(b?.tx_bps||0), conns:Number(b?.connections||0), total:Number(b?.rx_bps||0)+Number(b?.tx_bps||0) }; }).filter((r:any)=>r.ip).sort((a:any,b:any)=>b.total-a.total);
             const max = Math.max(1, ...rows.map((r:any)=>Math.max(r.rx,r.tx)));
             if (!rows.length) return <div className="text-xs text-[#4A4A68]">Sem dispositivos com IP conhecido.</div>;
-            return <div className="space-y-2">{rows.map((r:any)=><div key={r.d.mac||r.ip} className="space-y-1"><div className="flex items-center justify-between gap-2 text-xs"><span className="font-bold truncate">{r.d.nickname||r.d.hostname||r.d.mac}<span className="ml-2 font-normal text-[#4A4A68]">{r.ip}</span></span><span className="font-mono text-[11px] shrink-0">{fmtRate(r.rx)} ↓ · {fmtRate(r.tx)} ↑{r.conns?` · ${r.conns} conn`:''}</span></div><div className="flex gap-1"><div className="flex-1 h-2 rounded bg-[#1A1A2E]/10 overflow-hidden"><div className="h-full bg-[#0BA5EC]" style={{width:`${Math.min(100,(r.rx/max)*100)}%`}}/></div><div className="flex-1 h-2 rounded bg-[#1A1A2E]/10 overflow-hidden"><div className="h-full bg-[#FF5A36]" style={{width:`${Math.min(100,(r.tx/max)*100)}%`}}/></div></div></div>)}</div>;
+            return <div className="space-y-2">{rows.map((r:any)=><div key={r.d.mac||r.ip} className="space-y-1"><div className="flex items-center justify-between flex-wrap gap-1 sm:gap-2 text-xs"><span className="font-bold truncate min-w-0">{r.d.nickname||r.d.hostname||r.d.mac}<span className="ml-2 font-normal text-[#4A4A68]">{r.ip}</span></span><span className="font-mono text-[11px] shrink-0">{fmtRate(r.rx)} ↓ · {fmtRate(r.tx)} ↑{r.conns?` · ${r.conns} conn`:''}</span></div><div className="flex gap-1"><div className="flex-1 h-2 rounded bg-[#1A1A2E]/10 overflow-hidden"><div className="h-full bg-[#0BA5EC]" style={{width:`${Math.min(100,(r.rx/max)*100)}%`}}/></div><div className="flex-1 h-2 rounded bg-[#1A1A2E]/10 overflow-hidden"><div className="h-full bg-[#FF5A36]" style={{width:`${Math.min(100,(r.tx/max)*100)}%`}}/></div></div></div>)}</div>;
           })()}
           <div className="text-[10px] font-mono text-[#4A4A68]">Azul = download, laranja = upload. Taxas instantâneas; pode variar entre amostras.</div>
         </div>
@@ -518,10 +518,12 @@ export const MikroTikTab: React.FC = () => {
 
       <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Activity className="w-4 h-4 text-[#FF5A36]"/>Diagnóstico (executado no roteador)</div>
         <div className="bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E] space-y-3">
-          <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
-            <input value={pingTarget} onChange={e=>setPingTarget(e.target.value)} className="px-3 py-2 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm w-full sm:w-64" placeholder="IP ou host" />
-            <button disabled={busyMac==='ping'} onClick={runPing} className="px-3 py-2 bg-[#1A1A2E] text-white rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50">Ping</button>
-            <button disabled={busyMac==='trace'} onClick={runTrace} className="px-3 py-2 bg-[#FFF7E8] text-[#1A1A2E] rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50">Traceroute</button>
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <input value={pingTarget} onChange={e=>setPingTarget(e.target.value)} className="min-h-[42px] px-3 py-2 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm w-full sm:w-64" placeholder="IP ou host" />
+            <div className="flex gap-2 flex-wrap">
+              <button disabled={busyMac==='ping'} onClick={runPing} className="min-h-[40px] px-3 py-2 bg-[#1A1A2E] text-white rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Ping</button>
+              <button disabled={busyMac==='trace'} onClick={runTrace} className="min-h-[40px] px-3 py-2 bg-[#FFF7E8] text-[#1A1A2E] rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Traceroute</button>
+            </div>
           </div>
 
           {pingResult && (pingResult.ok ? (() => {
@@ -557,7 +559,7 @@ export const MikroTikTab: React.FC = () => {
               <div className="rounded-lg border-2 border-[#1A1A2E] overflow-hidden">
                 <div className="bg-[#FFF7E8] px-3 py-2 text-[11px] font-mono"><b>Traceroute {traceResult.target}</b> · {hops.length} salto(s)</div>
                 <div className="max-h-56 overflow-auto">
-                  <table className="w-full text-[11px] font-mono">
+                  <table className="w-full min-w-[460px] text-[11px] font-mono">
                     <thead className="bg-[#FFF7E8]/60"><tr><th className="text-left p-1.5">#</th><th className="text-left p-1.5">Salto</th><th className="text-left p-1.5">Médio</th><th className="text-left p-1.5">Melhor</th><th className="text-left p-1.5">Pior</th><th className="text-left p-1.5">Perda</th></tr></thead>
                     <tbody>
                       {hops.map((h:any, i:number) => (
@@ -577,9 +579,9 @@ export const MikroTikTab: React.FC = () => {
             );
           })() : <div className="text-xs font-mono text-[#B42318]">Erro no traceroute: {traceResult.error}</div>)}
 
-          <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
-            <input value={dnsName} onChange={e=>setDnsName(e.target.value)} className="px-3 py-2 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm w-full sm:w-64" placeholder="nome DNS" />
-            <button disabled={busyMac==='dns'} onClick={runDns} className="px-3 py-2 bg-[#FFF7E8] text-[#1A1A2E] rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50">Consultar DNS</button>
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
+            <input value={dnsName} onChange={e=>setDnsName(e.target.value)} className="min-h-[42px] px-3 py-2 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm w-full sm:w-64" placeholder="nome DNS" />
+            <button disabled={busyMac==='dns'} onClick={runDns} className="min-h-[40px] px-3 py-2 bg-[#FFF7E8] text-[#1A1A2E] rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Consultar DNS</button>
             <span className="text-[11px] font-mono text-[#4A4A68]">usando DNS do roteador: {routerDns || '—'}</span>
           </div>
           {dnsResult && (dnsResult.ok ? (() => {
@@ -611,20 +613,20 @@ export const MikroTikTab: React.FC = () => {
             <span>allow-remote-requests: <b>{String(dnsSettings?.dns?.['allow-remote-requests'] ?? data?.dns?.['allow-remote-requests'] ?? '—')}</b></span>
           </div>
           {routerDns && !routerDns.split(',').map(s=>s.trim()).includes('192.168.100.23') && (
-            <div className="text-[11px] font-mono text-[#7A2E0E] bg-[#FEF0C7] border border-[#F79009] rounded p-2 flex items-center gap-1.5"><Lock className="w-3.5 h-3.5"/>O roteador não está usando o AdGuard (192.168.100.23) como DNS.</div>
+            <div className="text-[11px] font-mono text-[#7A2E0E] bg-[#FEF0C7] border border-[#F79009] rounded p-2 flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0"/>O roteador não está usando o AdGuard (192.168.100.23) como DNS.</div>
           )}
-          <div className="flex flex-col sm:flex-row gap-2 items-start sm:items-center">
+          <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
             <label className="text-[11px] font-bold">DNS servidores
-              <input value={dnsServersInput} onChange={e=>setDnsServersInput(e.target.value)} className="mt-0.5 px-2 py-1.5 border-2 border-[#1A1A2E] rounded-lg font-mono text-xs w-full sm:w-56" placeholder="192.168.100.23" />
+              <input value={dnsServersInput} onChange={e=>setDnsServersInput(e.target.value)} className="mt-0.5 min-h-[42px] sm:min-h-0 px-2.5 py-1.5 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm sm:text-xs w-full sm:w-56" placeholder="192.168.100.23" />
             </label>
             <label className="text-[11px] font-bold">DNS p/ DHCP LAN
-              <input value={dhcpDnsInput} onChange={e=>setDhcpDnsInput(e.target.value)} className="mt-0.5 px-2 py-1.5 border-2 border-[#1A1A2E] rounded-lg font-mono text-xs w-full sm:w-40" placeholder="192.168.88.1" />
+              <input value={dhcpDnsInput} onChange={e=>setDhcpDnsInput(e.target.value)} className="mt-0.5 min-h-[42px] sm:min-h-0 px-2.5 py-1.5 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm sm:text-xs w-full sm:w-40" placeholder="192.168.88.1" />
             </label>
             <div className="flex gap-1.5 flex-wrap sm:mt-4">
-              <button disabled={busyDns} onClick={()=>applyDns(dnsServersInput.split(',').map(s=>s.trim()).filter(Boolean))} className="px-2.5 py-1.5 bg-[#FF5A36] text-white rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50">Aplicar</button>
-              <button disabled={busyDns} onClick={()=>applyDns(['192.168.100.23'])} className="px-2.5 py-1.5 bg-[#ECFDF3] rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50">Usar AdGuard</button>
-              <button disabled={busyDns} onClick={()=>applyDns(['1.1.1.1','8.8.8.8'])} className="px-2.5 py-1.5 bg-[#FFF7E8] rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50">Públicos</button>
-              <button disabled={busyDns} onClick={loadDnsSettings} className="px-2.5 py-1.5 bg-white rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50">Recarregar</button>
+              <button disabled={busyDns} onClick={()=>applyDns(dnsServersInput.split(',').map(s=>s.trim()).filter(Boolean))} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-[#FF5A36] text-white rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Aplicar</button>
+              <button disabled={busyDns} onClick={()=>applyDns(['192.168.100.23'])} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-[#ECFDF3] rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Usar AdGuard</button>
+              <button disabled={busyDns} onClick={()=>applyDns(['1.1.1.1','8.8.8.8'])} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-[#FFF7E8] rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Públicos</button>
+              <button disabled={busyDns} onClick={loadDnsSettings} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-white rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Recarregar</button>
             </div>
           </div>
           {dnsMsg && <div className={`text-[11px] font-mono rounded p-2 border ${dnsMsg.startsWith('Erro')?'text-[#B42318] bg-[#FEE4E2] border-[#F04438]':'text-[#027A48] bg-[#ECFDF3] border-[#12B76A]'}`}>{dnsMsg}</div>}

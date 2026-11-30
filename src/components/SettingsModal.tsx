@@ -95,33 +95,34 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-[#1A1A2E]/60 select-none">
-      <div className="w-full max-w-lg rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[90vh] font-sans relative animate-in fade-in zoom-in-95 duration-150 text-[#1A1A2E]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-[#1A1A2E]/60 select-none">
+      <div className="w-full max-w-lg rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[6px_6px_0px_#1A1A2E] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh] font-sans relative animate-in fade-in zoom-in-95 duration-150 text-[#1A1A2E]">
         {/* Header */}
-        <div className="flex items-center justify-between px-6 py-4 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
-          <div className="flex items-center gap-2.5">
-            <div className="w-9 h-9 rounded-md bg-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center text-[#FF5A36]">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b-2 border-[#1A1A2E] bg-[#FFF7E8]">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-9 h-9 rounded-md bg-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center text-[#FF5A36] shrink-0">
               <Server className="w-4 h-4" />
             </div>
-            <div>
-              <h2 className="text-base font-bold font-title text-[#1A1A2E]">
+            <div className="min-w-0">
+              <h2 className="text-sm sm:text-base font-bold font-title text-[#1A1A2E] truncate">
                 Configurações da infraestrutura
               </h2>
-              <span className="text-xs text-[#4A4A68] font-mono">
+              <span className="text-[11px] sm:text-xs text-[#4A4A68] font-mono block truncate">
                 Rotas de proxy Nginx e limiares operacionais
               </span>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="w-8 h-8 rounded-md border-2 border-[#1A1A2E] bg-white flex items-center justify-center text-[#1A1A2E] hover:bg-[#FFF7E8] shadow-[1px_1px_0px_#1A1A2E] transition"
+            className="min-w-[38px] min-h-[38px] rounded-md border-2 border-[#1A1A2E] bg-white flex items-center justify-center text-[#1A1A2E] hover:bg-[#FFF7E8] shadow-[1px_1px_0px_#1A1A2E] transition shrink-0"
+            aria-label="Fechar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
         {/* Body */}
-        <div className="p-6 space-y-4 overflow-y-auto text-xs">
+        <div className="p-4 sm:p-6 space-y-4 overflow-y-auto text-xs">
           {/* Informação sobre Nginx e Autenticação */}
           <div className="p-3.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-[#1A1A2E]">
             <div className="flex items-center gap-2 text-[#1A1A2E] font-bold mb-1">
@@ -159,8 +160,8 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             )}
           </div>
 
-          <div className="border-t-2 border-[#1A1A2E]/20 pt-4">
-            <span className="text-xs font-bold font-title text-[#1A1A2E] block mb-3">Limiares de alerta</span>
+          <div className="border-t-2 border-[#1A1A2E]/20 pt-4 space-y-3">
+            <span className="text-xs font-bold font-title text-[#1A1A2E] block">Limiares de alerta</span>
 
               <div className="space-y-1">
                 <label className="text-[#4A4A68] text-xs font-bold block font-sans">
@@ -172,7 +173,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max="100"
                   value={cpuThreshold}
                   onChange={(e) => setCpuThreshold(Math.min(100, Math.max(1, Number(e.target.value))))}
-                  className="w-full px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
+                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-sm sm:text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
                 />
               </div>
 
@@ -186,7 +187,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max="100"
                   value={ramThreshold}
                   onChange={(e) => setRamThreshold(Math.min(100, Math.max(1, Number(e.target.value))))}
-                  className="w-full px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
+                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-sm sm:text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
                 />
               </div>
 
@@ -200,7 +201,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max="110"
                   value={tempThreshold}
                   onChange={(e) => setTempThreshold(Math.min(110, Math.max(30, Number(e.target.value))))}
-                  className="w-full px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
+                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-sm sm:text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
                 />
               </div>
 
@@ -214,30 +215,30 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
                   max="30"
                   value={refreshInterval}
                   onChange={(e) => setRefreshInterval(Math.min(30, Math.max(2, Number(e.target.value))))}
-                  className="w-full px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
+                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-md bg-white border-2 border-[#1A1A2E] text-[#1A1A2E] font-mono text-sm sm:text-xs focus:outline-none focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36]"
                 />
               </div>
             </div>
           </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between px-6 py-4 border-t-2 border-[#1A1A2E] bg-[#FFF7E8]">
+        <div className="flex items-center justify-between flex-wrap gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-t-2 border-[#1A1A2E] bg-[#FFF7E8]">
           <button
             onClick={handleResetDefault}
-            className="text-xs text-[#4A4A68] hover:text-[#1A1A2E] underline font-semibold transition font-mono"
+            className="text-xs text-[#4A4A68] hover:text-[#1A1A2E] underline font-semibold transition font-mono py-1"
           >
             Restaurar padrões
           </button>
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2.5 flex-wrap ml-auto">
             <button
               onClick={onClose}
-              className="px-3.5 py-2 rounded-md text-xs font-bold text-[#1A1A2E] bg-white hover:bg-[#FFF7E8] transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="min-h-[40px] px-3.5 py-2 rounded-md text-xs font-bold text-[#1A1A2E] bg-white hover:bg-[#FFF7E8] transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
             >
               Cancelar
             </button>
             <button
               onClick={handleSave}
-              className="px-4 py-2 rounded-md text-xs font-bold bg-[#FF5A36] hover:bg-[#E04522] text-white transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="min-h-[40px] px-4 py-2 rounded-md text-xs font-bold bg-[#FF5A36] hover:bg-[#E04522] text-white transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center gap-1.5 active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Salvar alterações</span>

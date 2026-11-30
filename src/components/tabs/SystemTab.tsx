@@ -91,9 +91,9 @@ export const SystemTab: React.FC<SystemTabProps> = ({
       {/* Grid com Ficha Técnica Completa */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Seção 1: Identificação do Sistema Operacional */}
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b-2 border-[#1A1A2E]/10">
-            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
               <Server className="w-3.5 h-3.5 text-[#FF5A36]" />
             </div>
             <h3 className="text-sm font-bold font-title text-[#1A1A2E]">
@@ -102,34 +102,34 @@ export const SystemTab: React.FC<SystemTabProps> = ({
           </div>
 
           <div className="divide-y border-[#1A1A2E]/10 font-mono text-xs">
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Hostname</span>
-              <span className="text-[#1A1A2E] font-bold">{hostname}</span>
+              <span className="text-[#1A1A2E] font-bold break-all text-left sm:text-right">{hostname}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Distribuição</span>
-              <span className="text-[#1A1A2E] font-semibold">{osName}</span>
+              <span className="text-[#1A1A2E] font-semibold break-all text-left sm:text-right">{osName}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Versão do Ubuntu</span>
-              <span className="text-[#1A1A2E] font-semibold">{osVersion}</span>
+              <span className="text-[#1A1A2E] font-semibold break-all text-left sm:text-right">{osVersion}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Versão do kernel</span>
-              <span className="text-[#1A1A2E] font-semibold">{kernel}</span>
+              <span className="text-[#1A1A2E] font-semibold break-all text-left sm:text-right">{kernel}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Arquitetura</span>
-              <span className="text-[#1A1A2E] font-semibold">{arch}</span>
+              <span className="text-[#1A1A2E] font-semibold text-left sm:text-right">{arch}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Sessão administrativa</span>
-              <span className="text-[#FF5A36] font-bold">
+              <span className="text-[#FF5A36] font-bold break-all text-left sm:text-right">
                 {(() => {
                   const auth = getStoredAuth();
                   return auth?.user ? `${auth.user} (${auth.role})` : 'Não disponível';
@@ -140,9 +140,9 @@ export const SystemTab: React.FC<SystemTabProps> = ({
         </div>
 
         {/* Seção 2: Hardware & Processamento */}
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b-2 border-[#1A1A2E]/10">
-            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
               <Cpu className="w-3.5 h-3.5 text-[#00A6FB]" />
             </div>
             <h3 className="text-sm font-bold font-title text-[#1A1A2E]">
@@ -151,45 +151,45 @@ export const SystemTab: React.FC<SystemTabProps> = ({
           </div>
 
           <div className="divide-y border-[#1A1A2E]/10 font-mono text-xs">
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Núcleos de CPU</span>
-              <span className="text-[#1A1A2E] font-bold tabular-nums">
+              <span className="text-[#1A1A2E] font-bold tabular-nums text-left sm:text-right">
                 {isConnected ? `${cpuPhysical} físicos / ${cpuLogical} lógicos` : 'Não disponível'}
               </span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Frequência da CPU</span>
-              <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected && cpuFreq ? `${cpuFreq} MHz` : (isConnected ? 'Dinâmica / ACPI' : 'N/D')}</span>
+              <span className="text-[#1A1A2E] font-bold tabular-nums text-left sm:text-right">{isConnected && cpuFreq ? `${cpuFreq} MHz` : (isConnected ? 'Dinâmica / ACPI' : 'N/D')}</span>
             </div>
 
             {server?.temperatura?.temperatura_c !== undefined && server?.temperatura?.temperatura_c !== null && (
-              <div className="flex justify-between py-2.5">
+              <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
                 <span className="text-[#4A4A68] font-sans font-bold">Temperatura da CPU</span>
-                <span className="text-[#FFC857] font-bold tabular-nums">{server.temperatura.temperatura_c.toFixed(1)}°C</span>
+                <span className="text-[#FFC857] font-bold tabular-nums text-left sm:text-right">{server.temperatura.temperatura_c.toFixed(1)}°C</span>
               </div>
             )}
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Memória RAM instalada</span>
-              <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? `${ramTotal.toFixed(2)} GB` : 'Não disponível'}</span>
+              <span className="text-[#1A1A2E] font-bold tabular-nums text-left sm:text-right">{isConnected ? `${ramTotal.toFixed(2)} GB` : 'Não disponível'}</span>
             </div>
 
-            <div className="flex justify-between py-2.5 gap-3">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Swap</span>
-              <span className="text-[#1A1A2E] font-bold tabular-nums text-right">{swapStatusLabel}</span>
+              <span className="text-[#1A1A2E] font-bold tabular-nums text-left sm:text-right break-words">{swapStatusLabel}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Armazenamento primário</span>
-              <span className="text-[#1A1A2E] font-bold tabular-nums">
+              <span className="text-[#1A1A2E] font-bold tabular-nums text-left sm:text-right">
                 {isConnected ? `${diskTotal.toFixed(1)} GB${server?.disco?.root?.fs_type ? ` (${server.disco.root.fs_type})` : ''}` : 'Não disponível'}
               </span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Dispositivo de bloco</span>
-              <span className="text-[#1A1A2E] font-semibold">
+              <span className="text-[#1A1A2E] font-semibold break-all text-left sm:text-right">
                 {isConnected
                   ? (server?.disco?.root?.device ? `${server.disco.root.device} (${server.disco.root.mount_point || '/'})` : (server?.disco?.root?.mount_point || '/'))
                   : 'Não disponível'}
@@ -199,9 +199,9 @@ export const SystemTab: React.FC<SystemTabProps> = ({
         </div>
 
         {/* Seção 3: BIOS, Placa-Mãe & Fabricante */}
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b-2 border-[#1A1A2E]/10">
-            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
               <Layers className="w-3.5 h-3.5 text-[#12B76A]" />
             </div>
             <h3 className="text-sm font-bold font-title text-[#1A1A2E]">
@@ -210,32 +210,32 @@ export const SystemTab: React.FC<SystemTabProps> = ({
           </div>
 
           <div className="divide-y border-[#1A1A2E]/10 font-mono text-xs">
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Modo de firmware</span>
-              <span className="text-[#1A1A2E] font-bold">{isConnected ? (server?.sistema?.firmware || 'Não disponível') : 'Não disponível'}</span>
+              <span className="text-[#1A1A2E] font-bold break-all text-left sm:text-right">{isConnected ? (server?.sistema?.firmware || 'Não disponível') : 'Não disponível'}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Fabricante do hardware</span>
-              <span className="text-[#1A1A2E] font-semibold">{isConnected ? (server?.sistema?.hardware_vendor || 'Não disponível') : 'Não disponível'}</span>
+              <span className="text-[#1A1A2E] font-semibold break-all text-left sm:text-right">{isConnected ? (server?.sistema?.hardware_vendor || 'Não disponível') : 'Não disponível'}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Modelo da placa-mãe</span>
-              <span className="text-[#1A1A2E] font-semibold">{isConnected ? (server?.sistema?.hardware_model || 'Não disponível') : 'Não disponível'}</span>
+              <span className="text-[#1A1A2E] font-semibold break-all text-left sm:text-right">{isConnected ? (server?.sistema?.hardware_model || 'Não disponível') : 'Não disponível'}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Arquitetura do sistema</span>
-              <span className="text-[#1A1A2E] font-semibold">{isConnected ? arch : 'Não disponível'}</span>
+              <span className="text-[#1A1A2E] font-semibold text-left sm:text-right">{isConnected ? arch : 'Não disponível'}</span>
             </div>
           </div>
         </div>
 
         {/* Seção 4: Tempo Ligado, Data/Hora & Timezone */}
-        <div className="p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b-2 border-[#1A1A2E]/10">
-            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
+            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
               <Clock className="w-3.5 h-3.5 text-[#FFC857]" />
             </div>
             <h3 className="text-sm font-bold font-title text-[#1A1A2E]">
@@ -244,35 +244,35 @@ export const SystemTab: React.FC<SystemTabProps> = ({
           </div>
 
           <div className="divide-y border-[#1A1A2E]/10 font-mono text-xs">
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Tempo ligado (uptime)</span>
-              <span className="text-[#12B76A] font-bold tabular-nums">
+              <span className="text-[#12B76A] font-bold tabular-nums text-left sm:text-right">
                 {isConnected ? `${uptimeDays} dias, ${uptimeHours} horas, ${uptimeMinutes} min, ${uptimeSeconds} seg` : 'Não disponível'}
               </span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Data e hora do servidor</span>
-              <span className="text-[#1A1A2E] font-bold tabular-nums">{serverDateTime}</span>
+              <span className="text-[#1A1A2E] font-bold tabular-nums text-left sm:text-right">{serverDateTime}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Fuso horário (timezone)</span>
-              <span className="text-[#1A1A2E] font-semibold">{isConnected ? (server?.sistema?.timezone || 'Não disponível') : 'Não disponível'}</span>
+              <span className="text-[#1A1A2E] font-semibold text-left sm:text-right">{isConnected ? (server?.sistema?.timezone || 'Não disponível') : 'Não disponível'}</span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Sincronização NTP</span>
-              <span className={`font-bold ${server?.sistema?.ntp_synced === true ? 'text-[#12B76A]' : 'text-[#4A4A68]'}`}>
+              <span className={`font-bold text-left sm:text-right ${server?.sistema?.ntp_synced === true ? 'text-[#12B76A]' : 'text-[#4A4A68]'}`}>
                 {isConnected
                   ? (server?.sistema?.ntp_synced === true ? 'Sincronizado' : server?.sistema?.ntp_synced === false ? 'Não sincronizado' : 'Não disponível')
                   : 'Não disponível'}
               </span>
             </div>
 
-            <div className="flex justify-between py-2.5">
+            <div className="flex justify-between py-2.5 gap-3 flex-wrap sm:flex-nowrap">
               <span className="text-[#4A4A68] font-sans font-bold">Estado operacional</span>
-              <span className="text-[#1A1A2E] font-bold">{isConnected ? 'Normal / Sem falhas pendentes' : 'Offline'}</span>
+              <span className="text-[#1A1A2E] font-bold text-left sm:text-right">{isConnected ? 'Normal / Sem falhas pendentes' : 'Offline'}</span>
             </div>
           </div>
         </div>

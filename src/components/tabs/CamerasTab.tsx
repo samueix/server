@@ -380,7 +380,7 @@ const CameraCard: React.FC<{
       }`}
     >
       {/* Cabeçalho do Card da Câmera */}
-      <div className="p-4 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex items-center justify-between gap-3 flex-wrap">
+      <div className="p-3 sm:p-4 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex items-center justify-between gap-2.5 sm:gap-3 flex-wrap">
         <div className="min-w-0">
           <div className="flex items-center gap-2 flex-wrap">
             <div className="w-7 h-7 rounded-md bg-white border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
@@ -468,13 +468,13 @@ const CameraCard: React.FC<{
       </div>
 
       {/* Corpo Principal: Câmera à esquerda + Controles Laterais à direita */}
-      <div className="p-3 grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(290px,360px)] gap-3 items-start">
+      <div className="p-3 sm:p-4 grid grid-cols-1 lg:grid-cols-[minmax(0,1.45fr)_minmax(290px,360px)] gap-3 items-start">
         {/* Coluna Esquerda: Vídeo + Status + Avisos */}
         <div className="min-w-0 space-y-3">
           {/* Viewport do Stream MJPEG */}
           <div
             ref={containerRef}
-            className={`relative bg-[#12131F] flex items-center justify-center overflow-hidden border-2 border-[#1A1A2E] ${fullscreen ? 'w-full h-full' : 'aspect-video max-h-[58vh] rounded-lg'}`}
+            className={`relative bg-[#12131F] flex items-center justify-center overflow-hidden border-2 border-[#1A1A2E] ${fullscreen ? 'w-full h-full' : 'aspect-video max-h-[52vh] sm:max-h-[58vh] rounded-lg'}`}
           >
             <img
               ref={imgRef}
@@ -505,7 +505,7 @@ const CameraCard: React.FC<{
                 setAudioErr('Stream de áudio indisponível nesta câmera/codec.');
               }}
             />
-            <div className="absolute left-3 bottom-3 flex items-center gap-2 text-[11px] font-mono font-bold flex-wrap z-10">
+            <div className="absolute left-2 bottom-2 sm:left-3 sm:bottom-3 flex items-center gap-1.5 sm:gap-2 text-[11px] font-mono font-bold flex-wrap z-10 max-w-[calc(100%-1rem)]">
               <span className={`px-2.5 py-0.5 rounded-md border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E] ${liveState === 'live' ? 'bg-[#D1FADF] text-[#027A48]' : liveState === 'connecting' ? 'bg-[#FEF0C7] text-[#B54708]' : 'bg-[#FEE4E2] text-[#B42318]'}`}>
                 {liveState === 'live' ? 'AO VIVO' : liveState === 'connecting' ? 'CONECTANDO' : 'ERRO'}
               </span>
@@ -515,10 +515,10 @@ const CameraCard: React.FC<{
             </div>
 
             {fullscreen && (
-              <div className="absolute right-4 bottom-4 z-20 select-none touch-none" onClick={(e)=>e.stopPropagation()}>
-                <div className="bg-[#12131F]/75 backdrop-blur-sm border border-white/20 rounded-2xl p-3 shadow-lg">
+              <div className="absolute right-2.5 bottom-2.5 sm:right-4 sm:bottom-4 z-20 select-none touch-none" onClick={(e)=>e.stopPropagation()}>
+                <div className="bg-[#12131F]/90 border-2 border-white/25 rounded-2xl p-2.5 sm:p-3 shadow-lg">
                   <div className="text-[10px] font-mono font-bold text-white/80 text-center mb-2">PTZ {ptzSpeed.toFixed(1)}x</div>
-                  <div className="grid grid-cols-3 gap-1.5 w-[168px]">
+                  <div className="grid grid-cols-3 gap-1.5 w-[152px] sm:w-[168px]">
                     <div />
                     <button type="button" aria-label="Mover câmera para cima" title="Cima" onPointerDown={(e)=>{e.preventDefault(); startHoldPtz('up');}} onPointerUp={endHoldPtz} onPointerLeave={endHoldPtz} onPointerCancel={endHoldPtz} className="h-12 rounded-xl bg-white/90 hover:bg-[#FFC857] text-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-y-[1px] flex items-center justify-center cursor-pointer"><ChevronUp className="w-6 h-6" strokeWidth={3} /></button>
                     <div />
@@ -792,19 +792,19 @@ export const CamerasTab: React.FC = () => {
               ['name','Nome'],['ip','IP *'],['username','Usuário'],['password','Senha *'],['model','Modelo'],['mainStream','Stream principal'],['subStream','Stream SD'],
             ].map(([k,l]) => (
               <label key={k} className="text-xs font-bold text-[#4A4A68]">{l}
-                <input value={(form as any)[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} type={k==='password'?'password':'text'} className="mt-1 w-full min-h-[38px] px-2 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-xs" />
+                <input value={(form as any)[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} type={k==='password'?'password':'text'} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-sm sm:text-xs" />
               </label>
             ))}
             <label className="text-xs font-bold text-[#4A4A68]">Marca
-              <select value={form.brand} onChange={e=>setForm(f=>({...f,brand:e.target.value}))} className="mt-1 w-full min-h-[38px] px-2 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-xs">
+              <select value={form.brand} onChange={e=>setForm(f=>({...f,brand:e.target.value}))} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-sm sm:text-xs">
                 <option value="generic">Genérica RTSP/ONVIF</option><option value="yoosee">Yoosee</option><option value="icsee">iCSee</option><option value="v380">V380</option><option value="camhi">CamHi</option><option value="custom">Custom</option>
               </select>
             </label>
-            <label className="text-xs font-bold text-[#4A4A68]">RTSP porta<input value={form.rtspPort} onChange={e=>setForm(f=>({...f,rtspPort:e.target.value}))} className="mt-1 w-full min-h-[38px] px-2 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-xs"/></label>
-            <label className="text-xs font-bold text-[#4A4A68]">ONVIF porta<input value={form.onvifPort} onChange={e=>setForm(f=>({...f,onvifPort:e.target.value}))} className="mt-1 w-full min-h-[38px] px-2 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-xs"/></label>
+            <label className="text-xs font-bold text-[#4A4A68]">RTSP porta<input value={form.rtspPort} onChange={e=>setForm(f=>({...f,rtspPort:e.target.value}))} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-sm sm:text-xs"/></label>
+            <label className="text-xs font-bold text-[#4A4A68]">ONVIF porta<input value={form.onvifPort} onChange={e=>setForm(f=>({...f,onvifPort:e.target.value}))} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] font-mono text-sm sm:text-xs"/></label>
           </div>
           <div className="flex gap-2 items-center flex-wrap">
-            <button type="button" disabled={addBusy} onClick={addCamera} className="min-h-[38px] px-3 py-2 rounded-lg bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] font-bold text-xs disabled:opacity-50">{addBusy?'Salvando...':'Salvar câmera'}</button>
+            <button type="button" disabled={addBusy} onClick={addCamera} className="min-h-[40px] sm:min-h-[38px] px-3 py-2 rounded-lg bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] font-bold text-xs disabled:opacity-50 cursor-pointer">{addBusy?'Salvando...':'Salvar câmera'}</button>
             {addMsg && <div className="text-xs font-mono text-[#4A4A68]">{addMsg}</div>}
           </div>
           <div className="text-[11px] text-[#4A4A68]">Suporta RTSP/ONVIF genérico. Yoosee: ao vivo OK; PTZ/LED/SD podem exigir protocolo proprietário.</div>
@@ -849,15 +849,15 @@ export const CamerasTab: React.FC = () => {
         <div className="grid grid-cols-1 gap-5">
           {cameras.map((cam) => (
             <div key={cam.id} className="space-y-2">
-              <div className="flex justify-end items-center gap-2">
+              <div className="flex justify-end items-center gap-2 flex-wrap">
                 {confirmDeleteId === cam.id ? (
                   <>
                     <span className="text-[11px] font-mono font-bold text-[#B42318]">Confirmar remoção?</span>
-                    <button type="button" onClick={() => removeCamera(cam.id)} className="text-[11px] font-mono font-bold px-2.5 py-1 rounded border-2 border-[#1A1A2E] bg-[#F04438] text-white cursor-pointer">Sim, remover</button>
-                    <button type="button" onClick={() => setConfirmDeleteId(null)} className="text-[11px] font-mono font-bold px-2.5 py-1 rounded border-2 border-[#1A1A2E] bg-white text-[#1A1A2E] cursor-pointer">Cancelar</button>
+                    <button type="button" onClick={() => removeCamera(cam.id)} className="min-h-[36px] text-[11px] font-mono font-bold px-2.5 py-1 rounded border-2 border-[#1A1A2E] bg-[#F04438] text-white cursor-pointer">Sim, remover</button>
+                    <button type="button" onClick={() => setConfirmDeleteId(null)} className="min-h-[36px] text-[11px] font-mono font-bold px-2.5 py-1 rounded border-2 border-[#1A1A2E] bg-white text-[#1A1A2E] cursor-pointer">Cancelar</button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => setConfirmDeleteId(cam.id)} className="text-[11px] font-mono px-2.5 py-1 rounded border-2 border-[#1A1A2E] bg-white hover:bg-[#FEE4E2] cursor-pointer">Remover</button>
+                  <button type="button" onClick={() => setConfirmDeleteId(cam.id)} className="min-h-[36px] text-[11px] font-mono px-2.5 py-1 rounded border-2 border-[#1A1A2E] bg-white hover:bg-[#FEE4E2] cursor-pointer">Remover</button>
                 )}
               </div>
               <CameraCard

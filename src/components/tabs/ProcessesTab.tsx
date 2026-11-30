@@ -216,14 +216,14 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#1A1A2E]">
       {/* 1. Faixa de status no topo */}
-      <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] divide-y sm:divide-y-0 sm:divide-x-2 divide-[#1A1A2E] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
-        <div className="p-4 bg-white">
+      <div className="rounded-xl bg-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] gap-[2px] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
+        <div className="p-3.5 sm:p-4 bg-white">
           <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Total de processos</span>
           <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{summary.total}</div>
           <span className="text-[11px] text-[#717188] block">Monitorados</span>
         </div>
 
-        <div className="p-4 bg-[#ECFDF3]">
+        <div className="p-3.5 sm:p-4 bg-[#ECFDF3]">
           <span className="text-[#12B76A] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#12B76A]" />
             Ativos
@@ -232,13 +232,13 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
           <span className="text-[11px] text-[#12B76A]/80 font-medium block">Executando na CPU</span>
         </div>
 
-        <div className="p-4 bg-white">
+        <div className="p-3.5 sm:p-4 bg-white">
           <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Dormindo</span>
           <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{summary.sleeping}</div>
           <span className="text-[11px] text-[#717188] block">Em espera / I/O</span>
         </div>
 
-        <div className="p-4 bg-white">
+        <div className="p-3.5 sm:p-4 bg-white">
           <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Outros estados</span>
           <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{summary.other}</div>
           <span className="text-[11px] text-[#717188] block">Zumbis ou parados</span>
@@ -258,9 +258,9 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
           <div className="space-y-2.5">
             {summary.topCpu.map((p, idx) => (
               <div key={idx} className="font-mono text-xs">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-[#1A1A2E] font-bold truncate max-w-[200px]" title={p.nome}>{p.nome}</span>
-                  <span className="text-[#FF5A36] font-black tabular-nums">{p.cpu_percentual.toFixed(1)}%</span>
+                <div className="flex justify-between items-center gap-2 mb-1">
+                  <span className="text-[#1A1A2E] font-bold truncate min-w-0 flex-1" title={p.nome}>{p.nome}</span>
+                  <span className="text-[#FF5A36] font-black tabular-nums shrink-0">{p.cpu_percentual.toFixed(1)}%</span>
                 </div>
                 <div className="w-full h-2 rounded bg-[#FFF7E8] border border-[#1A1A2E] overflow-hidden">
                   <div 
@@ -284,9 +284,9 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
           <div className="space-y-2.5">
             {summary.topRam.map((p, idx) => (
               <div key={idx} className="font-mono text-xs">
-                <div className="flex justify-between items-center mb-1">
-                  <span className="text-[#1A1A2E] font-bold truncate max-w-[200px]" title={p.nome}>{p.nome}</span>
-                  <span className="text-[#00A6FB] font-black tabular-nums">{p.memoria_percentual.toFixed(1)}% ({formatMem(p.memoria_mb)})</span>
+                <div className="flex justify-between items-center gap-2 mb-1">
+                  <span className="text-[#1A1A2E] font-bold truncate min-w-0 flex-1" title={p.nome}>{p.nome}</span>
+                  <span className="text-[#00A6FB] font-black tabular-nums shrink-0">{p.memoria_percentual.toFixed(1)}% ({formatMem(p.memoria_mb)})</span>
                 </div>
                 <div className="w-full h-2 rounded bg-[#FFF7E8] border border-[#1A1A2E] overflow-hidden">
                   <div 
@@ -301,7 +301,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
       </div>
 
       {/* 2. Barra de busca e filtros */}
-      <div className="p-3.5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row items-center justify-between gap-3">
+      <div className="p-3.5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-[#717188] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -309,33 +309,33 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
             placeholder="Buscar por nome, PID, usuário..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs text-[#1A1A2E] font-bold placeholder-[#717188] focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono shadow-[2px_2px_0px_#1A1A2E]"
+            className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-sm sm:text-xs text-[#1A1A2E] font-bold placeholder-[#717188] focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono shadow-[2px_2px_0px_#1A1A2E]"
           />
         </div>
 
-        <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-end">
-          <div className="flex items-center gap-1 bg-[#FFF7E8] p-1 rounded-lg border-2 border-[#1A1A2E] text-xs font-mono shadow-[2px_2px_0px_#1A1A2E]">
+        <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-between md:justify-end">
+          <div className="flex items-center gap-1 bg-[#FFF7E8] p-1 rounded-lg border-2 border-[#1A1A2E] text-xs font-mono shadow-[2px_2px_0px_#1A1A2E] overflow-x-auto max-w-full">
             <button
               onClick={() => setStatusFilter('all')}
-              className={`px-3 py-1 rounded-md transition font-bold ${statusFilter === 'all' ? 'bg-[#1A1A2E] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${statusFilter === 'all' ? 'bg-[#1A1A2E] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
             >
               Todos
             </button>
             <button
               onClick={() => setStatusFilter('running')}
-              className={`px-3 py-1 rounded-md transition font-bold ${statusFilter === 'running' ? 'bg-[#12B76A] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#12B76A]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${statusFilter === 'running' ? 'bg-[#12B76A] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#12B76A]'}`}
             >
               Ativos
             </button>
             <button
               onClick={() => setStatusFilter('sleeping')}
-              className={`px-3 py-1 rounded-md transition font-bold ${statusFilter === 'sleeping' ? 'bg-[#00A6FB] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#00A6FB]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${statusFilter === 'sleeping' ? 'bg-[#00A6FB] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#00A6FB]'}`}
             >
               Dormindo
             </button>
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-2 flex-wrap">
             {isStale && (
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">
                 Dado em cache / desatualizado
@@ -352,7 +352,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
               fetchProcessesWithSort(sortField);
             }}
             disabled={isRefreshing}
-            className="px-3.5 py-2 rounded-lg bg-[#FF5A36] text-white font-bold text-xs font-mono flex items-center gap-1.5 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#e04826] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition disabled:opacity-50"
+            className="px-3.5 py-2 min-h-[40px] rounded-lg bg-[#FF5A36] text-white font-bold text-xs font-mono flex items-center gap-1.5 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#e04826] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition disabled:opacity-50"
             title="Atualizar lista"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -364,8 +364,8 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
       {/* 3. Tabela Detalhada de Processos */}
       <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
         <div className="overflow-x-auto">
-          <table className="w-full text-xs font-mono text-left text-[#1A1A2E]">
-            <thead className="bg-[#FFF7E8] text-[#1A1A2E] text-xs font-black border-b-2 border-[#1A1A2E] font-sans">
+          <table className="w-full min-w-[820px] text-xs font-mono text-left text-[#1A1A2E]">
+            <thead className="bg-[#FFF7E8] text-[#1A1A2E] text-xs font-black border-b-2 border-[#1A1A2E] font-sans whitespace-nowrap">
               <tr>
                 <th 
                   onClick={() => handleSort('pid')}

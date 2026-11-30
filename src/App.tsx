@@ -707,7 +707,7 @@ export default function App() {
 
         {/* Main Content Area */}
         <div className="flex-1 flex flex-col min-w-0">
-          <main className="flex-1 w-full max-w-7xl mx-auto px-4 lg:px-6 py-5 space-y-4">
+          <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-5 space-y-3 sm:space-y-4">
             {/* System Resource Alerts Banner (CPU, RAM, Temp) */}
             <AlertBanner
               alerts={activeAlerts}
@@ -923,23 +923,23 @@ export default function App() {
           </main>
 
           {/* Corporate Footer */}
-          <footer className="mt-auto border-t-2 border-[#1A1A2E] py-3 px-4 lg:px-6 text-xs text-[#4A4A68] font-mono bg-white">
+          <footer className="mt-auto border-t-2 border-[#1A1A2E] py-3 px-3 sm:px-4 lg:px-6 text-xs text-[#4A4A68] font-mono bg-white">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
               <span className="flex items-center gap-2 font-medium text-[#1A1A2E]">
                 <span className="w-2 h-2 rounded-full bg-[#FF5A36] border border-[#1A1A2E]" />
                 samuelserver
               </span>
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-3 flex-wrap justify-center">
                 <button 
                   onClick={() => setIsCodeViewerOpen(true)} 
-                  className="text-[#FF5A36] hover:underline font-semibold transition"
+                  className="text-[#FF5A36] hover:underline font-semibold transition py-1 px-1.5"
                 >
                   Scripts da API
                 </button>
                 <span className="text-[#1A1A2E] font-bold">|</span>
                 <button 
                   onClick={() => setIsSettingsOpen(true)} 
-                  className="text-[#1A1A2E] hover:text-[#FF5A36] font-semibold transition"
+                  className="text-[#1A1A2E] hover:text-[#FF5A36] font-semibold transition py-1 px-1.5"
                 >
                   Configurações
                 </button>
