@@ -507,7 +507,7 @@ export function createApp() {
   });
 
   // Proxy WebUI MikroTik (WebFig) dentro do painel - admin
-  const MIKROTIK_WEBUI_TARGET = () => `http://${process.env.MIKROTIK_HOST || '192.168.100.39'}`;
+  const MIKROTIK_WEBUI_TARGET = () => `http://${process.env.MIKROTIK_HOST || '192.168.100.20'}`;
   const mkWebUiTokens = new Map<string, number>();
   const mkWebUiCookie = 'sp_mk_webui';
   const mkWebUiTokenOk = (req: express.Request) => {
@@ -1717,6 +1717,77 @@ export function createApp() {
     }
   });
 
+  // Chat IA do painel (Gemini) - flutuante, contexto por aba
+  app.post('/api/ai/chat', requireUserOrAdminAuth, async (req, res) => {
+    try {
+      const { message, tab, tabLabel, history } = req.body || {};
+      if (!message || typeof message !== 'string') {
+        return res.status(400).json({ error: 'Mensagem é obrigatória.' });
+      }
+      const cfg = getServerConfig() as any;
+      const apiKey = String(cfg?.ai?.googleApiKey || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || '').trim();
+      const preferred = String(cfg?.ai?.model || 'gemini-3.1-flash-lite-preview').trim() || 'gemini-3.1-flash-lite-preview';
+      if (!apiKey) {
+        return res.status(400).json({ error: 'API key do Google/Gemini não configurada. Configure em Credenciais & APIs.' });
+      }
+
+      const safeTab = String(tab || 'overview').slice(0, 60);
+      const safeTabLabel = String(tabLabel || safeTab).slice(0, 80);
+      const recentHistory = Array.isArray(history) ? history.slice(-12) : [];
+      const contents: any[] = [];
+      for (const h of recentHistory) {
+        const role = h?.role === 'assistant' ? 'model' : 'user';
+        const text = String(h?.content || '').slice(0, 4000);
+        if (text) contents.push({ role, parts: [{ text }] });
+      }
+      contents.push({ role: 'user', parts: [{ text: String(message).slice(0, 4000) }] });
+
+      const systemInstruction = [
+        'Você é o assistente IA integrado ao Server Panel (samuelserver).',
+        `Aba atual do usuário: ${safeTabLabel} (${safeTab}).`,
+        'Responda em português, de forma objetiva e útil.',
+        'Use o contexto da aba atual quando relevante.',
+        'Se a pergunta envolver domínio/AdGuard/dns/bloqueio, indique claramente quando faz sentido bloquear um domínio e por quê, com cautela (pode quebrar serviços). Quando sugerir bloqueio, inclua o domínio em formato claro.',
+        'Quando útil, sugira outras abas do painel para investigar (Visão geral, Monitoramento, AdGuard Home, Ping/Latência, Câmeras, MikroTik, Arquivos, Segurança & Ataques, Credenciais & APIs, Processos, Serviços, Rede & MAC, Logs do Sistema, n8n, Terminal & Shell, Sistema, Documentação).',
+        'Não invente dados em tempo real; se precisar de dados ao vivo, diga qual aba/endpoint verificar.',
+        'Não exponha segredos, senhas, tokens ou chaves de API.',
+      ].join(' ');
+
+      const candidates = Array.from(new Set([preferred, 'gemini-3.1-flash-lite-preview', 'gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-flash-latest'])).filter(Boolean);
+      let lastErr: { status: number; msg: string } | null = null;
+      for (const model of candidates) {
+        try {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const aiResp = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              systemInstruction: { parts: [{ text: systemInstruction }] },
+              contents,
+              generationConfig: { temperature: 0.4, maxOutputTokens: 1024 }
+            })
+          });
+          const raw = await aiResp.text();
+          let data: any = {};
+          try { data = JSON.parse(raw); } catch { data = { raw }; }
+          if (!aiResp.ok) {
+            const msg = data?.error?.message || data?.error?.status || raw.slice(0, 300) || 'Falha na API Gemini';
+            lastErr = { status: aiResp.status, msg };
+            if ([429, 503, 404].includes(aiResp.status)) continue;
+            return res.status(aiResp.status).json({ error: msg });
+          }
+          const text = data?.candidates?.[0]?.content?.parts?.map((p: any) => p?.text || '').join('') || '';
+          return res.json({ ok: true, text, model, tab: safeTab });
+        } catch (e: any) {
+          lastErr = { status: 500, msg: e?.message || 'Erro ao chamar Gemini' };
+        }
+      }
+      return res.status(lastErr?.status || 503).json({ error: lastErr?.msg || 'Falha na API Gemini' });
+    } catch (err: any) {
+      return res.status(500).json({ error: err?.message || 'Erro no chat IA' });
+    }
+  });
+
   // Rotas de Credenciais e Variáveis de Sistema (Protegidas exclusivamente para administradores)
   app.get('/api/credentials', requireAdminAuth, (req, res) => {
     const config = getServerConfig();
@@ -2059,15 +2130,20 @@ export function createApp() {
   app.get('/api/telegram/updates', requireAdminAuth, async (_req, res) => {
     try {
       const botChats = typeof getDetectedTelegramChats === 'function' ? getDetectedTelegramChats() : [];
-      const result = await getTelegramUpdates(30);
-      const chats = [...botChats, ...(((result as any).chats) || [])];
       const map = new Map<string, any>();
-      for (const c of chats) {
+      for (const c of botChats) {
         if (c && c.id != null) map.set(String(c.id), c);
       }
-      return res.json({ ok: result.ok !== false, chats: Array.from(map.values()), data: result.data, error: result.error });
+      // Avoid getUpdates here: it conflicts (409) with the bot long-polling loop.
+      // If no cached chats, include the configured chatId as a hint.
+      if (map.size === 0) {
+        const cfg = getServerConfig() as any;
+        const chatId = String(cfg?.telegram?.chatId || '').trim();
+        if (chatId) map.set(chatId, { id: chatId, type: 'configured', note: 'chatId configurado (envie /start ao bot para detectar metadados)' });
+      }
+      return res.json({ ok: true, chats: Array.from(map.values()), data: [], source: 'cache' });
     } catch (err: any) {
-      return res.status(500).json({ ok: false, error: err?.message || 'Falha ao buscar updates do Telegram.' });
+      return res.status(500).json({ ok: false, error: err?.message || 'Falha ao buscar chats do Telegram.' });
     }
   });
 

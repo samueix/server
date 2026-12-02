@@ -927,7 +927,7 @@ async function sendTopologyToTelegram(chatId: string, editMessageId?: number): P
     const neighbors = (live.neighbors || []).map((n:any)=>({ name: n.identity || n['mac-address'] || 'vizinho', ip: n.address || '', iface: n.interface || '', platform: n.platform || '' }));
     const png = await renderNetworkTopologyPng({
       routerName: live.identity?.name || 'MikroTik',
-      routerIp: live.host || process.env.MIKROTIK_HOST || '192.168.100.39',
+      routerIp: live.host || process.env.MIKROTIK_HOST || '192.168.100.20',
       wanIp: wan,
       upstreamIp,
       upstreamLabel: 'UPSTREAM',

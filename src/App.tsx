@@ -4,6 +4,7 @@ import { Header } from './components/Header';
 import { OfflineBanner } from './components/OfflineBanner';
 import { AlertBanner, ActiveAlert } from './components/AlertBanner';
 import { SettingsModal } from './components/SettingsModal';
+import { FloatingAiChat } from './components/FloatingAiChat';
 import { CodeViewerModal } from './components/CodeViewerModal';
 import { SecurityVaultProvider } from './context/SecurityVaultContext';
 import { SecurityUnlockModal } from './components/SecurityUnlockModal';
@@ -968,6 +969,9 @@ export default function App() {
 
       {/* Security Unlock Modal for Vault Protected Passwords */}
       <SecurityUnlockModal />
+
+      {/* Chat IA flutuante (contexto por aba) */}
+      <FloatingAiChat activeTab={activeTab} onNavigate={navigateToTab} />
 
       {/* Logout Modal */}
       <LogoutModal

@@ -1,0 +1,219 @@
+{
+  "exported_at": "2026-12-02T00:16:58.842149Z",
+  "filters": [
+    {
+      "url": "https://adguardteam.github.io/HostlistsRegistry/assets/filter_1.txt",
+      "name": "AdGuard DNS filter",
+      "last_updated": "2026-12-01T20:57:59-03:00",
+      "id": 1,
+      "rules_count": 199199,
+      "enabled": true
+    },
+    {
+      "url": "https://adguardteam.github.io/HostlistsRegistry/assets/filter_2.txt",
+      "name": "AdAway Default Blocklist",
+      "last_updated": "2026-12-01T20:57:59-03:00",
+      "id": 2,
+      "rules_count": 6540,
+      "enabled": true
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/spam-tlds.txt",
+      "name": "lista 1",
+      "last_updated": "2026-12-01T20:57:59-03:00",
+      "id": 1789926801,
+      "rules_count": 446,
+      "enabled": true
+    },
+    {
+      "url": "https://easylist-downloads.adblockplus.org/easylistportuguese.txt",
+      "name": "lista 2",
+      "last_updated": "2026-12-01T20:58:00-03:00",
+      "id": 1789926802,
+      "rules_count": 1543,
+      "enabled": true
+    },
+    {
+      "url": "https://big.oisd.nl/",
+      "name": "lista 3",
+      "last_updated": "2026-12-01T20:58:04-03:00",
+      "id": 1789926803,
+      "rules_count": 212190,
+      "enabled": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/hagezi/dns-blocklists/main/adblock/pro.txt",
+      "name": "lista 4",
+      "last_updated": "2026-12-01T20:58:05-03:00",
+      "id": 1789926804,
+      "rules_count": 227182,
+      "enabled": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/StevenBlack/hosts/master/hosts",
+      "name": "lista 5",
+      "last_updated": "2026-12-01T20:58:05-03:00",
+      "id": 1789926805,
+      "rules_count": 80630,
+      "enabled": true
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/ultimate.txt",
+      "name": "lista 6",
+      "last_updated": "2026-12-01T20:58:06-03:00",
+      "id": 1789953140,
+      "rules_count": 276757,
+      "enabled": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/Perflyst/PiHoleBlocklist/master/SmartTV.txt",
+      "name": "lista 7",
+      "last_updated": "2026-12-01T20:58:07-03:00",
+      "id": 1789953141,
+      "rules_count": 498,
+      "enabled": true
+    },
+    {
+      "url": "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt",
+      "name": "lista 8",
+      "last_updated": "2026-12-01T20:58:07-03:00",
+      "id": 1789953142,
+      "rules_count": 199199,
+      "enabled": true
+    },
+    {
+      "url": "https://github.com/zangadoprojets/pi-hole-block-list/raw/main/Miningpages.txt",
+      "name": "Bloqueia páginas e serviços de mineração",
+      "last_updated": "2026-12-01T20:58:08-03:00",
+      "id": 1790347290,
+      "rules_count": 34539,
+      "enabled": true
+    },
+    {
+      "url": "https://github.com/zangadoprojets/pi-hole-block-list/raw/main/Pornpages.txt",
+      "name": "Bloqueia páginas com conteúdo XXX Porn",
+      "last_updated": "2026-12-01T20:58:14-03:00",
+      "id": 1790347291,
+      "rules_count": 2072797,
+      "enabled": true
+    },
+    {
+      "url": "https://github.com/zangadoprojets/pi-hole-block-list/raw/main/youtube.txt",
+      "name": "Bloqueia anúncios do youtube",
+      "last_updated": "2026-12-01T20:58:16-03:00",
+      "id": 1790347292,
+      "rules_count": 41124,
+      "enabled": true
+    },
+    {
+      "url": "https://easylist.to/easylist/easyprivacy.txt?utm_source=chatgpt.com",
+      "name": "yutube",
+      "last_updated": "2026-12-01T20:58:16-03:00",
+      "id": 1790555583,
+      "rules_count": 56912,
+      "enabled": true
+    },
+    {
+      "url": "https://adguardteam.github.io/AdGuardSDNSFilter/Filters/filter.txt?utm_source=chatgpt.com",
+      "name": "tube 2",
+      "last_updated": "2026-12-01T20:58:17-03:00",
+      "id": 1790555584,
+      "rules_count": 199199,
+      "enabled": true
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/multi.txt?utm_source=chatgpt.com",
+      "name": "tube3",
+      "last_updated": "2026-12-01T20:58:18-03:00",
+      "id": 1790555585,
+      "rules_count": 180327,
+      "enabled": true
+    },
+    {
+      "url": "https://cdn.jsdelivr.net/gh/hagezi/dns-blocklists@latest/adblock/pro.txt?utm_source=chatgpt.com",
+      "name": "tube",
+      "last_updated": "2026-12-01T20:58:19-03:00",
+      "id": 1790555586,
+      "rules_count": 227182,
+      "enabled": true
+    },
+    {
+      "url": "https://raw.githubusercontent.com/samueix/minha-lista-bloqueio/refs/heads/main/dnsblock.txt",
+      "name": "lista samu",
+      "last_updated": "2026-12-01T20:58:19-03:00",
+      "id": 1790711988,
+      "rules_count": 207,
+      "enabled": true
+    },
+    {
+      "url": "https://adblock.turtlecute.org/d3host.txt",
+      "name": "Turtlecute AdBlock Test (d3host)",
+      "last_updated": "2026-12-01T14:46:44-03:00",
+      "id": 1795914376,
+      "rules_count": 127,
+      "enabled": true
+    },
+    {
+      "url": "https://adblock.turtlecute.org/d3host.adblock",
+      "name": "Turtlecute AdBlock Test (d3host.adblock)",
+      "last_updated": "2026-12-01T14:47:52-03:00",
+      "id": 1795914377,
+      "rules_count": 132,
+      "enabled": true
+    }
+  ],
+  "whitelist_filters": null,
+  "user_rules": [
+    "@@||github.com^$important",
+    "@@||www.github.com^$important",
+    "@@||ops.linkce.com.br^$important",
+    "@@||web.whatsapp.com^$important",
+    "@@||www.google.com^$client='2804:1eb0:c0:b692:9155:9c07:387c:d069'",
+    "@@||atende.linkceara.com.br^$important",
+    "@@||sac.linkceara.com.br^$important",
+    "@@||beacons3.gvt2.com^$important",
+    "@@||linkce.ispmonitor.com.br^$important",
+    "@@||www.gstatic.com^$important",
+    "@@||login.live.com^$important",
+    "@@||mail.google.com^$important",
+    "@@||chatgpt.com^$important",
+    "@@||firestore.googleapis.com^$important",
+    "@@||clientstream.launchdarkly.com^$important",
+    "@@||nexus-websocket-a.intercom.io^$important",
+    "||www.google.com^$client='192.168.100.22'",
+    "@@||www.youtube.com^$important",
+    "@@||lh3.googleusercontent.com^$important",
+    "@@||lh5.googleusercontent.com^$important",
+    "@@||rr1---sn-jvooxjunxg8pjvncg-4vgl.googlevideo.com^$important",
+    "@@||rr2---sn-jvooxjunxg8pjvncg-4vge.googlevideo.com^$important",
+    "@@||rr3---sn-jvooxjunxg8pjvncg-4vge.googlevideo.com^$important",
+    "@@||i.ytimg.com^$important",
+    "@@||r3---sn-bg0e6nle.googlevideo.com^$important",
+    "@@||rr2---sn-jvooxjunxg8pjvncg-4vgl.googlevideo.com^$important",
+    "@@||redirector.googlevideo.com^$important",
+    "@@||rr1---sn-jvooxjunxg8pjvncg-4vge.googlevideo.com^$important",
+    "@@||notifications-pa.googleapis.com^$important",
+    "@@||discover-pa.googleapis.com^$important",
+    "@@||content-autofill.googleapis.com^$important",
+    "@@||www.linkedin.com^$important",
+    "@@||www.google.com^$important",
+    "@@||ss.qwen.ai^$important",
+    "@@||auth.qwen.ai^$important",
+    "@@||aistudio.google.com^$important",
+    "@@||www.pobreflixtv.town^$important",
+    "||threat.api.mcafee.com^$important",
+    "||mozilla.map.fastly.net^$important",
+    "@@||youtubei.googleapis.com^$important",
+    "||www.bing.com^$important",
+    "||r.bing.com^$important",
+    "||www.xvideos.com^$important",
+    "||assets-cdn77.xvideos-cdn.com^$important",
+    "@@||upgrade.mikrotik.com^$important",
+    "||z-m-gateway.facebook.com^",
+    "||i.instagram.com^",
+    "||scontent.cdninstagram.com^",
+    "||scontent-fallback.cdninstagram.com^",
+    "||dpm.demdex.net^",
+    "||assets.adobedtm.com^"
+  ]
+}

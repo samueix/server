@@ -15,7 +15,8 @@ import {
   EyeOff, 
   FileJson,
   Layers,
-  Workflow
+  Workflow,
+  Bot
 } from 'lucide-react';
 import { getAuthHeaders } from '../../services/authService';
 
@@ -59,6 +60,12 @@ interface ServerConfig {
     notifyOnLoginFailure: boolean;
     notifyOnLoginSuccess: boolean;
     notifyOnBlockIp: boolean;
+    description?: string;
+  };
+  ai?: {
+    provider: string;
+    googleApiKey?: string;
+    model: string;
     description?: string;
   };
   customVariables: CustomVar[];
@@ -657,13 +664,66 @@ export const CredentialsTab: React.FC = () => {
         </div>
       </div>
 
-      {/* 6. Variáveis Personalizadas Extras */}
+      {/* 6. IA do Painel (Google Gemini) */}
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4 md:col-span-2">
+        <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#1A1A2E] flex-wrap gap-2">
+          <div className="flex items-center gap-2 min-w-0">
+            <div className="w-8 h-8 rounded-lg bg-[#4285F4] text-white flex items-center justify-center border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] shrink-0">
+              <Bot className="w-4 h-4" />
+            </div>
+            <div className="min-w-0">
+              <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">6. IA do Painel (Google Gemini)</h2>
+              <p className="text-[11px] text-[#4A4A68] font-medium">Usada pelo chat flutuante do painel. A chave fica salva no server-config.json (gitignored).</p>
+            </div>
+          </div>
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="space-y-1 md:col-span-2">
+            <label className="block text-xs font-mono font-bold text-[#1A1A2E]">Google AI API Key (Gemini)</label>
+            <div className="relative">
+              <input
+                type={showPass['googleApiKey'] ? 'text' : 'password'}
+                value={config?.ai?.googleApiKey || ''}
+                onChange={(e) => setConfig(prev => prev ? { ...prev, ai: { provider: prev.ai?.provider || 'google', model: prev.ai?.model || 'gemini-3.1-flash-lite-preview', ...prev.ai, googleApiKey: e.target.value } } : prev)}
+                placeholder="AIza... ou AQ..."
+                className="w-full pl-3 pr-11 py-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
+              />
+              <button type="button" onClick={() => toggleShowPass('googleApiKey')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer">
+                {showPass['googleApiKey'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+              </button>
+            </div>
+          </div>
+          <div className="space-y-1">
+            <label className="block text-xs font-mono font-bold text-[#1A1A2E]">Modelo Gemini</label>
+            <input
+              type="text"
+              value={config?.ai?.model || 'gemini-3.1-flash-lite-preview'}
+              onChange={(e) => setConfig(prev => prev ? { ...prev, ai: { provider: prev.ai?.provider || 'google', googleApiKey: prev.ai?.googleApiKey || '', ...prev.ai, model: e.target.value } } : prev)}
+              placeholder="gemini-3.1-flash-lite-preview"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
+            />
+            <p className="text-[11px] text-[#717188]">Ex: gemini-3.1-flash-lite-preview, gemini-3.5-flash, gemini-2.5-pro.</p>
+          </div>
+          <div className="space-y-1">
+            <label className="block text-xs font-mono font-bold text-[#1A1A2E]">Provider</label>
+            <input
+              type="text"
+              value={config?.ai?.provider || 'google'}
+              onChange={(e) => setConfig(prev => prev ? { ...prev, ai: { model: prev.ai?.model || 'gemini-3.1-flash-lite-preview', googleApiKey: prev.ai?.googleApiKey || '', ...prev.ai, provider: e.target.value } } : prev)}
+              placeholder="google"
+              className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* 7. Variáveis Personalizadas Extras */}
       <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4">
         <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#1A1A2E] flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#FF5A36]" />
             <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
-              6. Variáveis de Sistema Personalizadas (Chave e Valor)
+              7. Variáveis de Sistema Personalizadas (Chave e Valor)
             </h2>
           </div>
 

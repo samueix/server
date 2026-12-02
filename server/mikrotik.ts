@@ -5,7 +5,7 @@ export interface RosSentence { [k: string]: string; _type: string; }
 
 export function mikrotikCfgFromEnv(): MikrotikConfig {
   return {
-    host: process.env.MIKROTIK_HOST || '192.168.100.39',
+    host: process.env.MIKROTIK_HOST || '192.168.100.20',
     port: Number(process.env.MIKROTIK_PORT || 8728),
     user: process.env.MIKROTIK_USER || 'admin',
     password: process.env.MIKROTIK_PASS || '',

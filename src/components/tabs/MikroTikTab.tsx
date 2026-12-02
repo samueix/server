@@ -350,7 +350,7 @@ export const MikroTikTab: React.FC = () => {
   const ipv6 = (data as any)?.ipv6 || {};
   const routerDns = String(dnsSettings?.dns?.servers || data?.dns?.servers || '');
   const dhcpDns = (dnsSettings?.dhcpNetworks || []).map((n:any)=>n['dns-server']).filter(Boolean).join(', ');
-  const currentMkIp = data?.host || '192.168.100.39';
+  const currentMkIp = data?.host || '192.168.100.20';
   const webUiUrl = withAuthQuery(`/api/mikrotik/webui/?r=${encodeURIComponent(Date.now().toString())}`);
   const neighbors = (data?.neighbors || []) as any[];
 

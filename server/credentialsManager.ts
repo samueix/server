@@ -43,6 +43,12 @@ export interface ServerConfigData {
     notifyOnBlockIp: boolean;
     description?: string;
   };
+  ai: {
+    provider: string;
+    googleApiKey?: string;
+    model: string;
+    description?: string;
+  };
   customVariables: CustomVariable[];
 }
 
@@ -82,6 +88,12 @@ const DEFAULT_CONFIG: ServerConfigData = {
     notifyOnLoginSuccess: false,
     notifyOnBlockIp: true,
     description: 'Bot Telegram para notificações e chat com IA'
+  },
+  ai: {
+    provider: process.env.AI_PROVIDER || 'google',
+    googleApiKey: process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || '',
+    model: process.env.AI_MODEL || 'gemini-3.1-flash-lite-preview',
+    description: 'Configuração da IA do painel (Gemini/Google)'
   },
   customVariables: [
     {
@@ -157,6 +169,13 @@ export function getServerConfig(): ServerConfigData {
       notifyOnLoginSuccess: fileData.telegram?.notifyOnLoginSuccess === true,
       notifyOnBlockIp: fileData.telegram?.notifyOnBlockIp !== false
     },
+    ai: {
+      ...DEFAULT_CONFIG.ai,
+      ...((fileData as any).ai || {}),
+      provider: String((fileData as any).ai?.provider || process.env.AI_PROVIDER || DEFAULT_CONFIG.ai.provider || 'google'),
+      googleApiKey: String((fileData as any).ai?.googleApiKey || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || DEFAULT_CONFIG.ai.googleApiKey || ''),
+      model: String((fileData as any).ai?.model || process.env.AI_MODEL || DEFAULT_CONFIG.ai.model || 'gemini-3.1-flash-lite-preview')
+    },
     customVariables: Array.isArray(fileData.customVariables) ? fileData.customVariables : DEFAULT_CONFIG.customVariables
   };
 }
@@ -171,6 +190,7 @@ export function saveServerConfig(data: Partial<ServerConfigData>): ServerConfigD
     auth: { ...current.auth, ...(data.auth || {}) },
     n8n: { ...current.n8n, ...(data.n8n || {}) },
     telegram: { ...current.telegram, ...(data.telegram || {}) },
+    ai: { ...current.ai, ...((data as any).ai || {}) },
     customVariables: Array.isArray(data.customVariables) ? data.customVariables : current.customVariables
   };
 

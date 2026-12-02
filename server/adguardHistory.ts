@@ -49,13 +49,13 @@ export function addAdGuardSample(totalQueries: number, totalBlocked: number): vo
   if (dt < 55 * 1000) return; // enforce ~1 min
   let deltaQueries = tq - lastSample.totalQueries;
   let deltaBlocked = tb - lastSample.totalBlocked;
-  // Counter reset/stats cleared: avoid negative spike
-  if (deltaQueries < 0) deltaQueries = tq;
-  if (deltaBlocked < 0) deltaBlocked = tb;
-  // Cap absurd deltas (protect from corruption)
-  const maxReasonable = Math.max(100000, deltaQueries);
-  if (deltaQueries > 10_000_000) deltaQueries = 0;
-  if (deltaBlocked > 10_000_000) deltaBlocked = 0;
+  // Counter reset/stats cleared: don't dump cumulative total into one bucket
+  if (deltaQueries < 0) deltaQueries = 0;
+  if (deltaBlocked < 0) deltaBlocked = 0;
+  // Cap absurd per-minute deltas (protect from corruption/counter jumps)
+  const MAX_DELTA_PER_MIN = 20000;
+  if (deltaQueries > MAX_DELTA_PER_MIN) deltaQueries = 0;
+  if (deltaBlocked > MAX_DELTA_PER_MIN) deltaBlocked = 0;
   if (deltaBlocked > deltaQueries) deltaBlocked = deltaQueries;
 
   buffer.push({ ts, totalQueries: tq, totalBlocked: tb, deltaQueries, deltaBlocked });

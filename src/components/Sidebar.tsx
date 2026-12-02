@@ -54,7 +54,7 @@ const NAV_ITEMS: NavItemConfig[] = [
   { id: 'monitoring', label: 'Monitoramento', icon: Activity },
   { id: 'adguard', label: 'AdGuard Home', icon: Shield },
   { id: 'ping', label: 'Ping / Latência', icon: Radio },
-  { id: 'opencode', label: 'Lux e Opencode', icon: Bot, adminOnly: true },
+
   { id: 'cameras', label: 'Câmeras', icon: Camera },
   { id: 'mikrotik', label: 'MikroTik', icon: Router },
   { id: 'files', label: 'Arquivos', icon: Folder, adminOnly: true },

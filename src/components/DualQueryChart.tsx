@@ -41,8 +41,9 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
       for (let j=Math.max(0,i-w); j<=Math.min(arr.length-1,i+w); j++){ sum+=arr[j]; c++; }
       return c ? sum/c : arr[i];
     });
-    const rawA = history.map(p => Math.max(0, Number(p.deltaQueries || 0) - Number(p.deltaBlocked || 0)));
-    const rawB = history.map(p => Math.max(0, Number(p.deltaBlocked || 0)));
+    const cap = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.min(n, 20000) : 0);
+    const rawA = history.map(p => cap(Math.max(0, Number(p.deltaQueries || 0) - Number(p.deltaBlocked || 0))));
+    const rawB = history.map(p => cap(Math.max(0, Number(p.deltaBlocked || 0))));
     const a = smooth(rawA);
     const b = smooth(rawB);
     const dates = history.map(p => new Date(Number(p.ts) || Date.now()));
@@ -257,10 +258,10 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
           <line x1="0" y1={height * 0.50} x2={width} y2={height * 0.50} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" />
           <line x1="0" y1={height * 0.75} x2={width} y2={height * 0.75} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" />
 
-          {allowedPath && <path d={`${allowedPath} L ${width} ${height} L 0 ${height} Z`} fill="#12B76A" fillOpacity="0.12" stroke="none" />}
-          {blockedPath && <path d={`${blockedPath} L ${width} ${height} L 0 ${height} Z`} fill="#F04438" fillOpacity="0.10" stroke="none" />}
-          {allowedPath && <path d={allowedPath} fill="none" stroke="#12B76A" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+          {allowedPath && <path d={`${allowedPath} L ${width} ${height} L 0 ${height} Z`} fill="#12B76A" fillOpacity="0.10" stroke="none" />}
+          {blockedPath && <path d={`${blockedPath} L ${width} ${height} L 0 ${height} Z`} fill="#F04438" fillOpacity="0.08" stroke="none" />}
           {blockedPath && <path d={blockedPath} fill="none" stroke="#F04438" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
+          {allowedPath && <path d={allowedPath} fill="none" stroke="#12B76A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
 
           {hoverIndex !== null && allowedCoords[hoverIndex] && blockedCoords[hoverIndex] && (
             <g>
