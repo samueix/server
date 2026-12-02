@@ -355,7 +355,7 @@ export async function proxyWebrtcOffer(req: http.IncomingMessage, res: http.Serv
   req.pipe(proxy);
 }
 
-type LiveStream = { proc: ChildProcess; clients: Set<http.ServerResponse>; lastData: number; stopTimer?: NodeJS.Timeout; boundary: string };
+type LiveStream = { proc: ChildProcess; clients: Set<http.ServerResponse>; lastData: number; stopTimer?: NodeJS.Timeout; boundary: string; firstChunk?: Buffer; watchdog?: NodeJS.Timeout; waiters?: Array<() => void>; lastErr?: string };
 const liveStreams = new Map<string, LiveStream>();
 
 type CamLiveToken = { camId: string; kind: 'main'|'sub'; expiresAt: number };
@@ -394,14 +394,15 @@ export async function serveLiveMjpeg(req: http.IncomingMessage, res: http.Server
     const boundary = 'frameboundary';
     const args = ['-hide_banner','-loglevel','warning','-rtsp_transport','udp','-timeout','5000000','-i',srcUrl,'-an','-c:v','mjpeg','-q:v','7','-r','10','-strict','unofficial','-f','mpjpeg','-boundary_tag',boundary,'pipe:1'];
     const proc = spawnProc('ffmpeg', args, { stdio: ['ignore','pipe','pipe'] });
-    stream = { proc, clients: new Set(), lastData: Date.now(), boundary, firstChunk: Buffer.alloc(0) as Buffer } as any;
-    liveStreams.set(key, stream);
+    const created: LiveStream = { proc, clients: new Set(), lastData: Date.now(), boundary, firstChunk: Buffer.alloc(0) };
+    stream = created;
+    liveStreams.set(key, created);
     const watchdog = setInterval(() => {
       const s = liveStreams.get(key) as any; if (!s || s.proc !== proc) { clearInterval(watchdog); return; }
       if (s.clients.size > 0 && Date.now() - s.lastData > 15000) { try { proc.kill('SIGKILL'); } catch {} clearInterval(watchdog); }
       if (s.clients.size === 0) { clearInterval(watchdog); }
     }, 5000);
-    (stream as any).watchdog = watchdog;
+    created.watchdog = watchdog;
     proc.stdout?.on('data', (chunk: Buffer) => {
       const s = liveStreams.get(key) as any; if (!s) return;
       s.lastData = Date.now();
@@ -409,7 +410,7 @@ export async function serveLiveMjpeg(req: http.IncomingMessage, res: http.Server
       if (s.waiters?.length) { const ws = s.waiters.splice(0); for (const w of ws) try { w(); } catch {} }
       for (const c of s.clients) { try { c.write(chunk); } catch {} }
     });
-    proc.stderr?.on('data', (d) => { const msg = String(d).slice(0,200); if (msg && /error|fail|invalid|timeout|stall/i.test(msg)) (stream as any).lastErr = msg; });
+    proc.stderr?.on('data', (d) => { const msg = String(d).slice(0,200); if (msg && /error|fail|invalid|timeout|stall/i.test(msg)) created.lastErr = msg; });
     const cleanup = () => {
       clearInterval(watchdog);
       const s = liveStreams.get(key) as any;
@@ -433,7 +434,7 @@ export async function serveLiveMjpeg(req: http.IncomingMessage, res: http.Server
   });
   const s: any = liveStreams.get(key);
   if (s?.firstChunk?.length) { try { res.write(s.firstChunk); } catch {} }
-  stream!.clients.add(res);
+  stream.clients.add(res);
 
   const remove = () => {
     const s = liveStreams.get(key); if (!s) return;

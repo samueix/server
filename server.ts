@@ -75,7 +75,7 @@ import { logAudit, getAuditLog, clearAuditLog } from './server/auditLog.js';
 import { testTelegramConnection, getTelegramUpdates, sendTelegramTestMessage, notifyTelegramLoginFailure, notifyTelegramLoginSuccess, notifyTelegramIpBlock } from './server/telegramNotifier.js';
 import { startTelegramBotPolling, getDetectedTelegramChats } from './server/telegramBot.js';
 import { loadMetricsHistory, getMetricsHistory, addMetricPoint } from './server/metricsHistory.js';
-import { loadAdGuardHistory, addAdGuardSample, getAdGuardHistory, getAdGuardHistoryMeta } from './server/adguardHistory.js';
+import { loadAdGuardHistory, addAdGuardSample, getAdGuardHistory, getAdGuardHistoryMeta, clearAdGuardHistoryBuffer } from './server/adguardHistory.js';
 import { 
   fetchN8nStatus as fetchN8nFallback, 
   setN8nConfig as setN8nConfigFallback,
@@ -324,8 +324,8 @@ export function createApp() {
   loadMetricsHistory();
   loadAdGuardHistory();
 
-  // Persist metrics history (best-effort, every 60s)
-  setInterval(() => {
+  // Persist metrics & AdGuard history (best-effort, every 60s)
+  const collectPeriodicSamples = async () => {
     try {
       const cpu = getCpuInfo();
       const mem = getMemoryInfo();
@@ -343,7 +343,15 @@ export function createApp() {
         netTx: Number((net as any)?.total?.tx_bytes ?? 0),
       });
     } catch {}
-  }, 60000).unref?.();
+    try {
+      const stats = await fetchAdGuardStats();
+      if (stats && (stats.connected || stats.online) && !stats.stale) {
+        addAdGuardSample(Number(stats.num_dns_queries || 0), Number(stats.num_blocked_filtering || 0));
+      }
+    } catch {}
+  };
+  setTimeout(() => { void collectPeriodicSamples(); }, 5000).unref?.();
+  setInterval(() => { void collectPeriodicSamples(); }, 60000).unref?.();
 
   app.use(express.json({ limit: '1mb' }));
 
@@ -750,32 +758,16 @@ export function createApp() {
     start = Math.max(end - maxWindowMs, Math.min(start, end - 60 * 1000));
     const bucketMs = 60 * 1000; // fixed 1 min
 
-    let rawPoints = getAdGuardHistory(maxWindowMs);
-    if (rawPoints.length === 0) {
-      try {
-        const stats = await fetchAdGuardStats();
-        const dq = Array.isArray(stats?.dns_queries) ? stats.dns_queries : [];
-        const db = Array.isArray(stats?.blocked_filtering) ? stats.blocked_filtering : [];
-        const n = Math.min(dq.length, db.length);
-        if (n > 0) {
-          const hourMs = 3600 * 1000;
-          for (let i = 0; i < n; i++) {
-            const q = Math.max(0, Number(dq[i]) || 0);
-            const b = Math.max(0, Number(db[i]) || 0);
-            const hourEnd = now - (n - 1 - i) * hourMs;
-            for (let k = 1; k <= 60; k++) {
-              const ts = hourEnd - (60 - k) * 60 * 1000;
-              const dq1 = q / 60; const db1 = b / 60;
-              rawPoints.push({ ts, totalQueries: 0, totalBlocked: 0, deltaQueries: dq1, deltaBlocked: Math.min(db1, dq1) });
-            }
-          }
-        }
-      } catch {}
-    }
-
+    const recorded = getAdGuardHistory(maxWindowMs);
     const buckets = Math.max(1, Math.ceil((end - start) / bucketMs));
-    const agg = Array.from({ length: buckets }, (_, i) => ({ ts: start + (i + 1) * bucketMs, deltaQueries: 0, deltaBlocked: 0 }));
-    for (const p of rawPoints) {
+    const agg = Array.from({ length: buckets }, (_, i) => ({
+      ts: start + (i + 1) * bucketMs,
+      deltaQueries: 0,
+      deltaBlocked: 0,
+      hasRecorded: false,
+    }));
+
+    for (const p of recorded) {
       const ts = Number(p.ts);
       if (!Number.isFinite(ts) || ts <= start || ts > end) continue;
       const idx = Math.min(buckets - 1, Math.max(0, Math.floor((ts - start - 1) / bucketMs)));
@@ -783,12 +775,47 @@ export function createApp() {
       const db = Math.max(0, Number(p.deltaBlocked) || 0);
       agg[idx].deltaQueries += dq;
       agg[idx].deltaBlocked += Math.min(db, dq);
+      agg[idx].hasRecorded = true;
     }
+
+    // Preenche apenas intervalos sem amostra 1-min usando a série real do AdGuard (/control/stats)
+    const missingCount = agg.reduce((acc, b) => acc + (b.hasRecorded ? 0 : 1), 0);
+    if (missingCount > 0) {
+      try {
+        const stats = await fetchAdGuardStats();
+        const dqArr = Array.isArray(stats?.dns_queries) ? stats.dns_queries : [];
+        const dbArr = Array.isArray(stats?.blocked_filtering) ? stats.blocked_filtering : [];
+        const n = Math.min(dqArr.length, dbArr.length);
+        if (n > 0) {
+          const unitMs = stats?.time_units === 'days' ? 24 * 3600 * 1000 : 3600 * 1000;
+          const unitMins = Math.max(1, Math.round(unitMs / bucketMs));
+          for (let i = 0; i < n; i++) {
+            const q = Math.max(0, Number(dqArr[i]) || 0);
+            const b = Math.min(q, Math.max(0, Number(dbArr[i]) || 0));
+            const unitEnd = now - (n - 1 - i) * unitMs;
+            const unitStart = unitEnd - unitMs;
+            if (unitEnd <= start || unitStart >= end || q <= 0) continue;
+            const qPerMin = q / unitMins;
+            const bPerMin = b / unitMins;
+            const idxFrom = Math.max(0, Math.floor((unitStart - start) / bucketMs));
+            const idxTo = Math.min(buckets - 1, Math.floor((unitEnd - 1 - start) / bucketMs));
+            for (let idx = idxFrom; idx <= idxTo; idx++) {
+              if (!agg[idx].hasRecorded) {
+                agg[idx].deltaQueries = qPerMin;
+                agg[idx].deltaBlocked = Math.min(bPerMin, qPerMin);
+              }
+            }
+          }
+        }
+      } catch {}
+    }
+
     // Downsample for transport/render safety
     const maxPoints = 2000;
-    let points = agg;
+    let step = 1;
+    let points = agg.map(({ ts, deltaQueries, deltaBlocked }) => ({ ts, deltaQueries, deltaBlocked }));
     if (agg.length > maxPoints) {
-      const step = Math.ceil(agg.length / maxPoints);
+      step = Math.ceil(agg.length / maxPoints);
       const ds = [];
       for (let i = 0; i < agg.length; i += step) {
         const chunk = agg.slice(i, i + step);
@@ -800,7 +827,16 @@ export function createApp() {
       }
       points = ds;
     }
-    res.json({ success: true, from: start, to: end, bucket: '1m', intervalMs: bucketMs, points, meta: getAdGuardHistoryMeta() });
+    const effectiveIntervalMs = bucketMs * step;
+    res.json({
+      success: true,
+      from: start,
+      to: end,
+      bucket: step === 1 ? '1m' : `${step}m`,
+      intervalMs: effectiveIntervalMs,
+      points,
+      meta: getAdGuardHistoryMeta(),
+    });
   });
 
   // Sincronização direta de dados reais do AdGuard (/control/stats) - administrativo
@@ -818,6 +854,7 @@ export function createApp() {
   app.post('/api/adguard/clear-history', requireAdminAuth, async (req, res) => {
     try {
       const result = await clearAdGuardHistory();
+      clearAdGuardHistoryBuffer();
       res.json(result);
     } catch (err: any) {
       res.status(500).json({ success: false, error: err.message });
@@ -1753,7 +1790,7 @@ export function createApp() {
         'Não exponha segredos, senhas, tokens ou chaves de API.',
       ].join(' ');
 
-      const candidates = Array.from(new Set([preferred, 'gemini-3.1-flash-lite-preview', 'gemini-3-flash-preview', 'gemini-3.5-flash', 'gemini-flash-latest'])).filter(Boolean);
+      const candidates = Array.from(new Set([preferred, 'gemini-3.1-flash-lite-preview', 'gemini-3-flash-preview', 'gemini-2.5-flash', 'gemini-flash-latest'])).filter(Boolean);
       let lastErr: { status: number; msg: string } | null = null;
       for (const model of candidates) {
         try {

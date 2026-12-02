@@ -7,163 +7,246 @@ interface DualQueryChartProps {
   height?: number;
 }
 
-const MIN_MS = 60 * 1000;
+const MIN_MS = 15 * 60 * 1000;
+const DEFAULT_WINDOW_MS = 24 * 3600 * 1000;
 const MAX_WINDOW_MS = 7 * 24 * 3600 * 1000;
 
-export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) => {
-  const now0 = Date.now();
-  const [windowStart, setWindowStart] = useState<number>(now0 - MAX_WINDOW_MS);
-  const [windowEnd, setWindowEnd] = useState<number>(now0);
+function generateMonotonePath(coords: [number, number][], minY: number, maxY: number, svgWidth: number): string {
+  const n = coords.length;
+  if (n === 0) return '';
+  if (n === 1) {
+    const y = Math.max(minY, Math.min(maxY, coords[0][1]));
+    return `M 0 ${y.toFixed(1)} L ${svgWidth} ${y.toFixed(1)}`;
+  }
+  if (n === 2) {
+    return `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)} L ${coords[1][0].toFixed(1)} ${coords[1][1].toFixed(1)}`;
+  }
+
+  // Fritsch-Carlson monotone cubic interpolation (sem overshoot/undershoot abaixo do zero)
+  const dx: number[] = new Array(n - 1);
+  const slopes: number[] = new Array(n - 1);
+  for (let i = 0; i < n - 1; i++) {
+    dx[i] = Math.max(1e-6, coords[i + 1][0] - coords[i][0]);
+    slopes[i] = (coords[i + 1][1] - coords[i][1]) / dx[i];
+  }
+
+  const tangents: number[] = new Array(n);
+  tangents[0] = slopes[0];
+  tangents[n - 1] = slopes[n - 2];
+  for (let i = 1; i < n - 1; i++) {
+    const s0 = slopes[i - 1];
+    const s1 = slopes[i];
+    if (s0 === 0 || s1 === 0 || (s0 > 0) !== (s1 > 0)) {
+      tangents[i] = 0;
+    } else {
+      const w1 = 2 * dx[i] + dx[i - 1];
+      const w2 = dx[i] + 2 * dx[i - 1];
+      tangents[i] = (w1 + w2) / (w1 / s0 + w2 / s1);
+    }
+  }
+
+  const clampY = (y: number) => Math.max(minY, Math.min(maxY, y));
+  let path = `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
+  for (let i = 0; i < n - 1; i++) {
+    const x1 = coords[i][0];
+    const y1 = coords[i][1];
+    const x2 = coords[i + 1][0];
+    const y2 = coords[i + 1][1];
+    const h = dx[i] / 3;
+    const cp1x = x1 + h;
+    const cp1y = clampY(y1 + tangents[i] * h);
+    const cp2x = x2 - h;
+    const cp2y = clampY(y2 - tangents[i + 1] * h);
+    path += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+  }
+  return path;
+}
+
+export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 180 }) => {
+  const initialNow = useRef(Date.now()).current;
+  const [windowStart, setWindowStart] = useState<number>(initialNow - DEFAULT_WINDOW_MS);
+  const [windowEnd, setWindowEnd] = useState<number>(initialNow);
+  const [nowTs, setNowTs] = useState<number>(initialNow);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
+  const [intervalMs, setIntervalMs] = useState<number>(60000);
   const [drag, setDrag] = useState<null | { mode: 'start' | 'end' | 'pan'; originX: number; start0: number; end0: number }>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
 
   useEffect(() => {
     let mounted = true;
-    const load = async () => {
+    const load = async (advanceLive = false) => {
       try {
-        const res = await fetch(`/api/adguard/history?from=${Math.floor(windowStart)}&to=${Math.floor(windowEnd)}`, { headers: { ...getAuthHeaders() } });
+        const now = Date.now();
+        let reqStart = windowStart;
+        let reqEnd = windowEnd;
+
+        if (advanceLive && nowTs - windowEnd < 90000) {
+          const span = Math.max(MIN_MS, windowEnd - windowStart);
+          reqEnd = now;
+          reqStart = Math.max(now - MAX_WINDOW_MS, now - span);
+          if (mounted) {
+            setNowTs(now);
+            setWindowStart(reqStart);
+            setWindowEnd(reqEnd);
+          }
+          return;
+        }
+
+        const res = await fetch(
+          `/api/adguard/history?from=${Math.floor(reqStart)}&to=${Math.floor(reqEnd)}`,
+          { headers: { ...getAuthHeaders() } }
+        );
         if (!res.ok) return;
         const data = await res.json();
-        if (mounted && Array.isArray(data.points)) setHistory(data.points);
+        if (mounted && Array.isArray(data.points)) {
+          setHistory(data.points);
+          if (Number.isFinite(Number(data.intervalMs)) && Number(data.intervalMs) > 0) {
+            setIntervalMs(Number(data.intervalMs));
+          }
+          setNowTs(Date.now());
+        }
       } catch {}
     };
-    load();
-    const id = setInterval(load, 60000);
+    load(false);
+    const id = setInterval(() => load(true), 60000);
     return () => { mounted = false; clearInterval(id); };
   }, [windowStart, windowEnd]);
 
-  const { normalizedAllowed, normalizedBlocked, length, bucketDates } = useMemo(() => {
-    const smooth = (arr: number[]) => arr.map((_, i) => {
-      const w = 2; let sum=0, c=0;
-      for (let j=Math.max(0,i-w); j<=Math.min(arr.length-1,i+w); j++){ sum+=arr[j]; c++; }
-      return c ? sum/c : arr[i];
+  const { rawAllowed, rawBlocked, length, bucketDates } = useMemo(() => {
+    const cap = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.min(n, 500000) : 0);
+    const a = history.map(p => {
+      const total = cap(Number(p.deltaQueries || 0));
+      const blocked = Math.min(total, cap(Number(p.deltaBlocked || 0)));
+      return Math.max(0, total - blocked);
     });
-    const cap = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.min(n, 20000) : 0);
-    const rawA = history.map(p => cap(Math.max(0, Number(p.deltaQueries || 0) - Number(p.deltaBlocked || 0))));
-    const rawB = history.map(p => cap(Math.max(0, Number(p.deltaBlocked || 0))));
-    const a = smooth(rawA);
-    const b = smooth(rawB);
+    const b = history.map(p => {
+      const total = cap(Number(p.deltaQueries || 0));
+      return Math.min(total, cap(Number(p.deltaBlocked || 0)));
+    });
     const dates = history.map(p => new Date(Number(p.ts) || Date.now()));
-    return { normalizedAllowed: a, normalizedBlocked: b, length: a.length || 1, bucketDates: dates };
+    return { rawAllowed: a, rawBlocked: b, length: a.length || 1, bucketDates: dates };
   }, [history]);
 
   const statsAllowed = useMemo(() => {
-    const cur = normalizedAllowed[normalizedAllowed.length - 1] ?? 0;
-    const min = normalizedAllowed.length > 0 ? Math.min(...normalizedAllowed) : 0;
-    const max = normalizedAllowed.length > 0 ? Math.max(...normalizedAllowed) : 0;
-    const sum = normalizedAllowed.reduce((acc, v) => acc + v, 0);
-    return { cur, min, max, sum };
-  }, [normalizedAllowed]);
+    const cur = Math.round(rawAllowed[rawAllowed.length - 1] ?? 0);
+    const max = rawAllowed.length > 0 ? Math.round(Math.max(...rawAllowed)) : 0;
+    const sum = Math.round(rawAllowed.reduce((acc, v) => acc + v, 0));
+    return { cur, max, sum };
+  }, [rawAllowed]);
 
   const statsBlocked = useMemo(() => {
-    const cur = normalizedBlocked[normalizedBlocked.length - 1] ?? 0;
-    const min = normalizedBlocked.length > 0 ? Math.min(...normalizedBlocked) : 0;
-    const max = normalizedBlocked.length > 0 ? Math.max(...normalizedBlocked) : 0;
-    const sum = normalizedBlocked.reduce((acc, v) => acc + v, 0);
-    return { cur, min, max, sum };
-  }, [normalizedBlocked]);
+    const cur = Math.round(rawBlocked[rawBlocked.length - 1] ?? 0);
+    const max = rawBlocked.length > 0 ? Math.round(Math.max(...rawBlocked)) : 0;
+    const sum = Math.round(rawBlocked.reduce((acc, v) => acc + v, 0));
+    return { cur, max, sum };
+  }, [rawBlocked]);
 
   const timeLabels = useMemo(() => {
     const markers: { pct: number; label: string }[] = [];
     if (length <= 0) return markers;
     const steps = [0, 0.25, 0.5, 0.75, 1];
-    const sameDay = new Date(windowStart).toDateString() === new Date(windowEnd).toDateString();
+    const spanMs = windowEnd - windowStart;
+    const sameDay = spanMs <= 26 * 3600 * 1000 && new Date(windowStart).toDateString() === new Date(windowEnd).toDateString();
     const fmt = (d: Date) => sameDay
       ? d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
       : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     steps.forEach((pct) => {
       const idx = Math.min(length - 1, Math.max(0, Math.round(pct * (length - 1))));
-      const d = bucketDates[idx];
-      markers.push({ pct, label: d ? fmt(d) : '' });
+      const d = bucketDates[idx] || new Date(windowStart + pct * spanMs);
+      markers.push({ pct, label: fmt(d) });
     });
     return markers;
   }, [length, bucketDates, windowStart, windowEnd]);
 
+  const paddingTop = 14;
+  const paddingBottom = 20;
+  const baseLineY = height - paddingBottom;
+
   const { allowedPath, blockedPath, allowedCoords, blockedCoords, maxVal, width } = useMemo(() => {
     const svgWidth = 800;
-    const paddingY = 12;
-    const effectiveHeight = height - paddingY * 2;
+    const effectiveHeight = Math.max(20, baseLineY - paddingTop);
 
-    const allValues = [...normalizedAllowed, ...normalizedBlocked];
-    let computedMax = allValues.length > 0 ? Math.max(...allValues) : 10;
-    if (computedMax <= 0) computedMax = 10;
-    computedMax = Math.ceil(computedMax * 1.12);
-    const computedMin = 0;
-    const range = computedMax - computedMin || 1;
+    const allValues = [...rawAllowed, ...rawBlocked];
+    let computedMax = allValues.length > 0 ? Math.max(...allValues) : 0;
+    computedMax = computedMax <= 0 ? 10 : Math.ceil(computedMax * 1.12);
+    const range = computedMax || 1;
 
     const toCoords = (series: number[]): [number, number][] => {
       if (series.length === 0) return [];
       return series.map((val, idx) => {
         const x = (idx / Math.max(1, series.length - 1)) * svgWidth;
-        const normalized = Math.max(0, Math.min(1, (val - computedMin) / range));
-        const y = height - paddingY - normalized * effectiveHeight;
+        const normalized = Math.max(0, Math.min(1, val / range));
+        const y = baseLineY - normalized * effectiveHeight;
         return [x, y];
       });
     };
 
-    const aCoords = toCoords(normalizedAllowed);
-    const bCoords = toCoords(normalizedBlocked);
-
-    const generateBezierPath = (coords: [number, number][]): string => {
-      if (coords.length <= 1) return coords.length === 1 ? `M 0 ${coords[0][1]} L ${svgWidth} ${coords[0][1]}` : '';
-      if (coords.length === 2) return `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)} L ${coords[1][0].toFixed(1)} ${coords[1][1].toFixed(1)}`;
-      let path = `M ${coords[0][0].toFixed(1)} ${coords[0][1].toFixed(1)}`;
-      for (let i = 0; i < coords.length - 1; i++) {
-        const p0 = coords[Math.max(0, i - 1)];
-        const p1 = coords[i];
-        const p2 = coords[i + 1];
-        const p3 = coords[Math.min(coords.length - 1, i + 2)];
-        const cp1x = p1[0] + (p2[0] - p0[0]) / 6;
-        const cp1y = p1[1] + (p2[1] - p0[1]) / 6;
-        const cp2x = p2[0] - (p3[0] - p1[0]) / 6;
-        const cp2y = p2[1] - (p3[1] - p1[1]) / 6;
-        path += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
-      }
-      return path;
-    };
+    const aCoords = toCoords(rawAllowed);
+    const bCoords = toCoords(rawBlocked);
 
     return {
-      allowedPath: generateBezierPath(aCoords),
-      blockedPath: generateBezierPath(bCoords),
+      allowedPath: generateMonotonePath(aCoords, paddingTop, baseLineY, svgWidth),
+      blockedPath: generateMonotonePath(bCoords, paddingTop, baseLineY, svgWidth),
       allowedCoords: aCoords,
       blockedCoords: bCoords,
       maxVal: computedMax,
-      width: svgWidth
+      width: svgWidth,
     };
-  }, [normalizedAllowed, normalizedBlocked, height]);
+  }, [rawAllowed, rawBlocked, baseLineY]);
 
-  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
-    if (!containerRef.current) return;
+  const updateHoverFromClientX = (clientX: number) => {
+    if (!containerRef.current || length <= 0) return;
     const rect = containerRef.current.getBoundingClientRect();
-    const relativeX = e.clientX - rect.left;
+    if (rect.width <= 0) return;
+    const relativeX = clientX - rect.left;
     const xRatio = Math.max(0, Math.min(1, relativeX / rect.width));
     const idx = Math.round(xRatio * (length - 1));
     setHoverIndex(idx);
+  };
+
+  const handleMouseMove = (e: React.MouseEvent<HTMLDivElement>) => {
+    updateHoverFromClientX(e.clientX);
+  };
+
+  const handleTouchMove = (e: React.TouchEvent<HTMLDivElement>) => {
+    if (e.touches && e.touches[0]) {
+      updateHoverFromClientX(e.touches[0].clientX);
+    }
   };
 
   const handleMouseLeave = () => {
     setHoverIndex(null);
   };
 
+  const stepMins = Math.max(1, Math.round(intervalMs / 60000));
+  const resLabel = stepMins === 1 ? '1 min' : `${stepMins} min`;
   const fmtFull = (ts: number) => new Date(ts).toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-  const rangeLabel = `${fmtFull(windowStart)} → ${fmtFull(windowEnd)} (1 min)`;
+  const rangeLabel = `${fmtFull(windowStart)} → ${fmtFull(windowEnd)} (${resLabel})`;
 
   const hoverTimeInfo = useMemo(() => {
     if (hoverIndex === null) return null;
     const d = bucketDates[hoverIndex];
     if (!d) return null;
     const hourFormatted = d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
-    return { hourFormatted, relativeLabel: '' };
+    return { hourFormatted };
   }, [hoverIndex, bucketDates]);
 
-  const hoverAllowed = hoverIndex !== null ? (normalizedAllowed[hoverIndex] ?? 0) : null;
-  const hoverBlocked = hoverIndex !== null ? (normalizedBlocked[hoverIndex] ?? 0) : null;
+  const hoverAllowed = hoverIndex !== null ? Math.round(rawAllowed[hoverIndex] ?? 0) : null;
+  const hoverBlocked = hoverIndex !== null ? Math.round(rawBlocked[hoverIndex] ?? 0) : null;
   const hoverTotal = hoverAllowed !== null && hoverBlocked !== null ? (hoverAllowed + hoverBlocked) : null;
   const hoverBlockedPercent = hoverTotal && hoverTotal > 0 ? ((hoverBlocked! / hoverTotal) * 100).toFixed(1) : '0.0';
   const hoverXPercent = hoverIndex !== null ? (hoverIndex / Math.max(1, length - 1)) * 100 : 0;
+
+  const hoverAllowedYPercent =
+    hoverIndex !== null && allowedCoords[hoverIndex]
+      ? (allowedCoords[hoverIndex][1] / height) * 100
+      : null;
+  const hoverBlockedYPercent =
+    hoverIndex !== null && blockedCoords[hoverIndex]
+      ? (blockedCoords[hoverIndex][1] / height) * 100
+      : null;
 
   const clampWindow = (sMs: number, eMs: number) => {
     const now = Date.now();
@@ -179,6 +262,24 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
     e = Math.min(now, Math.max(e, s + MIN_MS));
     return { s, e };
   };
+
+  const applyPreset = (durationMs: number) => {
+    const now = Date.now();
+    setNowTs(now);
+    setWindowStart(now - Math.min(MAX_WINDOW_MS, durationMs));
+    setWindowEnd(now);
+  };
+
+  const activePresetMs = (() => {
+    const span = windowEnd - windowStart;
+    const isAtLiveEdge = Math.abs(nowTs - windowEnd) < 120000;
+    if (!isAtLiveEdge) return null;
+    if (Math.abs(span - 3600 * 1000) < 120000) return 3600 * 1000;
+    if (Math.abs(span - 6 * 3600 * 1000) < 180000) return 6 * 3600 * 1000;
+    if (Math.abs(span - 24 * 3600 * 1000) < 300000) return 24 * 3600 * 1000;
+    if (Math.abs(span - MAX_WINDOW_MS) < 600000) return MAX_WINDOW_MS;
+    return null;
+  })();
 
   const onSliderPointerDown = (mode: 'start' | 'end' | 'pan') => (ev: React.PointerEvent<HTMLDivElement>) => {
     ev.preventDefault();
@@ -206,32 +307,59 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
     return () => { window.removeEventListener('pointermove', onMove); window.removeEventListener('pointerup', onUp); };
   }, [drag, windowStart, windowEnd]);
 
-  const nowTs = Date.now();
   const sliderMin = nowTs - MAX_WINDOW_MS;
-  const leftPct = ((windowStart - sliderMin) / MAX_WINDOW_MS) * 100;
-  const rightPct = ((windowEnd - sliderMin) / MAX_WINDOW_MS) * 100;
+  const leftPct = Math.max(0, Math.min(100, ((windowStart - sliderMin) / MAX_WINDOW_MS) * 100));
+  const rightPct = Math.max(leftPct, Math.min(100, ((windowEnd - sliderMin) / MAX_WINDOW_MS) * 100));
+
+  const gridY = (frac: number) => paddingTop + (baseLineY - paddingTop) * frac;
 
   return (
     <div className="w-full flex flex-col font-sans select-none">
-      <div className="flex flex-wrap items-center justify-between gap-3 text-xs font-mono mb-2 pb-2 border-b-2 border-[#1A1A2E]/20">
-        <div className="flex items-center gap-4 flex-wrap">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono mb-2.5 pb-2.5 border-b-2 border-[#1A1A2E]/20">
+        <div className="flex items-center gap-x-4 gap-y-1.5 flex-wrap">
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-1 rounded-sm bg-[#12B76A]" />
             <span className="text-[#12B76A] font-bold">Permitidas</span>
             <span className="text-xs text-[#4A4A68] tabular-nums font-semibold">
-              {hoverAllowed !== null ? `(${hoverAllowed.toLocaleString()})` : `(soma: ${statsAllowed.sum.toLocaleString()} | pico: ${statsAllowed.max.toLocaleString()})`}
+              {hoverAllowed !== null
+                ? `(${hoverAllowed.toLocaleString('pt-BR')})`
+                : `(soma: ${statsAllowed.sum.toLocaleString('pt-BR')} | pico: ${statsAllowed.max.toLocaleString('pt-BR')})`}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
             <span className="w-3 h-1 rounded-sm bg-[#F04438]" />
             <span className="text-[#F04438] font-bold">Bloqueadas</span>
             <span className="text-xs text-[#4A4A68] tabular-nums font-semibold">
-              {hoverBlocked !== null ? `(${hoverBlocked.toLocaleString()})` : `(soma: ${statsBlocked.sum.toLocaleString()} | pico: ${statsBlocked.max.toLocaleString()})`}
+              {hoverBlocked !== null
+                ? `(${hoverBlocked.toLocaleString('pt-BR')})`
+                : `(soma: ${statsBlocked.sum.toLocaleString('pt-BR')} | pico: ${statsBlocked.max.toLocaleString('pt-BR')})`}
             </span>
           </div>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
+          <div className="flex items-center gap-1">
+            {[
+              { label: '1h', ms: 3600 * 1000 },
+              { label: '6h', ms: 6 * 3600 * 1000 },
+              { label: '24h', ms: 24 * 3600 * 1000 },
+              { label: '7d', ms: MAX_WINDOW_MS },
+            ].map((p) => (
+              <button
+                key={p.label}
+                type="button"
+                onClick={() => applyPreset(p.ms)}
+                className={`px-2 py-0.5 rounded border text-[11px] font-mono font-bold transition cursor-pointer ${
+                  activePresetMs === p.ms
+                    ? 'bg-[#1A1A2E] text-white border-[#1A1A2E]'
+                    : 'bg-[#FFF7E8] text-[#4A4A68] border-[#1A1A2E]/40 hover:border-[#1A1A2E] hover:text-[#1A1A2E]'
+                }`}
+              >
+                {p.label}
+              </button>
+            ))}
+          </div>
+
           {hoverTimeInfo ? (
             <span className="text-[#1A1A2E] bg-white px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[1.5px_1.5px_0px_#1A1A2E] max-w-[260px] truncate">
               <Clock className="w-3.5 h-3.5 text-[#FF5A36] shrink-0" />
@@ -250,30 +378,52 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
         ref={containerRef}
         onMouseMove={handleMouseMove}
         onMouseLeave={handleMouseLeave}
-        className="w-full relative overflow-hidden rounded-lg bg-[#FFF7E8]/70 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] cursor-crosshair"
+        onTouchStart={handleTouchMove}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleMouseLeave}
+        className="w-full relative overflow-hidden rounded-lg bg-[#FFF7E8]/70 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] cursor-crosshair touch-pan-y"
         style={{ height: `${height}px` }}
       >
-        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full overflow-visible" preserveAspectRatio="none">
-          <line x1="0" y1={height * 0.25} x2={width} y2={height * 0.25} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" />
-          <line x1="0" y1={height * 0.50} x2={width} y2={height * 0.50} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" />
-          <line x1="0" y1={height * 0.75} x2={width} y2={height * 0.75} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" />
+        <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full block" preserveAspectRatio="none">
+          <line x1="0" y1={gridY(0)} x2={width} y2={gridY(0)} stroke="#1A1A2E" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" y1={gridY(0.25)} x2={width} y2={gridY(0.25)} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" y1={gridY(0.5)} x2={width} y2={gridY(0.5)} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" y1={gridY(0.75)} x2={width} y2={gridY(0.75)} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" y1={baseLineY} x2={width} y2={baseLineY} stroke="#1A1A2E" strokeOpacity="0.2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
-          {allowedPath && <path d={`${allowedPath} L ${width} ${height} L 0 ${height} Z`} fill="#12B76A" fillOpacity="0.10" stroke="none" />}
-          {blockedPath && <path d={`${blockedPath} L ${width} ${height} L 0 ${height} Z`} fill="#F04438" fillOpacity="0.08" stroke="none" />}
-          {blockedPath && <path d={blockedPath} fill="none" stroke="#F04438" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />}
-          {allowedPath && <path d={allowedPath} fill="none" stroke="#12B76A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" />}
-
-          {hoverIndex !== null && allowedCoords[hoverIndex] && blockedCoords[hoverIndex] && (
-            <g>
-              <line x1={allowedCoords[hoverIndex][0]} y1={0} x2={allowedCoords[hoverIndex][0]} y2={height} stroke="#1A1A2E" strokeWidth="1.5" strokeDasharray="3 3" />
-              <circle cx={allowedCoords[hoverIndex][0]} cy={allowedCoords[hoverIndex][1]} r="4" fill="#12B76A" stroke="#1A1A2E" strokeWidth="1.5" />
-              <circle cx={blockedCoords[hoverIndex][0]} cy={blockedCoords[hoverIndex][1]} r="4" fill="#F04438" stroke="#1A1A2E" strokeWidth="1.5" />
-            </g>
-          )}
+          {allowedPath && <path d={`${allowedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill="#12B76A" fillOpacity="0.12" stroke="none" />}
+          {blockedPath && <path d={`${blockedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill="#F04438" fillOpacity="0.10" stroke="none" />}
+          {blockedPath && <path d={blockedPath} fill="none" stroke="#F04438" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+          {allowedPath && <path d={allowedPath} fill="none" stroke="#12B76A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
         </svg>
 
-        <div className="absolute right-2 top-1 text-[11px] font-mono font-bold text-[#4A4A68] pointer-events-none tabular-nums">{maxVal.toLocaleString()}</div>
-        <div className="absolute right-2 bottom-1 text-[11px] font-mono font-bold text-[#4A4A68] pointer-events-none tabular-nums">0</div>
+        {hoverIndex !== null && (
+          <>
+            <div
+              className="absolute top-0 bottom-0 w-0 border-l border-dashed border-[#1A1A2E]/70 pointer-events-none"
+              style={{ left: `${hoverXPercent}%` }}
+            />
+            {hoverAllowedYPercent !== null && (
+              <div
+                className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#12B76A] border-2 border-[#1A1A2E] pointer-events-none"
+                style={{ left: `${hoverXPercent}%`, top: `${hoverAllowedYPercent}%` }}
+              />
+            )}
+            {hoverBlockedYPercent !== null && (
+              <div
+                className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#F04438] border-2 border-[#1A1A2E] pointer-events-none"
+                style={{ left: `${hoverXPercent}%`, top: `${hoverBlockedYPercent}%` }}
+              />
+            )}
+          </>
+        )}
+
+        <div className="absolute right-2 top-1 px-1 rounded bg-[#FFF7E8]/90 text-[11px] font-mono font-bold text-[#4A4A68] pointer-events-none tabular-nums">
+          {maxVal.toLocaleString('pt-BR')}
+        </div>
+        <div className="absolute right-2 bottom-0.5 px-1 rounded bg-[#FFF7E8]/90 text-[10px] font-mono font-bold text-[#4A4A68] pointer-events-none tabular-nums">
+          0
+        </div>
 
         {hoverIndex !== null && hoverTimeInfo && (
           <div
@@ -286,12 +436,20 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
             <div className="bg-white border-2 border-[#1A1A2E] rounded-lg p-2.5 shadow-[4px_4px_0px_#1A1A2E] text-xs font-mono min-w-[180px] sm:min-w-[210px]">
               <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b-2 border-[#1A1A2E]">
                 <span className="font-bold text-[#1A1A2E] capitalize">{hoverTimeInfo.hourFormatted}</span>
-                {hoverTimeInfo.relativeLabel && <span className="text-[11px] font-semibold text-[#4A4A68]">{hoverTimeInfo.relativeLabel}</span>}
               </div>
               <div className="space-y-1">
-                <div className="flex items-center justify-between text-[#12B76A] tabular-nums font-semibold"><span className="text-[#4A4A68]">Permitidas:</span><span>{hoverAllowed?.toLocaleString()}</span></div>
-                <div className="flex items-center justify-between text-[#F04438] tabular-nums font-semibold"><span className="text-[#4A4A68]">Bloqueadas:</span><span>{hoverBlocked?.toLocaleString()}</span></div>
-                <div className="flex items-center justify-between pt-1 border-t border-[#1A1A2E]/20 text-[11px] text-[#4A4A68] tabular-nums font-semibold"><span>Total: <strong className="text-[#1A1A2E]">{hoverTotal?.toLocaleString()}</strong></span><span className="text-[#F04438]">{hoverBlockedPercent}%</span></div>
+                <div className="flex items-center justify-between text-[#12B76A] tabular-nums font-semibold">
+                  <span className="text-[#4A4A68]">Permitidas:</span>
+                  <span>{hoverAllowed?.toLocaleString('pt-BR')}</span>
+                </div>
+                <div className="flex items-center justify-between text-[#F04438] tabular-nums font-semibold">
+                  <span className="text-[#4A4A68]">Bloqueadas:</span>
+                  <span>{hoverBlocked?.toLocaleString('pt-BR')}</span>
+                </div>
+                <div className="flex items-center justify-between pt-1 border-t border-[#1A1A2E]/20 text-[11px] text-[#4A4A68] tabular-nums font-semibold">
+                  <span>Total: <strong className="text-[#1A1A2E]">{hoverTotal?.toLocaleString('pt-BR')}</strong></span>
+                  <span className="text-[#F04438]">{hoverBlockedPercent}%</span>
+                </div>
               </div>
             </div>
           </div>
@@ -300,19 +458,24 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 170 }) 
 
       <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono font-medium text-[#4A4A68] mt-1.5 px-1 gap-1">
         {timeLabels.map((tl, i) => (
-          <span key={i} className={hoverIndex !== null && Math.abs(hoverXPercent / 100 - tl.pct) < 0.12 ? 'text-[#1A1A2E] font-bold' : ''}>{tl.label}</span>
+          <span
+            key={i}
+            className={`truncate ${hoverIndex !== null && Math.abs(hoverXPercent / 100 - tl.pct) < 0.12 ? 'text-[#1A1A2E] font-bold' : ''} ${i === 1 || i === 3 ? 'hidden sm:inline' : ''}`}
+          >
+            {tl.label}
+          </span>
         ))}
       </div>
 
       <div className="mt-3 pt-3 border-t-2 border-[#1A1A2E]/10">
         <div className="flex items-center justify-between flex-wrap gap-1 text-[11px] font-mono font-bold text-[#4A4A68] mb-1.5">
-          <span>Janela de tempo (1 min)</span>
+          <span>Janela de tempo ({resLabel})</span>
           <span className="text-[#1A1A2E]">{fmtFull(windowStart)} — {fmtFull(windowEnd)}</span>
         </div>
         <div ref={sliderRef} className="relative h-8 rounded-md border-2 border-[#1A1A2E] bg-[#FFF7E8] shadow-[1px_1px_0px_#1A1A2E] overflow-hidden touch-none">
           <div className="absolute inset-y-0 bg-[#1A1A2E]/5" style={{ left: 0, width: `${leftPct}%` }} />
           <div className="absolute inset-y-0 bg-[#1A1A2E]/5" style={{ left: `${rightPct}%`, right: 0 }} />
-          <div className="absolute top-1/2 h-2 -mt-1 rounded-full bg-[#FF5A36]/25 border border-[#FF5A36]/60" style={{ left: `${leftPct}%`, width: `${Math.max(0.5, rightPct-leftPct)}%` }} onPointerDown={onSliderPointerDown('pan')} title="Arraste para mover a janela" />
+          <div className="absolute top-1/2 h-2.5 -mt-[5px] rounded-full bg-[#FF5A36]/25 border border-[#FF5A36]/60 cursor-grab active:cursor-grabbing" style={{ left: `${leftPct}%`, width: `${Math.max(1, rightPct - leftPct)}%` }} onPointerDown={onSliderPointerDown('pan')} title="Arraste para mover a janela" />
           <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-[#FF5A36] border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E]" style={{ left: `${leftPct}%` }} onPointerDown={onSliderPointerDown('start')} title="Início" />
           <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-[#FF5A36] border-2 border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E]" style={{ left: `${rightPct}%` }} onPointerDown={onSliderPointerDown('end')} title="Fim" />
         </div>

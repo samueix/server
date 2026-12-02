@@ -665,7 +665,7 @@ export const CredentialsTab: React.FC = () => {
       </div>
 
       {/* 6. IA do Painel (Google Gemini) */}
-      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4 md:col-span-2">
+      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-4">
         <div className="flex items-center justify-between pb-2.5 border-b-2 border-[#1A1A2E] flex-wrap gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="w-8 h-8 rounded-lg bg-[#4285F4] text-white flex items-center justify-center border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] shrink-0">
@@ -702,7 +702,7 @@ export const CredentialsTab: React.FC = () => {
               placeholder="gemini-3.1-flash-lite-preview"
               className="w-full p-2 bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] rounded-lg text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#1A1A2E]"
             />
-            <p className="text-[11px] text-[#717188]">Ex: gemini-3.1-flash-lite-preview, gemini-3.5-flash, gemini-2.5-pro.</p>
+            <p className="text-[11px] text-[#717188]">Ex: gemini-3.1-flash-lite-preview, gemini-3-flash-preview, gemini-2.5-flash, gemini-2.5-pro.</p>
           </div>
           <div className="space-y-1">
             <label className="block text-xs font-mono font-bold text-[#1A1A2E]">Provider</label>

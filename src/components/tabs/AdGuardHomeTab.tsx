@@ -451,7 +451,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
               <h3 className="text-sm font-black text-[#1A1A2E] font-title">Histórico de consultas DNS</h3>
             </div>
             <div className="text-xs font-mono font-medium text-[#717188]">
-              Janela ajustável • resolução 1 min
+              Janela ajustável • 1h a 7d
             </div>
           </div>
 
