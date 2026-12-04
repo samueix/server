@@ -62,7 +62,7 @@ function generateMonotonePath(coords: [number, number][], minY: number, maxY: nu
   return path;
 }
 
-export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 180 }) => {
+export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) => {
   const initialNow = useRef(Date.now()).current;
   const [windowStart, setWindowStart] = useState<number>(initialNow - DEFAULT_WINDOW_MS);
   const [windowEnd, setWindowEnd] = useState<number>(initialNow);
@@ -391,10 +391,10 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 180 }) 
           <line x1="0" y1={gridY(0.75)} x2={width} y2={gridY(0.75)} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
           <line x1="0" y1={baseLineY} x2={width} y2={baseLineY} stroke="#1A1A2E" strokeOpacity="0.2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
-          {allowedPath && <path d={`${allowedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill="#12B76A" fillOpacity="0.12" stroke="none" />}
-          {blockedPath && <path d={`${blockedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill="#F04438" fillOpacity="0.10" stroke="none" />}
-          {blockedPath && <path d={blockedPath} fill="none" stroke="#F04438" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
-          {allowedPath && <path d={allowedPath} fill="none" stroke="#12B76A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+          {allowedPath && <path d={`${allowedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill="#12B76A" fillOpacity="0.16" stroke="none" />}
+          {blockedPath && <path d={`${blockedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill="#F04438" fillOpacity="0.14" stroke="none" />}
+          {blockedPath && <path d={blockedPath} fill="none" stroke="#F04438" strokeWidth="2.6" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+          {allowedPath && <path d={allowedPath} fill="none" stroke="#12B76A" strokeWidth="2.8" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
         </svg>
 
         {hoverIndex !== null && (

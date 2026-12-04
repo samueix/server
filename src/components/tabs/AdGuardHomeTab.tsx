@@ -455,7 +455,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             </div>
           </div>
 
-          <DualQueryChart height={170} />
+          <DualQueryChart height={240} />
         </div>
       )}
 

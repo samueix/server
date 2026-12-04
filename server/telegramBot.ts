@@ -130,27 +130,37 @@ function pickAccessInfo(net: any, hostname?: string) {
   let lan4 = net?.primary_ip || net?.primaryIp;
   let ts4: string | undefined;
   let global6: string | undefined;
+  const global6s: string[] = [];
   let ts6: string | undefined;
 
   for (const i of ifaces) {
     const v4 = i.ipv4 || (i.ip && !String(i.ip).includes(':') && i.ip !== '--' ? i.ip : undefined);
-    const v6 = i.ipv6 || undefined;
+    const v6Raw = (i.ipv6 || '') as string;
+    const v6List = Array.isArray((i as any).ipv6s) ? (i as any).ipv6s : (v6Raw ? [v6Raw] : []);
     if (i.nome === 'tailscale0' || (v4 && String(v4).startsWith('100.'))) {
       if (v4) ts4 = v4;
-      if (v6) ts6 = v6;
+      const tsV6 = v6List.find((x: string) => String(x).startsWith('fd')) || v6List[0];
+      if (tsV6) ts6 = String(tsV6);
     }
     if (i.nome === 'wlo1' || (v4 && String(v4).startsWith('192.168.'))) {
       if (v4) lan4 = v4;
-      if (v6 && /^[23]/.test(v6)) global6 = v6;
+      for (const v6 of v6List) {
+        if (v6 && /^[23]/.test(String(v6)) && !global6s.includes(String(v6))) global6s.push(String(v6));
+      }
     }
-    if (!global6 && v6 && /^[23]/.test(v6)) global6 = v6;
+    if (global6s.length === 0) {
+      for (const v6 of v6List) {
+        if (v6 && /^[23]/.test(String(v6)) && !global6s.includes(String(v6))) global6s.push(String(v6));
+      }
+    }
   }
-  if (!global6 && net?.primary_ipv6 && /^[23]/.test(net.primary_ipv6)) global6 = net.primary_ipv6;
+  if (global6s.length === 0 && net?.primary_ipv6 && /^[23]/.test(net.primary_ipv6)) global6s.push(net.primary_ipv6);
   if (!ts6 && net?.primary_ipv6 && String(net.primary_ipv6).startsWith('fd')) ts6 = net.primary_ipv6;
+  global6 = global6s[0];
 
   const host = hostname || 'samuelserver';
   const user = process.env.SUDO_USER || process.env.USER || 'samuel';
-  return { lan4, ts4, global6, ts6, host, user };
+  return { lan4, ts4, global6, global6s, ts6, host, user };
 }
 
 function mainMenuKeyboard(): InlineKeyboardMarkup {
@@ -507,7 +517,7 @@ async function buildStatusText(): Promise<string> {
     );
     if (acc.lan4) lines.push(`• LAN: http://${escapeHtml(acc.lan4)}/`);
     if (acc.ts4) lines.push(`• Tailscale: http://${escapeHtml(acc.ts4)}/`);
-    if (acc.global6) lines.push(`• IPv6: http://[${escapeHtml(acc.global6)}]/`);
+    if (acc.global6s?.length) acc.global6s.forEach((ip:string)=>lines.push(`• IPv6: http://[${escapeHtml(ip)}]/`));
     return lines.join('\n');
   } catch (e: any) {
     return `❌ Erro ao obter status: ${escapeHtml(e?.message || e)}`;
@@ -612,7 +622,7 @@ async function buildNetworkText(): Promise<string> {
     } else {
       lines.push(`<b>Interface:</b> <code>${escapeHtml(net.primary_interface || net.primaryInterface || 'N/D')}</code>`);
       lines.push(`<b>IPv4:</b> <code>${escapeHtml(acc.lan4 || net.primary_ip || net.primaryIp || 'N/D')}</code>`);
-      if (acc.global6) lines.push(`<b>IPv6 (global):</b> <code>${escapeHtml(acc.global6)}</code>`);
+      if (acc.global6s?.length) lines.push(`<b>IPv6 (global):</b> ${acc.global6s.map((ip:string)=>`<code>${escapeHtml(ip)}</code>`).join(' | ')}`);
       if (acc.ts4) {
         lines.push(
           `<b>Tailscale:</b> <code>${escapeHtml(acc.ts4)}</code>${
@@ -630,8 +640,8 @@ async function buildNetworkText(): Promise<string> {
     );
     if (acc.lan4) lines.push(`• LAN: http://${escapeHtml(acc.lan4)}/`);
     if (acc.ts4) lines.push(`• Tailscale: http://${escapeHtml(acc.ts4)}/`);
-    if (acc.global6) lines.push(`• IPv6: http://[${escapeHtml(acc.global6)}]/`);
-    if (!acc.global6) lines.push('• IPv6 global: não detectado na interface principal.');
+    if (acc.global6s?.length) acc.global6s.forEach((ip:string)=>lines.push(`• IPv6: http://[${escapeHtml(ip)}]/`));
+    if (!acc.global6s?.length) lines.push('• IPv6 global: não detectado na interface principal.');
     return lines.join('\n');
   } catch (e: any) {
     return `❌ Erro ao obter rede: ${escapeHtml(e?.message || e)}`;
@@ -696,11 +706,11 @@ async function buildAccessText(): Promise<string> {
     const lines = ['🔗 <b>Acesso ao Painel &amp; SSH</b>', '', '<b>Painel no navegador:</b>'];
     if (acc.lan4) lines.push(`• LAN: http://${escapeHtml(acc.lan4)}/`);
     if (acc.ts4) lines.push(`• Tailscale: http://${escapeHtml(acc.ts4)}/`);
-    if (acc.global6) lines.push(`• IPv6: http://[${escapeHtml(acc.global6)}]/`);
+    if (acc.global6s?.length) acc.global6s.forEach((ip:string)=>lines.push(`• IPv6: http://[${escapeHtml(ip)}]/`));
     lines.push(`• Hostname: http://${escapeHtml(acc.host)}/`, '', '<b>Acesso SSH (terminal):</b>');
     if (acc.lan4) lines.push(`• LAN: <code>ssh ${escapeHtml(acc.user)}@${escapeHtml(acc.lan4)}</code>`);
     if (acc.ts4) lines.push(`• Tailscale: <code>ssh ${escapeHtml(acc.user)}@${escapeHtml(acc.ts4)}</code>`);
-    if (acc.global6) lines.push(`• IPv6: <code>ssh ${escapeHtml(acc.user)}@${escapeHtml(acc.global6)}</code>`);
+    if (acc.global6s?.length) acc.global6s.forEach((ip:string)=>lines.push(`• IPv6: <code>ssh ${escapeHtml(acc.user)}@${escapeHtml(ip)}</code>`));
     lines.push(`• Hostname: <code>ssh ${escapeHtml(acc.user)}@${escapeHtml(acc.host)}</code>`);
     lines.push('', '<b>Dicas rápidas:</b>');
     lines.push('• Na mesma rede use LAN; fora de casa use Tailscale (100.x).');

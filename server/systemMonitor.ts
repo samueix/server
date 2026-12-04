@@ -645,7 +645,7 @@ export function getNetworkInfo() {
   for (const [name, addrList] of Object.entries(nics)) {
     if (!addrList) continue;
     let ipv4: string | undefined;
-    let ipv6: string | undefined;
+    const ipv6s: string[] = [];
     let mac = '--';
     let netmask = '--';
 
@@ -659,12 +659,13 @@ export function getNetworkInfo() {
           if (!primaryInterface) primaryInterface = name;
         }
       } else if (addr.family === 'IPv6' && !addr.internal && !addr.address.startsWith('fe80:')) {
-        ipv6 = addr.address;
+        if (!ipv6s.includes(addr.address)) ipv6s.push(addr.address);
         if (!primaryIpv6) {
           primaryIpv6 = addr.address;
         }
       }
     }
+    const ipv6 = ipv6s[0];
 
     const c = counters[name] || { rxBytes: 0, rxPackets: 0, rxErrors: 0, txBytes: 0, txPackets: 0, txErrors: 0 };
     let isUp = true;
@@ -681,6 +682,7 @@ export function getNetworkInfo() {
       ip: ipv4 || (isUp ? primaryIp : '--'),
       ipv4: ipv4 || null,
       ipv6: ipv6 || null,
+      ipv6s,
       mac,
       netmask,
       gateway: (name === 'lo' || !ipv4) ? '--' : defaultGateway,
