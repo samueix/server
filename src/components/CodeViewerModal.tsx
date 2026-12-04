@@ -84,28 +84,26 @@ ADGUARD_USERNAME=
 ADGUARD_PASSWORD=`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/60 glass:bg-black/75 glass:backdrop-blur-sm select-none">
-      <div className="relative w-full max-w-3xl rounded-xl glass:rounded-2xl bg-white glass:bg-[#191C22]/90 glass:backdrop-blur-2xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] shadow-[8px_8px_0px_#1A1A2E] glass:shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] text-[#1A1A2E] glass:text-[#F3F4F6] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]">
-        {/* Modal Header */}
-        <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3.5 border-b-2 glass:border-b border-[#1A1A2E] glass:border-white/[0.1] bg-[#FFF7E8] glass:bg-white/[0.04]">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm select-none">
+      <div className="relative w-full max-w-3xl rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] text-[#F3F4F6] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]">
+        <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3.5 border-b border-white/[0.1] bg-white/[0.04]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <Terminal className="w-5 h-5 text-[#FF5A36] glass:text-[#E5E7EB] shrink-0" />
+            <Terminal className="w-5 h-5 text-[#E5E7EB] shrink-0" />
             <div className="min-w-0">
-              <h2 className="text-sm font-bold font-title text-[#1A1A2E] glass:text-[#F3F4F6] truncate">Instalação e scripts do Ubuntu Server</h2>
-              <p className="text-xs text-[#4A4A68] glass:text-[#A1A7B3] truncate">Comandos operacionais para o servidor</p>
+              <h2 className="text-sm font-bold font-title text-[#F3F4F6] truncate">Instalação e scripts do Ubuntu Server</h2>
+              <p className="text-xs text-[#A1A7B3] truncate">Comandos operacionais para o servidor</p>
             </div>
           </div>
           <button
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] rounded-md glass:rounded-xl flex items-center justify-center text-[#1A1A2E] glass:text-[#F3F4F6] hover:bg-[#F04438] glass:hover:bg-[#EF4444]/30 hover:text-white border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-none transition shrink-0"
+            className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-[#F3F4F6] hover:bg-[#EF4444]/30 hover:text-white border border-white/[0.14] transition-colors shrink-0"
             aria-label="Fechar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Navigation Tabs */}
-        <div className="flex items-center gap-1.5 px-3.5 sm:px-5 pt-3 pb-2.5 border-b-2 glass:border-b border-[#1A1A2E] glass:border-white/[0.1] bg-[#FFF7E8] glass:bg-white/[0.03] text-xs font-mono overflow-x-auto">
+        <div className="flex items-center gap-1.5 px-3.5 sm:px-5 pt-3 pb-2.5 border-b border-white/[0.1] bg-white/[0.03] text-xs font-mono overflow-x-auto">
           {[
             { id: 'install', label: 'Instalador (install.sh)' },
             { id: 'curl', label: 'Comandos curl' },
@@ -116,10 +114,10 @@ ADGUARD_PASSWORD=`;
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id as any)}
-              className={`px-3 py-1.5 rounded-md glass:rounded-xl font-bold transition whitespace-nowrap border-2 glass:border border-[#1A1A2E] glass:border-white/[0.12] ${
+              className={`px-3 py-1.5 rounded-xl font-bold transition-colors whitespace-nowrap border ${
                 activeTab === t.id
-                  ? 'bg-[#FF5A36] glass:bg-white/[0.2] text-white shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none glass:border-white/[0.3]'
-                  : 'bg-white glass:bg-white/[0.05] text-[#1A1A2E] glass:text-[#D1D5DB] hover:bg-[#FFF7E8] glass:hover:bg-white/[0.12]'
+                  ? 'bg-white/[0.2] text-white border-white/[0.3]'
+                  : 'bg-white/[0.05] text-[#D1D5DB] border-white/[0.12] hover:bg-white/[0.12]'
               }`}
             >
               {t.label}
@@ -127,26 +125,25 @@ ADGUARD_PASSWORD=`;
           ))}
         </div>
 
-        {/* Tab Content */}
         <div className="p-3.5 sm:p-5 overflow-y-auto space-y-3.5 font-mono text-xs">
           {activeTab === 'install' && (
             <div className="space-y-3">
-              <div className="p-3 bg-[#FFF7E8] glass:bg-white/[0.05] border-2 glass:border border-[#1A1A2E] glass:border-white/[0.1] rounded-lg glass:rounded-xl text-[#1A1A2E] glass:text-[#D1D5DB] font-sans text-xs shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none">
-                O arquivo <code className="font-mono bg-white glass:bg-white/[0.1] px-1.5 py-0.5 rounded border border-[#1A1A2E] glass:border-white/[0.14] text-[#1A1A2E] glass:text-white font-bold">install.sh</code> cria o venv em <code className="font-mono bg-white glass:bg-white/[0.1] px-1.5 py-0.5 rounded border border-[#1A1A2E] glass:border-white/[0.14] text-[#1A1A2E] glass:text-white font-bold">/opt/server-monitor</code>, instala as dependências do FastAPI e configura o serviço systemd.
+              <div className="p-3 bg-white/[0.05] border border-white/[0.1] rounded-xl text-[#D1D5DB] font-sans text-xs">
+                O arquivo <code className="font-mono bg-white/[0.1] px-1.5 py-0.5 rounded border border-white/[0.14] text-white font-bold">install.sh</code> cria o venv em <code className="font-mono bg-white/[0.1] px-1.5 py-0.5 rounded border border-white/[0.14] text-white font-bold">/opt/server-monitor</code>, instala as dependências do FastAPI e configura o serviço systemd.
               </div>
 
               <div>
-                <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] glass:text-[#A1A7B3] text-xs mb-1.5 font-sans font-semibold">
+                <div className="flex items-center justify-between flex-wrap gap-2 text-[#A1A7B3] text-xs mb-1.5 font-sans font-semibold">
                   <span className="min-w-0">Comando de instalação no Ubuntu:</span>
                   <button
                     onClick={() => copyToClipboard(installScriptCmd, 'install')}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-md glass:rounded-xl bg-white glass:bg-white/[0.1] hover:bg-[#FFC857] glass:hover:bg-white/[0.18] text-[#1A1A2E] glass:text-[#F3F4F6] transition border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-none font-bold shrink-0"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
                   >
-                    {copiedKey === 'install' ? <Check className="w-3.5 h-3.5 text-[#12B76A] glass:text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedKey === 'install' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'install' ? 'Copiado!' : 'Copiar'}</span>
                   </button>
                 </div>
-                <pre className="p-3.5 bg-[#FFF7E8] glass:bg-black/40 rounded-lg glass:rounded-xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.1] text-[#1A1A2E] glass:text-[#E5E7EB] overflow-x-auto leading-relaxed shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none">
+                <pre className="p-3.5 bg-black/40 rounded-xl border border-white/[0.1] text-[#E5E7EB] overflow-x-auto leading-relaxed">
                   {installScriptCmd}
                 </pre>
               </div>
@@ -156,17 +153,17 @@ ADGUARD_PASSWORD=`;
           {activeTab === 'curl' && (
             <div className="space-y-3">
               <div>
-                <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] glass:text-[#A1A7B3] text-xs mb-1.5 font-sans font-semibold">
+                <div className="flex items-center justify-between flex-wrap gap-2 text-[#A1A7B3] text-xs mb-1.5 font-sans font-semibold">
                   <span className="min-w-0">Comandos de teste no terminal:</span>
                   <button
                     onClick={() => copyToClipboard(curlTestCmd, 'curl')}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-md glass:rounded-xl bg-white glass:bg-white/[0.1] hover:bg-[#FFC857] glass:hover:bg-white/[0.18] text-[#1A1A2E] glass:text-[#F3F4F6] transition border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-none font-bold shrink-0"
+                    className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
                   >
-                    {copiedKey === 'curl' ? <Check className="w-3.5 h-3.5 text-[#12B76A] glass:text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copiedKey === 'curl' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'curl' ? 'Copiado!' : 'Copiar'}</span>
                   </button>
                 </div>
-                <pre className="p-3.5 bg-[#FFF7E8] glass:bg-black/40 rounded-lg glass:rounded-xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.1] text-[#1A1A2E] glass:text-[#E5E7EB] overflow-x-auto whitespace-pre-wrap leading-relaxed shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none">
+                <pre className="p-3.5 bg-black/40 rounded-xl border border-white/[0.1] text-[#E5E7EB] overflow-x-auto whitespace-pre-wrap leading-relaxed">
                   {curlTestCmd}
                 </pre>
               </div>
@@ -175,17 +172,17 @@ ADGUARD_PASSWORD=`;
 
           {activeTab === 'systemd' && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] glass:text-[#A1A7B3] text-xs font-sans font-semibold mb-1">
-                <span className="min-w-0 break-all">Arquivo <code className="text-[#00A6FB] glass:text-[#F3F4F6] font-mono font-bold">/etc/systemd/system/server-monitor.service</code>:</span>
+              <div className="flex items-center justify-between flex-wrap gap-2 text-[#A1A7B3] text-xs font-sans font-semibold mb-1">
+                <span className="min-w-0 break-all">Arquivo <code className="text-[#F3F4F6] font-mono font-bold">/etc/systemd/system/server-monitor.service</code>:</span>
                 <button
                   onClick={() => copyToClipboard(systemdServiceText, 'systemd')}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md glass:rounded-xl bg-white glass:bg-white/[0.1] hover:bg-[#FFC857] glass:hover:bg-white/[0.18] text-[#1A1A2E] glass:text-[#F3F4F6] transition border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-none font-bold shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
                 >
-                  {copiedKey === 'systemd' ? <Check className="w-3.5 h-3.5 text-[#12B76A] glass:text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKey === 'systemd' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'systemd' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
-              <pre className="p-3.5 bg-[#FFF7E8] glass:bg-black/40 rounded-lg glass:rounded-xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.1] text-[#1A1A2E] glass:text-[#E5E7EB] overflow-x-auto whitespace-pre-wrap leading-relaxed shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none">
+              <pre className="p-3.5 bg-black/40 rounded-xl border border-white/[0.1] text-[#E5E7EB] overflow-x-auto whitespace-pre-wrap leading-relaxed">
                 {systemdServiceText}
               </pre>
             </div>
@@ -193,27 +190,27 @@ ADGUARD_PASSWORD=`;
 
           {activeTab === 'env' && (
             <div className="space-y-2">
-              <div className="flex items-center justify-between flex-wrap gap-2 text-[#4A4A68] glass:text-[#A1A7B3] text-xs font-sans font-semibold mb-1">
-                <span className="min-w-0 break-all">Arquivo <code className="text-[#00A6FB] glass:text-[#F3F4F6] font-mono font-bold">/opt/server-monitor/.env</code>:</span>
+              <div className="flex items-center justify-between flex-wrap gap-2 text-[#A1A7B3] text-xs font-sans font-semibold mb-1">
+                <span className="min-w-0 break-all">Arquivo <code className="text-[#F3F4F6] font-mono font-bold">/opt/server-monitor/.env</code>:</span>
                 <button
                   onClick={() => copyToClipboard(envExampleText, 'env')}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-md glass:rounded-xl bg-white glass:bg-white/[0.1] hover:bg-[#FFC857] glass:hover:bg-white/[0.18] text-[#1A1A2E] glass:text-[#F3F4F6] transition border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-none font-bold shrink-0"
+                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
                 >
-                  {copiedKey === 'env' ? <Check className="w-3.5 h-3.5 text-[#12B76A] glass:text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
+                  {copiedKey === 'env' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'env' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
-              <pre className="p-3.5 bg-[#FFF7E8] glass:bg-black/40 rounded-lg glass:rounded-xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.1] text-[#1A1A2E] glass:text-[#E5E7EB] overflow-x-auto whitespace-pre-wrap leading-relaxed shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none">
+              <pre className="p-3.5 bg-black/40 rounded-xl border border-white/[0.1] text-[#E5E7EB] overflow-x-auto whitespace-pre-wrap leading-relaxed">
                 {envExampleText}
               </pre>
             </div>
           )}
 
           {activeTab === 'readme' && (
-            <div className="space-y-3 font-sans text-xs text-[#4A4A68] glass:text-[#D1D5DB]">
-              <div className="p-3.5 bg-[#FFF7E8] glass:bg-white/[0.05] rounded-lg glass:rounded-xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.1] space-y-2 shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none">
-                <h4 className="font-bold font-title text-[#1A1A2E] glass:text-[#F3F4F6]">Configurando HTTPS com Nginx & Certbot</h4>
-                <pre className="p-3 bg-white glass:bg-black/40 rounded-md glass:rounded-xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.1] font-mono text-xs text-[#1A1A2E] glass:text-[#E5E7EB] overflow-x-auto shadow-[1px_1px_0px_#1A1A2E] glass:shadow-none">
+            <div className="space-y-3 font-sans text-xs text-[#D1D5DB]">
+              <div className="p-3.5 bg-white/[0.05] rounded-xl border border-white/[0.1] space-y-2">
+                <h4 className="font-bold font-title text-[#F3F4F6]">Configurando HTTPS com Nginx & Certbot</h4>
+                <pre className="p-3 bg-black/40 rounded-xl border border-white/[0.1] font-mono text-xs text-[#E5E7EB] overflow-x-auto">
 {`sudo apt install -y nginx certbot python3-certbot-nginx
 sudo certbot --nginx -d monitor.seudominio.com`}
                 </pre>
@@ -222,11 +219,10 @@ sudo certbot --nginx -d monitor.seudominio.com`}
           )}
         </div>
 
-        {/* Modal Footer */}
-        <div className="px-3.5 sm:px-5 py-3 border-t-2 glass:border-t border-[#1A1A2E] glass:border-white/[0.1] bg-[#FFF7E8] glass:bg-white/[0.04] flex items-center justify-end">
+        <div className="px-3.5 sm:px-5 py-3 border-t border-white/[0.1] bg-white/[0.04] flex items-center justify-end">
           <button
             onClick={onClose}
-            className="min-h-[40px] px-4 py-2 rounded-lg glass:rounded-xl bg-white glass:bg-white/[0.1] hover:bg-[#FFC857] glass:hover:bg-white/[0.18] text-[#1A1A2E] glass:text-[#F3F4F6] font-bold text-xs transition border-2 glass:border border-[#1A1A2E] glass:border-white/[0.16] shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none active:translate-x-0.5 active:translate-y-0.5 active:shadow-none glass:active:translate-x-0"
+            className="min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] font-bold text-xs transition-colors border border-white/[0.16]"
           >
             Fechar
           </button>

@@ -53,43 +53,43 @@ const LAYER_META: Record<
 > = {
   entry: {
     name: 'Entrada & Proxy',
-    fill: '#FFFFFF',
-    headerFill: '#1A1A2E',
-    badgeBg: 'bg-[#1A1A2E] text-white',
-    textColor: '#1A1A2E',
-    borderAccent: '#FF5A36',
+    fill: '#1B1F27',
+    headerFill: '#E5E7EB',
+    badgeBg: 'bg-white/[0.14] text-white border-white/[0.24]',
+    textColor: '#D1D5DB',
+    borderAccent: '#E5E7EB',
   },
   ui: {
     name: 'Dashboard UI (src/)',
-    fill: '#E0F4FE',
-    headerFill: '#00A6FB',
-    badgeBg: 'bg-[#00A6FB] text-white',
-    textColor: '#026AA2',
-    borderAccent: '#00A6FB',
+    fill: '#17212B',
+    headerFill: '#38BDF8',
+    badgeBg: 'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35',
+    textColor: '#7DD3FC',
+    borderAccent: '#38BDF8',
   },
   client: {
     name: 'Serviços Client (src/services/)',
-    fill: '#FFF8E7',
-    headerFill: '#FFC857',
-    badgeBg: 'bg-[#FFC857] text-[#1A1A2E]',
-    textColor: '#9A6700',
-    borderAccent: '#F79009',
+    fill: '#242017',
+    headerFill: '#F59E0B',
+    badgeBg: 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35',
+    textColor: '#FDE68A',
+    borderAccent: '#F59E0B',
   },
   server: {
     name: 'Servidor Node.js (server.ts + server/)',
-    fill: '#FFEAE5',
-    headerFill: '#FF5A36',
-    badgeBg: 'bg-[#FF5A36] text-white',
-    textColor: '#B42318',
-    borderAccent: '#FF5A36',
+    fill: '#231C22',
+    headerFill: '#A78BFA',
+    badgeBg: 'bg-white/[0.14] text-[#E5E7EB] border-white/[0.24]',
+    textColor: '#C4B5FD',
+    borderAccent: '#A78BFA',
   },
   host: {
     name: 'Host Ubuntu, Daemons & Fallback',
-    fill: '#D1FADF',
-    headerFill: '#12B76A',
-    badgeBg: 'bg-[#12B76A] text-white',
-    textColor: '#027A48',
-    borderAccent: '#12B76A',
+    fill: '#16241F',
+    headerFill: '#22C55E',
+    badgeBg: 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35',
+    textColor: '#6EE7B7',
+    borderAccent: '#22C55E',
   },
 };
 
@@ -1075,18 +1075,18 @@ export const ArchitectureDiagram: React.FC = () => {
   const svgHeight = Math.round(916 * zoom);
 
   return (
-    <div className="p-3 sm:p-5 rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] space-y-4">
+    <div className="p-3 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-4 text-[#F3F4F6]">
       {/* Cabeçalho e controles */}
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b-2 border-[#1A1A2E]">
+      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-white/[0.1]">
         <div className="flex items-start gap-2.5 min-w-0">
-          <div className="w-9 h-9 rounded-lg bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center shrink-0">
+          <div className="w-9 h-9 rounded-xl bg-white/[0.1] text-[#F3F4F6] border border-white/[0.18] flex items-center justify-center shrink-0">
             <GitBranch className="w-5 h-5" />
           </div>
           <div className="min-w-0">
-            <h3 className="font-black text-sm sm:text-base font-title text-[#1A1A2E]">
+            <h3 className="font-bold text-sm sm:text-base font-title text-[#F3F4F6]">
               Diagrama de Arquitetura do Painel (samuelserver)
             </h3>
-            <p className="text-xs text-[#4A4A68] font-medium">
+            <p className="text-xs text-[#A1A7B3] font-medium">
               Mapeamento fiel do código atual: Proxy Nginx, 19 abas React, serviços client, servidor Node.js (:3000) e daemons Ubuntu.
             </p>
           </div>
@@ -1094,7 +1094,7 @@ export const ArchitectureDiagram: React.FC = () => {
 
         {/* Controles de zoom */}
         <div className="flex items-center gap-1.5 flex-wrap">
-          <span className="text-[11px] font-bold text-[#4A4A68] mr-1 flex items-center gap-1">
+          <span className="text-[11px] font-bold text-[#A1A7B3] mr-1 flex items-center gap-1">
             <ZoomIn className="w-3.5 h-3.5" /> Zoom:
           </span>
           {(
@@ -1111,8 +1111,10 @@ export const ArchitectureDiagram: React.FC = () => {
                 key={z.id}
                 type="button"
                 onClick={z.onClick}
-                className={`min-h-[36px] shrink-0 px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-xs font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer transition-colors ${
-                  z.active ? 'bg-[#1A1A2E] text-white' : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857]/30'
+                className={`min-h-[36px] shrink-0 px-2.5 py-1 rounded-xl border text-xs font-bold flex items-center gap-1 cursor-pointer transition-colors ${
+                  z.active
+                    ? 'bg-white/[0.18] text-white border-white/[0.28]'
+                    : 'bg-white/[0.06] text-[#D1D5DB] border-white/[0.12] hover:bg-white/[0.12] hover:text-white'
                 }`}
                 title={z.label === '+' ? 'Ampliar' : z.label === '−' ? 'Reduzir' : z.label}
               >
@@ -1121,32 +1123,32 @@ export const ArchitectureDiagram: React.FC = () => {
               </button>
             );
           })}
-          <span className="ml-1 text-[11px] font-mono font-bold text-[#4A4A68] min-w-[3.5rem] text-right">{Math.round(zoom * 100)}%</span>
+          <span className="ml-1 text-[11px] font-mono font-bold text-[#A1A7B3] min-w-[3.5rem] text-right">{Math.round(zoom * 100)}%</span>
         </div>
       </div>
 
       {/* Filtros por camada */}
       <div className="flex items-center justify-between gap-2 flex-wrap">
         <div className="flex items-center gap-2 flex-wrap text-xs">
-          <span className="font-bold text-[#4A4A68]">Camada:</span>
+          <span className="font-bold text-[#A1A7B3]">Camada:</span>
           {(
             [
-              { id: 'all', label: 'Visão Completa', activeClass: 'bg-[#1A1A2E] text-white' },
-              { id: 'entry', label: 'Entrada & Proxy', activeClass: 'bg-[#1A1A2E] text-white' },
-              { id: 'ui', label: 'Dashboard UI', activeClass: 'bg-[#00A6FB] text-white' },
-              { id: 'client', label: 'Serviços Client', activeClass: 'bg-[#FFC857] text-[#1A1A2E]' },
-              { id: 'server', label: 'Servidor Node.js', activeClass: 'bg-[#FF5A36] text-white' },
-              { id: 'host', label: 'Host & Daemons', activeClass: 'bg-[#12B76A] text-white' },
+              { id: 'all', label: 'Visão Completa', activeClass: 'bg-white/[0.18] text-white border-white/[0.28]' },
+              { id: 'entry', label: 'Entrada & Proxy', activeClass: 'bg-white/[0.18] text-white border-white/[0.28]' },
+              { id: 'ui', label: 'Dashboard UI', activeClass: 'bg-[#38BDF8]/20 text-[#7DD3FC] border-[#38BDF8]/40' },
+              { id: 'client', label: 'Serviços Client', activeClass: 'bg-[#F59E0B]/20 text-[#FDE68A] border-[#F59E0B]/40' },
+              { id: 'server', label: 'Servidor Node.js', activeClass: 'bg-white/[0.16] text-white border-white/[0.28]' },
+              { id: 'host', label: 'Host & Daemons', activeClass: 'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/40' },
             ] as const
           ).map((f) => (
             <button
               key={f.id}
               type="button"
               onClick={() => setActiveLayer(f.id)}
-              className={`min-h-[36px] shrink-0 px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] font-bold shadow-[2px_2px_0px_#1A1A2E] cursor-pointer transition-colors ${
+              className={`min-h-[36px] shrink-0 px-2.5 py-1 rounded-xl border font-bold cursor-pointer transition-colors ${
                 activeLayer === f.id
                   ? f.activeClass
-                  : 'bg-white text-[#4A4A68] hover:text-[#1A1A2E]'
+                  : 'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12] hover:bg-white/[0.12] hover:text-white'
               }`}
             >
               {f.label}
@@ -1158,7 +1160,7 @@ export const ArchitectureDiagram: React.FC = () => {
           <button
             type="button"
             onClick={() => setActiveLayer('all')}
-            className="min-h-[36px] shrink-0 px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] bg-white text-xs font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#FFF8E7] cursor-pointer"
+            className="min-h-[36px] shrink-0 px-2.5 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] text-[#F3F4F6] text-xs font-bold flex items-center gap-1 hover:bg-white/[0.14] transition-colors cursor-pointer"
           >
             <RotateCcw className="w-3 h-3" /> Mostrar tudo
           </button>
@@ -1168,7 +1170,7 @@ export const ArchitectureDiagram: React.FC = () => {
       {/* Canvas SVG Interativo */}
       <div
         ref={canvasRef}
-        className="rounded-xl border-2 border-[#1A1A2E] bg-white shadow-[3px_3px_0px_#1A1A2E] overflow-auto p-2 max-h-[60vh] sm:max-h-[75vh] relative cursor-grab active:cursor-grabbing"
+        className="rounded-xl border border-white/[0.12] bg-[#0D0F13]/92 overflow-auto p-2 max-h-[60vh] sm:max-h-[75vh] relative cursor-grab active:cursor-grabbing"
         onPointerDown={handleCanvasPointerDown}
         onPointerMove={handleCanvasPointerMove}
         onPointerUp={endPan}
@@ -1186,7 +1188,7 @@ export const ArchitectureDiagram: React.FC = () => {
         >
           <defs>
             <pattern id="neo-grid" width="24" height="24" patternUnits="userSpaceOnUse">
-              <circle cx="2" cy="2" r="1" fill="#1A1A2E" fillOpacity="0.08" />
+              <circle cx="2" cy="2" r="1" fill="#FFFFFF" fillOpacity="0.08" />
             </pattern>
             <marker
               id="arrow-dark"
@@ -1197,7 +1199,7 @@ export const ArchitectureDiagram: React.FC = () => {
               markerHeight="6.5"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#1A1A2E" />
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#9CA3AF" />
             </marker>
             <marker
               id="arrow-accent"
@@ -1208,142 +1210,137 @@ export const ArchitectureDiagram: React.FC = () => {
               markerHeight="7"
               orient="auto-start-reverse"
             >
-              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#FF5A36" />
+              <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7DD3FC" />
             </marker>
           </defs>
 
           {/* Fundo pontilhado */}
-          <rect x="0" y="0" width="1320" height="916" rx="10" fill="#FFFDF8" />
+          <rect x="0" y="0" width="1320" height="916" rx="10" fill="#0E1116" />
           <rect x="0" y="0" width="1320" height="916" rx="10" fill="url(#neo-grid)" />
 
-          {/* Containers de Camadas (Subgrafos Neo-Brutalistas) */}
+          {/* Containers de Camadas */}
           {/* Grupo 1: Dashboard UI */}
           <g opacity={activeLayer === 'all' || activeLayer === 'ui' ? 1 : 0.45}>
-            <rect x="28" y="124" width="616" height="424" rx="12" fill="#1A1A2E" />
             <rect
               x="24"
               y="120"
               width="616"
               height="424"
               rx="12"
-              fill="#F3FAFF"
-              stroke="#1A1A2E"
-              strokeWidth="2.5"
+              fill="#131922"
+              stroke="rgba(56,189,248,0.28)"
+              strokeWidth="1.5"
             />
             <path
               d="M 24 132 Q 24 120 36 120 L 628 120 Q 640 120 640 132 L 640 148 L 24 148 Z"
-              fill="#00A6FB"
-              stroke="#1A1A2E"
-              strokeWidth="2"
+              fill="rgba(56,189,248,0.16)"
+              stroke="rgba(56,189,248,0.28)"
+              strokeWidth="1.2"
             />
-            <text x="40" y="139" fill="#FFFFFF" fontSize="12" fontWeight="800" fontFamily="Bricolage Grotesque, sans-serif">
+            <text x="40" y="139" fill="#7DD3FC" fontSize="12" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
               DASHBOARD UI — 19 ABAS REAIS [src/]
             </text>
-            <rect x="40" y="506" width="584" height="24" rx="6" fill="#E0F4FE" stroke="#1A1A2E" strokeWidth="1.5" />
-            <text x="332" y="522" textAnchor="middle" fill="#026AA2" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif">
+            <rect x="40" y="506" width="584" height="24" rx="6" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.24)" strokeWidth="1" />
+            <text x="332" y="522" textAnchor="middle" fill="#7DD3FC" fontSize="10.5" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
               Terminal & Shell (CommandsTab) envia comandos via POST /api/terminal/exec (admin)
             </text>
           </g>
 
           {/* Grupo 2: Serviços Frontend */}
           <g opacity={activeLayer === 'all' || activeLayer === 'client' ? 1 : 0.45}>
-            <rect x="28" y="578" width="616" height="202" rx="12" fill="#1A1A2E" />
             <rect
               x="24"
               y="574"
               width="616"
               height="202"
               rx="12"
-              fill="#FFFCF2"
-              stroke="#1A1A2E"
-              strokeWidth="2.5"
+              fill="#1A1814"
+              stroke="rgba(245,158,11,0.28)"
+              strokeWidth="1.5"
             />
             <path
               d="M 24 586 Q 24 574 36 574 L 628 574 Q 640 574 640 586 L 640 602 L 24 602 Z"
-              fill="#FFC857"
-              stroke="#1A1A2E"
-              strokeWidth="2"
+              fill="rgba(245,158,11,0.16)"
+              stroke="rgba(245,158,11,0.28)"
+              strokeWidth="1.2"
             />
-            <text x="40" y="593" fill="#1A1A2E" fontSize="12" fontWeight="800" fontFamily="Bricolage Grotesque, sans-serif">
+            <text x="40" y="593" fill="#FDE68A" fontSize="12" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
               SERVIÇOS FRONTEND [src/services/]
             </text>
           </g>
 
           {/* Grupo 3: Servidor TypeScript / Node.js */}
           <g opacity={activeLayer === 'all' || activeLayer === 'server' ? 1 : 0.45}>
-            <rect x="696" y="124" width="604" height="424" rx="12" fill="#1A1A2E" />
             <rect
               x="692"
               y="120"
               width="604"
               height="424"
               rx="12"
-              fill="#FFF5F2"
-              stroke="#1A1A2E"
-              strokeWidth="2.5"
+              fill="#171920"
+              stroke="rgba(255,255,255,0.16)"
+              strokeWidth="1.5"
             />
             <path
               d="M 692 132 Q 692 120 704 120 L 1284 120 Q 1296 120 1296 132 L 1296 148 L 692 148 Z"
-              fill="#FF5A36"
-              stroke="#1A1A2E"
-              strokeWidth="2"
+              fill="rgba(255,255,255,0.1)"
+              stroke="rgba(255,255,255,0.18)"
+              strokeWidth="1.2"
             />
-            <text x="708" y="139" fill="#FFFFFF" fontSize="12" fontWeight="800" fontFamily="Bricolage Grotesque, sans-serif">
+            <text x="708" y="139" fill="#F3F4F6" fontSize="12" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
               SERVIDOR TYPESCRIPT / NODE.JS (:3000) [server.ts + server/]
             </text>
-            <rect x="708" y="506" width="572" height="24" rx="6" fill="#FFEAE5" stroke="#1A1A2E" strokeWidth="1.5" />
-            <text x="994" y="522" textAnchor="middle" fill="#B42318" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif">
+            <rect x="708" y="506" width="572" height="24" rx="6" fill="rgba(255,255,255,0.06)" stroke="rgba(255,255,255,0.14)" strokeWidth="1" />
+            <text x="994" y="522" textAnchor="middle" fill="#D1D5DB" fontSize="10.5" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
               systemd: server-panel.service (dist/server.cjs) • Todas as rotas /api/* protegidas por requireAdminAuth
             </text>
           </g>
 
           {/* Grupo 4: Host Ubuntu, Daemons & Fallback Python */}
           <g opacity={activeLayer === 'all' || activeLayer === 'host' ? 1 : 0.45}>
-            <rect x="696" y="578" width="604" height="318" rx="12" fill="#1A1A2E" />
             <rect
               x="692"
               y="574"
               width="604"
               height="318"
               rx="12"
-              fill="#F2FBF6"
-              stroke="#1A1A2E"
-              strokeWidth="2.5"
+              fill="#121C18"
+              stroke="rgba(34,197,94,0.28)"
+              strokeWidth="1.5"
             />
             <path
               d="M 692 586 Q 692 574 704 574 L 1284 574 Q 1296 574 1296 586 L 1296 602 L 692 602 Z"
-              fill="#12B76A"
-              stroke="#1A1A2E"
-              strokeWidth="2"
+              fill="rgba(34,197,94,0.16)"
+              stroke="rgba(34,197,94,0.28)"
+              strokeWidth="1.2"
             />
-            <text x="708" y="593" fill="#FFFFFF" fontSize="12" fontWeight="800" fontFamily="Bricolage Grotesque, sans-serif">
+            <text x="708" y="593" fill="#6EE7B7" fontSize="12" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
               HOST UBUNTU (samuelserver), DAEMONS & FALLBACK PYTHON [backend/]
             </text>
           </g>
 
           {/* Caixa de Legenda (Inferior Esquerda) */}
           <g>
-            <rect x="28" y="804" width="616" height="92" rx="12" fill="#1A1A2E" />
             <rect
               x="24"
               y="800"
               width="616"
               height="92"
               rx="12"
-              fill="#FFFFFF"
-              stroke="#1A1A2E"
-              strokeWidth="2.5"
+              fill="#15181E"
+              stroke="rgba(255,255,255,0.14)"
+              strokeWidth="1.5"
             />
-            <text x="42" y="823" fill="#1A1A2E" fontSize="11.5" fontWeight="800" fontFamily="Bricolage Grotesque, sans-serif">
+            <text x="42" y="823" fill="#F3F4F6" fontSize="11.5" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
               LEGENDA & INTERAÇÃO (clique em qualquer bloco para inspecionar rotas e arquivos)
             </text>
 
             {/* Chips de cores */}
             {[
-              { x: 42, color: '#00A6FB', label: 'Dashboard UI' },
-              { x: 162, color: '#FFC857', label: 'Serviços Client' },
-              { x: 294, color: '#FF5A36', label: 'Servidor Node.js' },
-              { x: 434, color: '#12B76A', label: 'Host & Daemons' },
+              { x: 42, color: '#38BDF8', label: 'Dashboard UI' },
+              { x: 162, color: '#F59E0B', label: 'Serviços Client' },
+              { x: 294, color: '#E5E7EB', label: 'Servidor Node.js' },
+              { x: 434, color: '#22C55E', label: 'Host & Daemons' },
             ].map((item) => (
               <g key={item.label}>
                 <rect
@@ -1353,10 +1350,10 @@ export const ArchitectureDiagram: React.FC = () => {
                   height="14"
                   rx="3"
                   fill={item.color}
-                  stroke="#1A1A2E"
-                  strokeWidth="1.5"
+                  stroke="rgba(255,255,255,0.28)"
+                  strokeWidth="1"
                 />
-                <text x={item.x + 20} y="847" fill="#1A1A2E" fontSize="10.5" fontWeight="700" fontFamily="IBM Plex Sans, sans-serif">
+                <text x={item.x + 20} y="847" fill="#D1D5DB" fontSize="10.5" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
                   {item.label}
                 </text>
               </g>
@@ -1368,11 +1365,11 @@ export const ArchitectureDiagram: React.FC = () => {
               y1="871"
               x2="84"
               y2="871"
-              stroke="#1A1A2E"
+              stroke="#9CA3AF"
               strokeWidth="2"
               markerEnd="url(#arrow-dark)"
             />
-            <text x="92" y="875" fill="#4A4A68" fontSize="10.5" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif">
+            <text x="92" y="875" fill="#9CA3AF" fontSize="10.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
               Fluxo principal (HTTP / REST / SSE / WebSocket)
             </text>
 
@@ -1381,12 +1378,12 @@ export const ArchitectureDiagram: React.FC = () => {
               y1="871"
               x2="390"
               y2="871"
-              stroke="#1A1A2E"
+              stroke="#9CA3AF"
               strokeWidth="2"
               strokeDasharray="5 4"
               markerEnd="url(#arrow-dark)"
             />
-            <text x="398" y="875" fill="#4A4A68" fontSize="10.5" fontWeight="600" fontFamily="IBM Plex Sans, sans-serif">
+            <text x="398" y="875" fill="#9CA3AF" fontSize="10.5" fontWeight="600" fontFamily="Plus Jakarta Sans, sans-serif">
               Fallback opcional / sob demanda / cache
             </text>
           </g>
@@ -1399,7 +1396,7 @@ export const ArchitectureDiagram: React.FC = () => {
                 edge.from === selectedNodeId || edge.to === selectedNodeId;
               const isFocusEdge =
                 edge.from === focusNodeId || edge.to === focusNodeId;
-              const strokeColor = isSelectedEdge ? '#FF5A36' : isFocusEdge ? '#F79009' : '#1A1A2E';
+              const strokeColor = isSelectedEdge ? '#7DD3FC' : isFocusEdge ? '#FDE68A' : '#9CA3AF';
               const opacity =
                 activeLayer === 'all'
                   ? isSelectedEdge
@@ -1417,7 +1414,7 @@ export const ArchitectureDiagram: React.FC = () => {
                     d={edge.path}
                     fill="none"
                     stroke={strokeColor}
-                    strokeWidth={isSelectedEdge ? 2.4 : isFocusEdge ? 2.1 : 1.6}
+                    strokeWidth={isSelectedEdge ? 2.4 : isFocusEdge ? 2.1 : 1.5}
                     strokeDasharray={edge.dashed ? '5 4' : undefined}
                     strokeLinejoin="round"
                     markerEnd={isSelectedEdge || isFocusEdge ? 'url(#arrow-accent)' : 'url(#arrow-dark)'}
@@ -1430,15 +1427,15 @@ export const ArchitectureDiagram: React.FC = () => {
                         width={edge.label.length * 6.4 + 16}
                         height={17}
                         rx="4"
-                        fill={isSelectedEdge ? '#FFF8E7' : isFocusEdge ? '#FFF8E7' : '#FFFFFF'}
-                        stroke={isSelectedEdge ? '#FF5A36' : isFocusEdge ? '#F79009' : '#1A1A2E'}
-                        strokeWidth="1.2"
+                        fill={isSelectedEdge ? '#172635' : isFocusEdge ? '#292216' : '#181B20'}
+                        stroke={isSelectedEdge ? '#38BDF8' : isFocusEdge ? '#F59E0B' : 'rgba(255,255,255,0.2)'}
+                        strokeWidth="1"
                       />
                       <text
                         x={edge.labelX}
                         y={edge.labelY + 3}
                         textAnchor="middle"
-                        fill={isSelectedEdge ? '#B42318' : isFocusEdge ? '#9A3412' : '#1A1A2E'}
+                        fill={isSelectedEdge ? '#7DD3FC' : isFocusEdge ? '#FDE68A' : '#E5E7EB'}
                         fontSize="9.5"
                         fontWeight="700"
                         fontFamily="JetBrains Mono, monospace"
@@ -1476,23 +1473,22 @@ export const ArchitectureDiagram: React.FC = () => {
                     onMouseLeave={() => setHoveredNodeId(null)}
                   >
                     <title>{`${node.label} — ${node.file}\n${node.summary}`}</title>
-                    <circle cx={cx + 3} cy={cy + 3} r={r} fill="#1A1A2E" />
                     <circle
                       cx={cx}
                       cy={cy}
                       r={r}
-                      fill={isSelected ? '#FFC857' : isHovered ? '#FFF3D6' : '#FFFFFF'}
-                      stroke={isSelected ? '#FF5A36' : isHovered ? '#F79009' : '#1A1A2E'}
-                      strokeWidth={isSelected ? 3 : isHovered ? 2.6 : 2.2}
+                      fill={isSelected ? '#232C3B' : isHovered ? '#20242D' : '#181B20'}
+                      stroke={isSelected ? '#7DD3FC' : isHovered ? 'rgba(255,255,255,0.45)' : 'rgba(255,255,255,0.22)'}
+                      strokeWidth={isSelected ? 2.5 : isHovered ? 2 : 1.5}
                     />
                     <text
                       x={cx}
                       y={cy - 2}
                       textAnchor="middle"
-                      fill="#1A1A2E"
+                      fill="#F3F4F6"
                       fontSize="11.5"
                       fontWeight="800"
-                      fontFamily="Bricolage Grotesque, sans-serif"
+                      fontFamily="Space Grotesk, sans-serif"
                     >
                       {node.label}
                     </text>
@@ -1500,7 +1496,7 @@ export const ArchitectureDiagram: React.FC = () => {
                       x={cx}
                       y={cy + 12}
                       textAnchor="middle"
-                      fill="#4A4A68"
+                      fill="#A1A7B3"
                       fontSize="8.8"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, monospace"
@@ -1523,25 +1519,16 @@ export const ArchitectureDiagram: React.FC = () => {
                   onMouseLeave={() => setHoveredNodeId(null)}
                 >
                   <title>{`${node.label} — ${node.file}\n${node.summary}`}</title>
-                  {/* Sombra dura Neo-Brutalista */}
-                  <rect
-                    x={node.x + 3}
-                    y={node.y + 3}
-                    width={node.w}
-                    height={node.h}
-                    rx={node.kind === 'db' ? 14 : 8}
-                    fill="#1A1A2E"
-                  />
                   {/* Corpo do nó */}
                   <rect
                     x={node.x}
                     y={node.y}
                     width={node.w}
                     height={node.h}
-                    rx={node.kind === 'db' ? 14 : 8}
-                    fill={isSelected ? '#FFFFFF' : isHovered ? '#FFFFFF' : meta.fill}
-                    stroke={isSelected ? '#FF5A36' : isHovered ? '#F79009' : '#1A1A2E'}
-                    strokeWidth={isSelected ? 3 : isHovered ? 2.6 : 2}
+                    rx={node.kind === 'db' ? 14 : 10}
+                    fill={isSelected ? '#232832' : isHovered ? '#1E232B' : meta.fill}
+                    stroke={isSelected ? '#7DD3FC' : isHovered ? 'rgba(255,255,255,0.4)' : 'rgba(255,255,255,0.18)'}
+                    strokeWidth={isSelected ? 2.5 : isHovered ? 2 : 1.4}
                   />
                   {/* Faixa lateral colorida */}
                   <rect
@@ -1550,7 +1537,7 @@ export const ArchitectureDiagram: React.FC = () => {
                     width="4"
                     height={node.h - 14}
                     rx="2"
-                    fill={isSelected ? '#FF5A36' : meta.headerFill}
+                    fill={isSelected ? '#7DD3FC' : meta.headerFill}
                   />
                   {/* Ícone de banco para DB */}
                   {node.kind === 'db' && (
@@ -1559,18 +1546,18 @@ export const ArchitectureDiagram: React.FC = () => {
                       cy={node.y + 15}
                       rx="8"
                       ry="3.5"
-                      fill="#FFFFFF"
-                      stroke="#1A1A2E"
-                      strokeWidth="1.4"
+                      fill="rgba(255,255,255,0.12)"
+                      stroke="rgba(255,255,255,0.35)"
+                      strokeWidth="1.2"
                     />
                   )}
                   <text
                     x={node.x + 16}
                     y={node.y + (node.h > 70 ? 31 : 27)}
-                    fill="#1A1A2E"
+                    fill="#F3F4F6"
                     fontSize="11.5"
                     fontWeight="800"
-                    fontFamily="Bricolage Grotesque, sans-serif"
+                    fontFamily="Space Grotesk, sans-serif"
                   >
                     {node.label}
                   </text>
@@ -1592,57 +1579,57 @@ export const ArchitectureDiagram: React.FC = () => {
           </g>
         </svg>
       </div>
-      <p className="text-[11px] font-mono text-[#4A4A68] -mt-1">Dica: <b>clique</b> em um bloco para ver a explicação • <b>arraste</b> para mover • segure <kbd className="px-1 py-0.5 border border-[#1A1A2E] rounded bg-white font-bold">Ctrl</kbd> e role o mouse para ampliar/reduzir.</p>
+      <p className="text-[11px] font-mono text-[#A1A7B3] -mt-1">Dica: <b className="text-[#F3F4F6]">clique</b> em um bloco para ver a explicação • <b className="text-[#F3F4F6]">arraste</b> para mover • segure <kbd className="px-1.5 py-0.5 border border-white/[0.16] rounded bg-white/[0.08] text-[#F3F4F6] font-bold">Ctrl</kbd> e role o mouse para ampliar/reduzir.</p>
 
       {/* Painel Inspetor do Bloco Selecionado */}
-      <div ref={inspectorRef} className="p-3 sm:p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] space-y-3 scroll-mt-4 ring-2 ring-transparent focus-within:ring-[#FF5A36]/30">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b-2 border-[#1A1A2E]">
+      <div ref={inspectorRef} className="p-3 sm:p-4 rounded-2xl bg-white/[0.045] border border-white/[0.12] space-y-3 scroll-mt-4 focus-within:ring-2 focus-within:ring-white/20">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-2.5 border-b border-white/[0.1]">
           <div className="flex items-center gap-2.5 flex-wrap min-w-0">
             <span
-              className={`px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-bold ${
+              className={`px-2.5 py-1 rounded-lg border text-[11px] font-bold ${
                 LAYER_META[selectedNode.layer].badgeBg
               }`}
             >
               {LAYER_META[selectedNode.layer].name}
             </span>
             <div className="flex items-center gap-2 flex-wrap">
-              <h4 className="text-sm font-black font-title text-[#1A1A2E]">{selectedNode.label}</h4>
-              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#ECFDF3] border border-[#12B76A] text-[10px] font-bold text-[#027A48]"><Info className="w-3 h-3" /> Explicação</span>
+              <h4 className="text-sm font-bold font-title text-[#F3F4F6]">{selectedNode.label}</h4>
+              <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#22C55E]/15 border border-[#22C55E]/35 text-[10px] font-bold text-[#6EE7B7]"><Info className="w-3 h-3" /> Explicação</span>
             </div>
-            <code className="px-2 py-0.5 rounded bg-[#FFF7E8] border border-[#1A1A2E] text-[11px] font-mono font-bold text-[#1A1A2E] break-all">
+            <code className="px-2 py-0.5 rounded-lg bg-white/[0.08] border border-white/[0.12] text-[11px] font-mono font-bold text-[#F3F4F6] break-all">
               {selectedNode.file}
             </code>
           </div>
           {selectedNode.protocols && (
-            <span className="text-[11px] font-mono font-bold text-[#026AA2] bg-[#E0F4FE] border border-[#1A1A2E] px-2 py-0.5 rounded self-start sm:self-auto shrink-0">
+            <span className="text-[11px] font-mono font-bold text-[#7DD3FC] bg-[#38BDF8]/15 border border-[#38BDF8]/30 px-2 py-0.5 rounded-lg self-start sm:self-auto shrink-0">
               {selectedNode.protocols}
             </span>
           )}
         </div>
 
-        <p className="text-xs text-[#1A1A2E] font-medium leading-relaxed flex items-start gap-2">
-          <Info className="w-4 h-4 text-[#00A6FB] shrink-0 mt-0.5" />
+        <p className="text-xs text-[#D1D5DB] font-medium leading-relaxed flex items-start gap-2">
+          <Info className="w-4 h-4 text-[#7DD3FC] shrink-0 mt-0.5" />
           <span>{selectedNode.summary}</span>
         </p>
 
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
-          <div className="p-3 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] space-y-1.5">
-            <span className="font-bold uppercase tracking-wider text-[10px] text-[#4A4A68] block">
+          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-1.5">
+            <span className="font-bold uppercase tracking-wider text-[10px] text-[#9CA3AF] block">
               Responsabilidades no código
             </span>
-            <ul className="list-disc pl-4 space-y-1 text-[#1A1A2E]">
+            <ul className="list-disc pl-4 space-y-1 text-[#D1D5DB]">
               {selectedNode.details.map((detail, idx) => (
                 <li key={idx}>{detail}</li>
               ))}
             </ul>
           </div>
 
-          <div className="p-3 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] space-y-1.5">
-            <span className="font-bold uppercase tracking-wider text-[10px] text-[#4A4A68] block">
+          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-1.5">
+            <span className="font-bold uppercase tracking-wider text-[10px] text-[#9CA3AF] block">
               Recebe de ({connectedEdges.incoming.length})
             </span>
             {connectedEdges.incoming.length === 0 ? (
-              <p className="text-[#4A4A68] italic">Ponto inicial do fluxo.</p>
+              <p className="text-[#9CA3AF] italic">Ponto inicial do fluxo.</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {connectedEdges.incoming.map((edge) => {
@@ -1653,11 +1640,11 @@ export const ArchitectureDiagram: React.FC = () => {
                       key={edge.id}
                       type="button"
                       onClick={() => setSelectedNodeId(source.id)}
-                      className="min-h-[36px] px-2 py-1 rounded bg-white border border-[#1A1A2E] hover:bg-[#FFC857]/40 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                      className="min-h-[36px] px-2.5 py-1 rounded-lg bg-white/[0.08] border border-white/[0.14] hover:bg-white/[0.15] text-[#F3F4F6] font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
                     >
                       <span>{source.label}</span>
                       {edge.label && (
-                        <span className="font-mono text-[10px] text-[#4A4A68]">
+                        <span className="font-mono text-[10px] text-[#9CA3AF]">
                           ({edge.label})
                         </span>
                       )}
@@ -1668,12 +1655,12 @@ export const ArchitectureDiagram: React.FC = () => {
             )}
           </div>
 
-          <div className="p-3 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] space-y-1.5">
-            <span className="font-bold uppercase tracking-wider text-[10px] text-[#4A4A68] block">
+          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-1.5">
+            <span className="font-bold uppercase tracking-wider text-[10px] text-[#9CA3AF] block">
               Envia / aciona ({connectedEdges.outgoing.length})
             </span>
             {connectedEdges.outgoing.length === 0 ? (
-              <p className="text-[#4A4A68] italic">Camada final de execução / persistência.</p>
+              <p className="text-[#9CA3AF] italic">Camada final de execução / persistência.</p>
             ) : (
               <div className="flex flex-wrap gap-1.5">
                 {connectedEdges.outgoing.map((edge) => {
@@ -1684,12 +1671,12 @@ export const ArchitectureDiagram: React.FC = () => {
                       key={edge.id}
                       type="button"
                       onClick={() => setSelectedNodeId(target.id)}
-                      className="min-h-[36px] px-2 py-1 rounded bg-white border border-[#1A1A2E] hover:bg-[#00A6FB]/20 font-bold text-[11px] flex items-center gap-1 cursor-pointer"
+                      className="min-h-[36px] px-2.5 py-1 rounded-lg bg-white/[0.08] border border-white/[0.14] hover:bg-white/[0.15] text-[#F3F4F6] font-bold text-[11px] flex items-center gap-1 cursor-pointer transition-colors"
                     >
-                      <ArrowRight className="w-3 h-3 text-[#FF5A36]" />
+                      <ArrowRight className="w-3 h-3 text-[#7DD3FC]" />
                       <span>{target.label}</span>
                       {edge.label && (
-                        <span className="font-mono text-[10px] text-[#4A4A68]">
+                        <span className="font-mono text-[10px] text-[#9CA3AF]">
                           ({edge.label})
                         </span>
                       )}
@@ -1703,8 +1690,8 @@ export const ArchitectureDiagram: React.FC = () => {
       </div>
 
       {/* Código Mermaid atualizado (colapsável) */}
-      <details className="text-xs rounded-xl bg-white border-2 border-[#1A1A2E] p-3">
-        <summary className="cursor-pointer font-bold text-[#1A1A2E] flex items-center justify-between gap-2">
+      <details className="text-xs rounded-2xl bg-white/[0.045] border border-white/[0.12] p-3">
+        <summary className="cursor-pointer font-bold text-[#F3F4F6] flex items-center justify-between gap-2">
           <span>Código Mermaid atualizado (baseado no repositório real)</span>
         </summary>
         <div className="mt-3 space-y-2">
@@ -1712,11 +1699,11 @@ export const ArchitectureDiagram: React.FC = () => {
             <button
               type="button"
               onClick={handleCopyMermaid}
-              className="min-h-[36px] flex items-center gap-1.5 px-2.5 py-1 rounded-md text-xs font-mono font-bold bg-[#FF5A36] text-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#E04522] cursor-pointer"
+              className="min-h-[36px] flex items-center gap-1.5 px-3 py-1 rounded-xl text-xs font-mono font-bold bg-white/[0.16] text-white border border-white/[0.24] hover:bg-white/[0.24] transition-colors cursor-pointer"
             >
               {copiedMermaid ? (
                 <>
-                  <Check className="w-3.5 h-3.5" />
+                  <Check className="w-3.5 h-3.5 text-[#6EE7B7]" />
                   <span>Copiado</span>
                 </>
               ) : (
@@ -1727,7 +1714,7 @@ export const ArchitectureDiagram: React.FC = () => {
               )}
             </button>
           </div>
-          <pre className="p-3 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] overflow-x-auto text-[11px] font-mono whitespace-pre">
+          <pre className="p-3 rounded-xl bg-[#0D0F13]/90 border border-white/[0.1] text-[#D1D5DB] overflow-x-auto text-[11px] font-mono whitespace-pre">
             {MERMAID_SOURCE}
           </pre>
         </div>

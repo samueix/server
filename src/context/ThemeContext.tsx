@@ -1,8 +1,6 @@
-import React, { createContext, useContext, useEffect, useState, useCallback } from 'react';
+import React, { createContext, useContext, useEffect, useCallback } from 'react';
 
-export type ThemeMode = 'classic' | 'liquid-glass';
-
-const THEME_STORAGE_KEY = 'sp_theme';
+export type ThemeMode = 'liquid-glass';
 
 interface ThemeContextValue {
   theme: ThemeMode;
@@ -12,64 +10,34 @@ interface ThemeContextValue {
 }
 
 const ThemeContext = createContext<ThemeContextValue>({
-  theme: 'classic',
-  isGlass: false,
+  theme: 'liquid-glass',
+  isGlass: true,
   setTheme: () => {},
   toggleTheme: () => {},
 });
 
-function readStoredTheme(): ThemeMode {
-  try {
-    const saved = localStorage.getItem(THEME_STORAGE_KEY);
-    if (saved === 'liquid-glass' || saved === 'classic') {
-      return saved;
-    }
-  } catch {
-    // ignore storage failures
-  }
-  return 'classic';
-}
-
 export const ThemeProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
-  const [theme, setThemeState] = useState<ThemeMode>(() => readStoredTheme());
-
-  const applyThemeToDom = useCallback((mode: ThemeMode) => {
+  useEffect(() => {
     const root = document.documentElement;
     const body = document.body;
-
-    if (mode === 'liquid-glass') {
-      root.classList.add('theme-liquid-glass');
-      root.setAttribute('data-theme', 'liquid-glass');
-      body.classList.add('theme-liquid-glass');
-    } else {
-      root.classList.remove('theme-liquid-glass');
-      root.setAttribute('data-theme', 'classic');
-      body.classList.remove('theme-liquid-glass');
-    }
-  }, []);
-
-  useEffect(() => {
-    applyThemeToDom(theme);
+    root.classList.add('theme-liquid-glass', 'dark');
+    root.setAttribute('data-theme', 'liquid-glass');
+    body.classList.add('theme-liquid-glass');
     try {
-      localStorage.setItem(THEME_STORAGE_KEY, theme);
+      localStorage.setItem('sp_theme', 'liquid-glass');
     } catch {
       // ignore storage failures
     }
-  }, [theme, applyThemeToDom]);
-
-  const setTheme = useCallback((mode: ThemeMode) => {
-    setThemeState(mode);
   }, []);
 
-  const toggleTheme = useCallback(() => {
-    setThemeState((prev) => (prev === 'classic' ? 'liquid-glass' : 'classic'));
-  }, []);
+  const setTheme = useCallback((_mode: ThemeMode) => {}, []);
+  const toggleTheme = useCallback(() => {}, []);
 
   return (
     <ThemeContext.Provider
       value={{
-        theme,
-        isGlass: theme === 'liquid-glass',
+        theme: 'liquid-glass',
+        isGlass: true,
         setTheme,
         toggleTheme,
       }}

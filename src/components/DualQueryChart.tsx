@@ -319,21 +319,21 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
 
   return (
     <div className="w-full flex flex-col font-sans select-none">
-      <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono mb-2.5 pb-2.5 border-b-2 glass:border-b border-[#1A1A2E]/20 glass:border-white/[0.1]">
+      <div className="flex flex-wrap items-center justify-between gap-2.5 text-xs font-mono mb-2.5 pb-2.5 border-b border-white/[0.1]">
         <div className="flex items-center gap-x-4 gap-y-1.5 flex-wrap">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-1 rounded-sm bg-[#12B76A] glass:bg-[#34D399]" />
-            <span className="text-[#12B76A] glass:text-[#34D399] font-bold">Permitidas</span>
-            <span className="text-xs text-[#4A4A68] glass:text-[#A1A7B3] tabular-nums font-semibold">
+            <span className="w-3 h-1 rounded-sm bg-[#34D399]" />
+            <span className="text-[#34D399] font-bold">Permitidas</span>
+            <span className="text-xs text-[#A1A7B3] tabular-nums font-semibold">
               {hoverAllowed !== null
                 ? `(${hoverAllowed.toLocaleString('pt-BR')})`
                 : `(soma: ${statsAllowed.sum.toLocaleString('pt-BR')} | pico: ${statsAllowed.max.toLocaleString('pt-BR')})`}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-1 rounded-sm bg-[#F04438] glass:bg-[#F87171]" />
-            <span className="text-[#F04438] glass:text-[#F87171] font-bold">Bloqueadas</span>
-            <span className="text-xs text-[#4A4A68] glass:text-[#A1A7B3] tabular-nums font-semibold">
+            <span className="w-3 h-1 rounded-sm bg-[#F87171]" />
+            <span className="text-[#F87171] font-bold">Bloqueadas</span>
+            <span className="text-xs text-[#A1A7B3] tabular-nums font-semibold">
               {hoverBlocked !== null
                 ? `(${hoverBlocked.toLocaleString('pt-BR')})`
                 : `(soma: ${statsBlocked.sum.toLocaleString('pt-BR')} | pico: ${statsBlocked.max.toLocaleString('pt-BR')})`}
@@ -353,10 +353,10 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
                 key={p.label}
                 type="button"
                 onClick={() => applyPreset(p.ms)}
-                className={`px-2 py-0.5 rounded glass:rounded-full border text-[11px] font-mono font-bold transition cursor-pointer ${
+                className={`px-2.5 py-0.5 rounded-full border text-[11px] font-mono font-bold transition-colors cursor-pointer ${
                   activePresetMs === p.ms
-                    ? 'bg-[#1A1A2E] glass:bg-white/[0.2] text-white border-[#1A1A2E] glass:border-white/[0.32]'
-                    : 'bg-[#FFF7E8] glass:bg-white/[0.05] text-[#4A4A68] glass:text-[#A1A7B3] border-[#1A1A2E]/40 glass:border-white/[0.12] hover:border-[#1A1A2E] glass:hover:border-white/[0.25] hover:text-[#1A1A2E] glass:hover:text-white'
+                    ? 'bg-white/[0.2] text-white border-white/[0.32]'
+                    : 'bg-white/[0.05] text-[#A1A7B3] border-white/[0.12] hover:border-white/[0.25] hover:text-white'
                 }`}
               >
                 {p.label}
@@ -365,21 +365,21 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
           </div>
 
           {hoverTimeInfo ? (
-            <span className="text-[#1A1A2E] glass:text-[#F3F4F6] bg-white glass:bg-white/[0.1] px-2.5 py-1 rounded-md glass:rounded-full border-2 glass:border border-[#1A1A2E] glass:border-white/[0.18] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[1.5px_1.5px_0px_#1A1A2E] glass:shadow-none max-w-[260px] truncate">
-              <Clock className="w-3.5 h-3.5 text-[#FF5A36] glass:text-[#E5E7EB] shrink-0" />
+            <span className="text-[#F3F4F6] bg-white/[0.1] px-2.5 py-1 rounded-full border border-white/[0.18] text-[11px] font-mono font-bold flex items-center gap-1 max-w-[260px] truncate">
+              <Clock className="w-3.5 h-3.5 text-[#E5E7EB] shrink-0" />
               <span className="truncate">{hoverTimeInfo.hourFormatted}</span>
             </span>
           ) : (
-            <span className="flex items-center gap-1 text-[#4A4A68] glass:text-[#A1A7B3] text-[11px] font-mono font-semibold">
-              <Activity className="w-3.5 h-3.5 text-[#12B76A] glass:text-[#34D399] shrink-0" />
+            <span className="flex items-center gap-1 text-[#A1A7B3] text-[11px] font-mono font-semibold">
+              <Activity className="w-3.5 h-3.5 text-[#34D399] shrink-0" />
               <span className="truncate max-w-[210px] sm:max-w-[360px]">{rangeLabel}</span>
             </span>
           )}
         </div>
       </div>
 
-      {/* Wrapper com borda separada para que containerRef tenha exatamente `height` px sem distorcer coordenadas */}
-      <div className="w-full rounded-lg glass:rounded-xl bg-[#FFF7E8]/70 glass:bg-white/[0.03] border-2 glass:border border-[#1A1A2E] glass:border-white/[0.12] shadow-[2px_2px_0px_#1A1A2E] glass:shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden">
+      {/* Wrapper com borda separada para que containerRef tenha exatamente height px sem distorcer coordenadas */}
+      <div className="w-full rounded-xl bg-white/[0.03] border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.08)] overflow-hidden">
         <div
           ref={containerRef}
           onMouseMove={handleMouseMove}
@@ -387,18 +387,18 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
           onTouchStart={handleTouchMove}
           onTouchMove={handleTouchMove}
           onTouchEnd={handleMouseLeave}
-          className="w-full relative overflow-hidden cursor-crosshair touch-pan-y text-[#1A1A2E] glass:text-white"
+          className="w-full relative overflow-hidden cursor-crosshair touch-pan-y text-white"
           style={{ height: `${height}px` }}
         >
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full block" preserveAspectRatio="none">
             <defs>
               <linearGradient id={gradAllowedId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#12B76A" stopOpacity="0.24" />
-                <stop offset="100%" stopColor="#12B76A" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#34D399" stopOpacity="0.22" />
+                <stop offset="100%" stopColor="#34D399" stopOpacity="0.02" />
               </linearGradient>
               <linearGradient id={gradBlockedId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F04438" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#F04438" stopOpacity="0.02" />
+                <stop offset="0%" stopColor="#F87171" stopOpacity="0.20" />
+                <stop offset="100%" stopColor="#F87171" stopOpacity="0.02" />
               </linearGradient>
             </defs>
 
@@ -410,13 +410,13 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
 
             {allowedPath && <path d={`${allowedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill={`url(#${gradAllowedId})`} stroke="none" />}
             {blockedPath && <path d={`${blockedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill={`url(#${gradBlockedId})`} stroke="none" />}
-            {blockedPath && <path d={blockedPath} fill="none" stroke="#F04438" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
-            {allowedPath && <path d={allowedPath} fill="none" stroke="#12B76A" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+            {blockedPath && <path d={blockedPath} fill="none" stroke="#F87171" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+            {allowedPath && <path d={allowedPath} fill="none" stroke="#34D399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
           </svg>
 
           {length === 0 && (
             <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span className="text-xs font-mono text-[#717188] glass:text-[#A1A7B3] px-3 py-1 rounded-full bg-white/80 glass:bg-white/[0.06] border border-[#1A1A2E]/20 glass:border-white/[0.1]">
+              <span className="text-xs font-mono text-[#A1A7B3] px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.1]">
                 Aguardando pontos de histórico DNS...
               </span>
             </div>
@@ -425,62 +425,62 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
           {hoverIndex !== null && length > 0 && (
             <>
               <div
-                className="absolute top-0 bottom-0 w-0 border-l border-dashed border-[#1A1A2E]/70 glass:border-white/45 pointer-events-none"
+                className="absolute top-0 bottom-0 w-0 border-l border-dashed border-white/45 pointer-events-none"
                 style={{ left: `${hoverXPercent}%` }}
               />
               {hoverAllowedYPercent !== null && (
                 <div
-                  className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#12B76A] glass:bg-[#34D399] border-2 border-[#1A1A2E] glass:border-[#111317] pointer-events-none"
+                  className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#34D399] border-2 border-[#111317] pointer-events-none"
                   style={{ left: `${hoverXPercent}%`, top: `${hoverAllowedYPercent}%` }}
                 />
               )}
               {hoverBlockedYPercent !== null && (
                 <div
-                  className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#F04438] glass:bg-[#F87171] border-2 border-[#1A1A2E] glass:border-[#111317] pointer-events-none"
+                  className="absolute w-2.5 h-2.5 -ml-[5px] -mt-[5px] rounded-full bg-[#F87171] border-2 border-[#111317] pointer-events-none"
                   style={{ left: `${hoverXPercent}%`, top: `${hoverBlockedYPercent}%` }}
                 />
               )}
             </>
           )}
 
-          {/* Rótulos do eixo Y posicionados fora da faixa traçada (acima de gridY(0) e abaixo de baseLineY) */}
-          <div className="absolute right-2 top-0.5 px-1.5 py-0.2 rounded bg-[#FFF7E8]/90 glass:bg-[#16181D]/85 text-[10px] font-mono font-bold text-[#4A4A68] glass:text-[#D1D5DB] pointer-events-none tabular-nums">
+          {/* Rótulos do eixo Y posicionados fora da faixa traçada */}
+          <div className="absolute right-2 top-0.5 px-1.5 py-0.2 rounded bg-[#16181D]/85 text-[10px] font-mono font-bold text-[#D1D5DB] pointer-events-none tabular-nums">
             {maxVal.toLocaleString('pt-BR')}
           </div>
           <div
-            className="absolute right-2 -translate-y-1/2 px-1.5 py-0.2 rounded bg-[#FFF7E8]/80 glass:bg-[#16181D]/75 text-[10px] font-mono font-medium text-[#717188] glass:text-[#9CA3AF] pointer-events-none tabular-nums"
+            className="absolute right-2 -translate-y-1/2 px-1.5 py-0.2 rounded bg-[#16181D]/75 text-[10px] font-mono font-medium text-[#9CA3AF] pointer-events-none tabular-nums"
             style={{ top: `${gridY(0.5)}px` }}
           >
             {Math.round(maxVal / 2).toLocaleString('pt-BR')}
           </div>
-          <div className="absolute right-2 bottom-1 px-1.5 py-0.2 rounded bg-[#FFF7E8]/90 glass:bg-[#16181D]/85 text-[10px] font-mono font-bold text-[#4A4A68] glass:text-[#D1D5DB] pointer-events-none tabular-nums">
+          <div className="absolute right-2 bottom-1 px-1.5 py-0.2 rounded bg-[#16181D]/85 text-[10px] font-mono font-bold text-[#D1D5DB] pointer-events-none tabular-nums">
             0
           </div>
 
           {hoverIndex !== null && hoverTimeInfo && (
             <div
-              className="absolute pointer-events-none z-20 top-2 transition-all duration-75"
+              className="absolute pointer-events-none z-20 top-2 transition-transform duration-75"
               style={{
                 left: `${hoverXPercent}%`,
                 transform: hoverXPercent < 20 ? 'translateX(8px)' : hoverXPercent > 80 ? 'translateX(calc(-100% - 8px))' : 'translateX(-50%)'
               }}
             >
-              <div className="bg-white glass:bg-[#181B21]/92 glass:backdrop-blur-2xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.16] rounded-lg glass:rounded-xl p-2.5 shadow-[4px_4px_0px_#1A1A2E] glass:shadow-[0_14px_34px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] text-xs font-mono min-w-[180px] sm:min-w-[210px]">
-                <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b-2 glass:border-b border-[#1A1A2E] glass:border-white/[0.12]">
-                  <span className="font-bold text-[#1A1A2E] glass:text-[#F3F4F6] capitalize">{hoverTimeInfo.hourFormatted}</span>
+              <div className="bg-[#181B21]/95 backdrop-blur-md border border-white/[0.16] rounded-xl p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.16)] text-xs font-mono min-w-[180px] sm:min-w-[210px]">
+                <div className="flex items-center justify-between gap-2 pb-1.5 mb-1.5 border-b border-white/[0.12]">
+                  <span className="font-bold text-[#F3F4F6] capitalize">{hoverTimeInfo.hourFormatted}</span>
                 </div>
                 <div className="space-y-1">
-                  <div className="flex items-center justify-between text-[#12B76A] glass:text-[#34D399] tabular-nums font-semibold">
-                    <span className="text-[#4A4A68] glass:text-[#A1A7B3]">Permitidas:</span>
+                  <div className="flex items-center justify-between text-[#34D399] tabular-nums font-semibold">
+                    <span className="text-[#A1A7B3]">Permitidas:</span>
                     <span>{hoverAllowed?.toLocaleString('pt-BR')}</span>
                   </div>
-                  <div className="flex items-center justify-between text-[#F04438] glass:text-[#F87171] tabular-nums font-semibold">
-                    <span className="text-[#4A4A68] glass:text-[#A1A7B3]">Bloqueadas:</span>
+                  <div className="flex items-center justify-between text-[#F87171] tabular-nums font-semibold">
+                    <span className="text-[#A1A7B3]">Bloqueadas:</span>
                     <span>{hoverBlocked?.toLocaleString('pt-BR')}</span>
                   </div>
-                  <div className="flex items-center justify-between pt-1 border-t border-[#1A1A2E]/20 glass:border-white/[0.1] text-[11px] text-[#4A4A68] glass:text-[#A1A7B3] tabular-nums font-semibold">
-                    <span>Total: <strong className="text-[#1A1A2E] glass:text-[#F3F4F6]">{hoverTotal?.toLocaleString('pt-BR')}</strong></span>
-                    <span className="text-[#F04438] glass:text-[#F87171]">{hoverBlockedPercent}%</span>
+                  <div className="flex items-center justify-between pt-1 border-t border-white/[0.1] text-[11px] text-[#A1A7B3] tabular-nums font-semibold">
+                    <span>Total: <strong className="text-[#F3F4F6]">{hoverTotal?.toLocaleString('pt-BR')}</strong></span>
+                    <span className="text-[#F87171]">{hoverBlockedPercent}%</span>
                   </div>
                 </div>
               </div>
@@ -489,30 +489,30 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
         </div>
       </div>
 
-      <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono font-medium text-[#4A4A68] glass:text-[#A1A7B3] mt-1.5 px-1 gap-1 tabular-nums">
+      <div className="flex items-center justify-between text-[10px] sm:text-[11px] font-mono font-medium text-[#A1A7B3] mt-1.5 px-1 gap-1 tabular-nums">
         {timeLabels.map((tl, i) => (
           <span
             key={i}
-            className={`truncate ${hoverIndex !== null && Math.abs(hoverXPercent / 100 - tl.pct) < 0.12 ? 'text-[#1A1A2E] glass:text-white font-bold' : ''} ${i === 1 || i === 3 ? 'hidden sm:inline' : ''}`}
+            className={`truncate ${hoverIndex !== null && Math.abs(hoverXPercent / 100 - tl.pct) < 0.12 ? 'text-white font-bold' : ''} ${i === 1 || i === 3 ? 'hidden sm:inline' : ''}`}
           >
             {tl.label}
           </span>
         ))}
       </div>
 
-      <div className="mt-3 pt-3 border-t-2 glass:border-t border-[#1A1A2E]/10 glass:border-white/[0.1]">
-        <div className="flex items-center justify-between flex-wrap gap-1 text-[11px] font-mono font-bold text-[#4A4A68] glass:text-[#A1A7B3] mb-1.5">
+      <div className="mt-3 pt-3 border-t border-white/[0.1]">
+        <div className="flex items-center justify-between flex-wrap gap-1 text-[11px] font-mono font-bold text-[#A1A7B3] mb-1.5">
           <span>Janela de tempo ({resLabel})</span>
-          <span className="text-[#1A1A2E] glass:text-[#F3F4F6] tabular-nums">{fmtFull(windowStart)} — {fmtFull(windowEnd)}</span>
+          <span className="text-[#F3F4F6] tabular-nums">{fmtFull(windowStart)} — {fmtFull(windowEnd)}</span>
         </div>
-        <div ref={sliderRef} className="relative h-8 rounded-md glass:rounded-full border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] bg-[#FFF7E8] glass:bg-white/[0.04] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-none overflow-hidden touch-none">
-          <div className="absolute inset-y-0 bg-[#1A1A2E]/5 glass:bg-black/30" style={{ left: 0, width: `${leftPct}%` }} />
-          <div className="absolute inset-y-0 bg-[#1A1A2E]/5 glass:bg-black/30" style={{ left: `${rightPct}%`, right: 0 }} />
-          <div className="absolute top-1/2 h-2.5 -mt-[5px] rounded-full bg-[#FF5A36]/25 glass:bg-white/[0.2] border border-[#FF5A36]/60 glass:border-white/[0.35] cursor-grab active:cursor-grabbing" style={{ left: `${leftPct}%`, width: `${Math.max(1, rightPct - leftPct)}%` }} onPointerDown={onSliderPointerDown('pan')} title="Arraste para mover a janela" />
-          <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-[#FF5A36] glass:bg-white border-2 border-[#1A1A2E] glass:border-[#1A1D22] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${leftPct}%` }} onPointerDown={onSliderPointerDown('start')} title="Início" />
-          <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-[#FF5A36] glass:bg-white border-2 border-[#1A1A2E] glass:border-[#1A1D22] shadow-[1px_1px_0px_#1A1A2E] glass:shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${rightPct}%` }} onPointerDown={onSliderPointerDown('end')} title="Fim" />
+        <div ref={sliderRef} className="relative h-8 rounded-full border border-white/[0.14] bg-white/[0.04] overflow-hidden touch-none">
+          <div className="absolute inset-y-0 bg-black/35" style={{ left: 0, width: `${leftPct}%` }} />
+          <div className="absolute inset-y-0 bg-black/35" style={{ left: `${rightPct}%`, right: 0 }} />
+          <div className="absolute top-1/2 h-2.5 -mt-[5px] rounded-full bg-white/[0.2] border border-white/[0.35] cursor-grab active:cursor-grabbing" style={{ left: `${leftPct}%`, width: `${Math.max(1, rightPct - leftPct)}%` }} onPointerDown={onSliderPointerDown('pan')} title="Arraste para mover a janela" />
+          <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-white border-2 border-[#1A1D22] shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${leftPct}%` }} onPointerDown={onSliderPointerDown('start')} title="Início" />
+          <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-white border-2 border-[#1A1D22] shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${rightPct}%` }} onPointerDown={onSliderPointerDown('end')} title="Fim" />
         </div>
-        <div className="flex justify-between text-[10px] font-mono text-[#4A4A68] glass:text-[#9CA3AF] mt-1 tabular-nums">
+        <div className="flex justify-between text-[10px] font-mono text-[#9CA3AF] mt-1 tabular-nums">
           <span>{fmtFull(sliderMin)}</span>
           <span>{fmtFull(nowTs)}</span>
         </div>

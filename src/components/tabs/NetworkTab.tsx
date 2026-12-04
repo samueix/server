@@ -58,10 +58,8 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
   const [clientSort, setClientSort] = useState<ClientSortField>('ip');
   const [clientSortAsc, setClientSortAsc] = useState<boolean>(true);
 
-  // AdGuard clients extras
   const [adguardClients, setAdguardClients] = useState<ActiveNetworkClient[]>([]);
 
-  // Wi-Fi
   const [wifiInfo, setWifiInfo] = useState<WifiInfoResponse | null>(null);
   const [wifiLoading, setWifiLoading] = useState(false);
   const [wifiMsg, setWifiMsg] = useState<string | null>(null);
@@ -70,7 +68,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
   const [wifiBusy, setWifiBusy] = useState(false);
   const [wifiConfirmOpen, setWifiConfirmOpen] = useState(false);
 
-  // Cache de fabricantes de MAC resolvidos automaticamente via API pública (api.macvendors.com)
   const [vendorMap, setVendorMap] = useState<Record<string, { vendor: string; isRandomized: boolean; status: 'loading' | 'found' | 'not_found' }>>({
     '1CEF03': { vendor: 'Guangzhou V-SOLUTION (Roteador/ONU)', isRandomized: false, status: 'found' },
     'D03957': { vendor: 'Liteon Technology Corp.', isRandomized: false, status: 'found' },
@@ -83,7 +80,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
     '641666': { vendor: 'Intel Corporate', isRandomized: false, status: 'found' }
   });
 
-  // Tenta sincronizar clientes conhecidos do AdGuard Home de forma limpa (sem criar chaves como 'count', 'ip', etc.)
   useEffect(() => {
     let isMounted = true;
     const fetchAdguardClients = async () => {
@@ -95,7 +91,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         if (Array.isArray(stats.top_clients)) {
           stats.top_clients.forEach((c: any, idx: number) => {
             if (typeof c === 'object' && c !== null) {
-              // Caso 1: objeto estruturado { ip: "192.168.100.x", count: 17 }
               if (c.ip && typeof c.ip === 'string') {
                 const ipStr = c.ip.trim();
                 const ipMatch = ipStr.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/);
@@ -112,9 +107,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                   interface: undefined
                 });
               } else {
-                // Caso 2: dicionário chave-valor { "192.168.100.x": 17 }
                 for (const [key, count] of Object.entries(c)) {
-                  // Descarta propriedades reservadas de metadados
                   if (['count', 'ip', 'percentage', 'name'].includes(key.toLowerCase())) continue;
 
                   const ipMatch = key.match(/(\d{1,3}\.\d{1,3}\.\d{1,3}\.\d{1,3})/);
@@ -139,7 +132,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         }
         if (isMounted) setAdguardClients(clients);
       } catch {
-        // Silencioso se AdGuard estiver inacessível
       }
     };
 
@@ -188,7 +180,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
   const netDownHistory = useMemo(() => history.map(h => h.netDown || 0), [history]);
   const netUpHistory = useMemo(() => history.map(h => h.netUp || 0), [history]);
 
-  // IPs dinâmicos do servidor
   const serverIpv4 = network?.primaryIp || interfaces.find(i => i.status === 'UP' && i.ipv4 && i.ipv4 !== '127.0.0.1')?.ipv4 || '';
   const serverIpv6 = network?.primaryIpv6 || (interfaces.find(i => i.ipv6)?.ipv6) || '';
   const sshIpv4Command = serverIpv4 ? `ssh ${SSH_USER}@${serverIpv4}` : '';
@@ -225,21 +216,17 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
     return num.toLocaleString();
   };
 
-  // Consolidação de Clientes Ativos reais (ARP / AdGuard)
   const combinedClients = useMemo(() => {
     const map = new Map<string, ActiveNetworkClient>();
 
-    // 1. Clientes do sistema (ARP)
     if (Array.isArray(network?.activeClients)) {
       network.activeClients.forEach(c => {
         const ip = c.ipv4 || c.id;
-        // Filtra chaves espúrias
         if (['count', 'ip', 'percentage'].includes(ip.toLowerCase())) return;
         map.set(ip, { ...c });
       });
     }
 
-    // 2. Clientes do AdGuard Home (agrega dados de tráfego/consultas e nome se descoberto)
     adguardClients.forEach(ac => {
       const ip = ac.ipv4 || ac.id;
       if (['count', 'ip', 'percentage'].includes(ip.toLowerCase())) return;
@@ -256,7 +243,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
     return Array.from(map.values());
   }, [network?.activeClients, adguardClients]);
 
-  // Consulta automática via API externa (api.macvendors.com) para descobrir fabricante de qualquer MAC na rede
   useEffect(() => {
     const macsToResolve: string[] = [];
 
@@ -268,10 +254,8 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       if (cleanMac.length < 6) return;
       const oui = cleanMac.slice(0, 6);
 
-      // Se já está no mapa, pula
       if (vendorMap[oui]) return;
 
-      // Detecta se é MAC Privado/Aleatório (Locally Administered Bit 1 = 1)
       const firstByte = parseInt(cleanMac.slice(0, 2), 16);
       if (firstByte & 0x02) {
         setVendorMap(prev => ({
@@ -333,7 +317,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
           }
         } catch {
           if (isCancelled) break;
-          // Erro ou offline
           setVendorMap(prev => ({
             ...prev,
             [oui]: {
@@ -344,7 +327,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
           }));
         }
 
-        // Aguarda 1.1s entre chamadas para respeitar o limite de 1 req/s da API externa
         await new Promise(r => setTimeout(r, 1100));
       }
     };
@@ -356,7 +338,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
     };
   }, [combinedClients]);
 
-  // Filtragem e ordenação da tabela de clientes, enriquecida com fabricante automático
   const filteredClients = useMemo(() => {
     let list = combinedClients.map(c => {
       const cleanMac = (c.mac || '').replace(/[^0-9A-Fa-f]/g, '').toUpperCase();
@@ -366,7 +347,6 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
       const resolved = vendorMap[oui];
 
-      // Determina Fabricante real
       let resolvedFab = c.fabricante;
       if (!resolvedFab || resolvedFab === 'Não disponível') {
         if (resolved) {
@@ -380,11 +360,9 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         }
       }
 
-      // Determina Nome amigável do dispositivo
       let resolvedNome = c.nome || c.hostname;
       if (!resolvedNome || resolvedNome === 'Não disponível') {
         if (resolved?.vendor && !resolved.isRandomized) {
-          // Ex: "Guangzhou V-SOLUTION" -> "Dispositivo Guangzhou"
           const shortName = resolved.vendor.split(' ')[0].replace(/[,.]/g, '');
           resolvedNome = `Dispositivo ${shortName}`;
         } else if (isRandom || resolved?.isRandomized) {
@@ -448,29 +426,29 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
   }, [combinedClients, vendorMap, clientFilter, clientSearch, clientSort, clientSortAsc]);
 
   return (
-    <div className="space-y-4 font-sans text-[#1A1A2E]">
+    <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Endereçamento atual do servidor */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Globe className="w-4 h-4 text-[#FF5A36]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
+              <Globe className="w-4 h-4 text-[#E5E7EB]" />
             </div>
             <div>
-              <h2 className="text-sm font-bold font-title text-[#1A1A2E]">Endereçamento de rede</h2>
-              <span className="text-xs text-[#4A4A68] font-medium">Conexão dual-stack IPv4 e IPv6</span>
+              <h2 className="text-sm font-bold font-title text-white">Endereçamento de rede</h2>
+              <span className="text-xs text-[#A1A7B3] font-medium">Conexão dual-stack IPv4 e IPv6</span>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {isStaleData && (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">
+              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35">
                 Dado em cache / desatualizado
               </span>
             )}
-            <span className="text-[#FF5A36] font-bold font-mono text-[11px] bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]/20" aria-live="polite">
+            <span className="text-[#D1D5DB] font-bold font-mono text-[11px] bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/[0.12]" aria-live="polite">
               Atualizado há {secondsAgo}s
             </span>
-            <span className="text-xs font-mono font-bold text-[#12B76A] bg-[#D1FADF] px-3 py-1 rounded-full border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E]">
+            <span className="text-xs font-mono font-bold text-[#6EE7B7] bg-[#22C55E]/15 px-3 py-1 rounded-full border border-[#22C55E]/35">
               IPv6 dinâmico ativo
             </span>
           </div>
@@ -478,128 +456,128 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
           {/* IPv4 Card */}
-          <div className="p-4 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex flex-col justify-between space-y-2.5">
+          <div className="p-4 rounded-xl bg-white/[0.045] border border-white/[0.1] flex flex-col justify-between space-y-2.5">
             <div className="flex items-center justify-between">
-              <span className="text-xs text-[#4A4A68] font-bold font-sans uppercase tracking-wider">
+              <span className="text-xs text-[#9CA3AF] font-bold font-sans uppercase tracking-wider">
                 IPv4 atual do servidor
               </span>
               <button
                 onClick={() => serverIpv4 && copyToClipboard(serverIpv4, 'ipv4-addr')}
                 disabled={!serverIpv4}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 rounded bg-white text-[#1A1A2E] hover:bg-[#FF5A36] hover:text-white border border-[#1A1A2E] transition disabled:opacity-40 cursor-pointer"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 rounded-xl bg-white/[0.08] text-[#F3F4F6] hover:bg-white/[0.16] border border-white/[0.14] transition-colors disabled:opacity-40 cursor-pointer"
                 title="Copiar IPv4"
               >
-                {copiedKey === 'ipv4-addr' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'ipv4-addr' ? <Check className="w-3.5 h-3.5 text-[#6EE7B7]" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
-            <div className="text-base font-bold text-[#1A1A2E] font-mono select-all tabular-nums break-all">{serverIpv4 || 'Não disponível'}</div>
+            <div className="text-base font-bold text-white font-mono select-all tabular-nums break-all">{serverIpv4 || 'Não disponível'}</div>
             
             {/* Comando SSH IPv4 */}
-            <div className="pt-2 border-t border-[#1A1A2E]/20 flex items-center justify-between gap-2">
-              <code className="text-xs text-[#FF5A36] font-mono font-bold truncate min-w-0">{sshIpv4Command || 'SSH IPv4 indisponível'}</code>
+            <div className="pt-2 border-t border-white/[0.1] flex items-center justify-between gap-2">
+              <code className="text-xs text-[#E5E7EB] font-mono font-bold truncate min-w-0">{sshIpv4Command || 'SSH IPv4 indisponível'}</code>
               <button
                 onClick={() => sshIpv4Command && copyToClipboard(sshIpv4Command, 'ssh-ipv4')}
                 disabled={!sshIpv4Command}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#1A1A2E] hover:text-[#FF5A36] shrink-0 disabled:opacity-40 cursor-pointer"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#A1A7B3] hover:text-white shrink-0 disabled:opacity-40 cursor-pointer transition-colors"
                 title="Copiar comando SSH IPv4"
               >
-                {copiedKey === 'ssh-ipv4' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'ssh-ipv4' ? <Check className="w-3.5 h-3.5 text-[#6EE7B7]" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
 
           {/* IPv6 Card */}
-          <div className="p-4 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex flex-col justify-between space-y-2.5">
+          <div className="p-4 rounded-xl bg-white/[0.045] border border-white/[0.1] flex flex-col justify-between space-y-2.5">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="text-xs text-[#4A4A68] font-bold font-sans uppercase tracking-wider">
+                <span className="text-xs text-[#9CA3AF] font-bold font-sans uppercase tracking-wider">
                   IPv6 atual do servidor
                 </span>
-                <span className="text-[11px] text-[#4A4A68] font-semibold">(dinâmico)</span>
+                <span className="text-[11px] text-[#9CA3AF] font-semibold">(dinâmico)</span>
               </div>
               <button
                 onClick={() => serverIpv6 && copyToClipboard(serverIpv6, 'ipv6-addr')}
                 disabled={!serverIpv6}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 rounded bg-white text-[#1A1A2E] hover:bg-[#FF5A36] hover:text-white border border-[#1A1A2E] transition disabled:opacity-40 cursor-pointer"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center shrink-0 rounded-xl bg-white/[0.08] text-[#F3F4F6] hover:bg-white/[0.16] border border-white/[0.14] transition-colors disabled:opacity-40 cursor-pointer"
                 title="Copiar IPv6"
               >
-                {copiedKey === 'ipv6-addr' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'ipv6-addr' ? <Check className="w-3.5 h-3.5 text-[#6EE7B7]" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
-            <div className="text-xs font-bold text-[#00A6FB] font-mono break-all select-all tabular-nums">{serverIpv6 || 'Não disponível'}</div>
+            <div className="text-xs font-bold text-[#7DD3FC] font-mono break-all select-all tabular-nums">{serverIpv6 || 'Não disponível'}</div>
 
             {/* Comando SSH IPv6 */}
-            <div className="pt-2 border-t border-[#1A1A2E]/20 flex items-center justify-between gap-2">
-              <code className="text-[11px] text-[#00A6FB] font-mono font-bold truncate min-w-0">{sshIpv6Command || 'SSH IPv6 indisponível'}</code>
+            <div className="pt-2 border-t border-white/[0.1] flex items-center justify-between gap-2">
+              <code className="text-[11px] text-[#7DD3FC] font-mono font-bold truncate min-w-0">{sshIpv6Command || 'SSH IPv6 indisponível'}</code>
               <button
                 onClick={() => sshIpv6Command && copyToClipboard(sshIpv6Command, 'ssh-ipv6')}
                 disabled={!sshIpv6Command}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#1A1A2E] hover:text-[#FF5A36] shrink-0 disabled:opacity-40 cursor-pointer"
+                className="min-w-[36px] min-h-[36px] flex items-center justify-center text-[#A1A7B3] hover:text-white shrink-0 disabled:opacity-40 cursor-pointer transition-colors"
                 title="Copiar comando SSH IPv6"
               >
-                {copiedKey === 'ssh-ipv6' ? <Check className="w-3.5 h-3.5 text-[#12B76A]" /> : <Copy className="w-3.5 h-3.5" />}
+                {copiedKey === 'ssh-ipv6' ? <Check className="w-3.5 h-3.5 text-[#6EE7B7]" /> : <Copy className="w-3.5 h-3.5" />}
               </button>
             </div>
           </div>
         </div>
 
         {/* Nota explicativa IPv6 e Comandos do Ubuntu */}
-        <div className="mt-4 pt-3.5 border-t-2 border-[#1A1A2E]/10 text-xs text-[#4A4A68] space-y-2.5">
-          <p className="flex items-center gap-1.5 text-[#4A4A68] font-medium">
-            <Info className="w-4 h-4 text-[#FF5A36] shrink-0" />
-            <span>O endereço IPv6 é dinâmico e delegado pelo roteador/provedor (SLAAC). O backend lê o IPv6 real via <code>ip -6 addr show scope global</code>.</span>
+        <div className="mt-4 pt-3.5 border-t border-white/[0.1] text-xs text-[#A1A7B3] space-y-2.5">
+          <p className="flex items-center gap-1.5 text-[#A1A7B3] font-medium">
+            <Info className="w-4 h-4 text-[#E5E7EB] shrink-0" />
+            <span>O endereço IPv6 é dinâmico e delegado pelo roteador/provedor (SLAAC). O backend lê o IPv6 real via <code className="text-[#F3F4F6] font-mono">ip -6 addr show scope global</code>.</span>
           </p>
 
-          <div className="bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg p-3 space-y-2.5">
-            <div className="text-xs font-bold text-[#1A1A2E] flex items-center justify-between">
+          <div className="bg-white/[0.04] border border-white/[0.1] rounded-xl p-3 space-y-2.5">
+            <div className="text-xs font-bold text-[#E5E7EB] flex items-center justify-between">
               <span>Comandos do Ubuntu Server para verificar e aplicar o IPv6 real:</span>
             </div>
             
             <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs">
-              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">ip -6 addr show scope global</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[#F3F4F6] font-mono font-bold break-all min-w-0">ip -6 addr show scope global</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('ip -6 addr show scope global', 'cmd-ipv6-scope')}
-                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] border border-white/[0.14] flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors"
                 >
-                  {copiedKey === 'cmd-ipv6-scope' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
+                  {copiedKey === 'cmd-ipv6-scope' ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-ipv6-scope' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">ip a</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[#F3F4F6] font-mono font-bold break-all min-w-0">ip a</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('ip a', 'cmd-ip-a')}
-                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] border border-white/[0.14] flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors"
                 >
-                  {copiedKey === 'cmd-ip-a' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
+                  {copiedKey === 'cmd-ip-a' ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-ip-a' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">curl -6 https://ifconfig.co</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[#F3F4F6] font-mono font-bold break-all min-w-0">curl -6 https://ifconfig.co</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('curl -6 https://ifconfig.co', 'cmd-curl-v6')}
-                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] border border-white/[0.14] flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors"
                 >
-                  {copiedKey === 'cmd-curl-v6' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
+                  {copiedKey === 'cmd-curl-v6' ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-curl-v6' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
 
-              <div className="flex items-center justify-between gap-2 p-2 rounded-md bg-white border border-[#1A1A2E]">
-                <span className="text-[#1A1A2E] font-mono font-bold break-all min-w-0">sudo netplan apply</span>
+              <div className="flex items-center justify-between gap-2 p-2 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[#F3F4F6] font-mono font-bold break-all min-w-0">sudo netplan apply</span>
                 <button
                   type="button"
                   onClick={() => copyToClipboard('sudo netplan apply', 'cmd-netplan')}
-                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded bg-[#FFF7E8] hover:bg-[#FF5A36] hover:text-white text-[#1A1A2E] border border-[#1A1A2E] flex items-center gap-1 text-[11px] font-bold cursor-pointer"
+                  className="px-2.5 py-1.5 min-h-[34px] shrink-0 rounded-lg bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] border border-white/[0.14] flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors"
                 >
-                  {copiedKey === 'cmd-netplan' ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
+                  {copiedKey === 'cmd-netplan' ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedKey === 'cmd-netplan' ? 'Copiado!' : 'Copiar'}</span>
                 </button>
               </div>
@@ -610,34 +588,34 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
       {/* 2. GRÁFICOS DE VELOCIDADE */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
+        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-            <span className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5 font-sans">
-              <ArrowDown className="w-4 h-4 text-[#12B76A] shrink-0" />
+            <span className="text-xs font-bold text-[#F3F4F6] flex items-center gap-1.5 font-sans">
+              <ArrowDown className="w-4 h-4 text-[#6EE7B7] shrink-0" />
               Taxa de download ({network?.downloadSpeedFormatted || '0 B/s'})
             </span>
-            <span className="text-xs font-mono font-bold text-[#4A4A68] bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]">Últimos 60s</span>
+            <span className="text-xs font-mono font-bold text-[#A1A7B3] bg-white/[0.06] px-2 py-0.5 rounded-lg border border-white/[0.1]">Últimos 60s</span>
           </div>
           <SparklineChart 
             data={netDownHistory.length > 0 ? netDownHistory : [0]}
-            color="#12B76A"
+            color="#34D399"
             height={56}
             unit=" KB/s"
             showLabels={false}
           />
         </div>
 
-        <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
+        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
-            <span className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5 font-sans">
-              <ArrowUp className="w-4 h-4 text-[#00A6FB] shrink-0" />
+            <span className="text-xs font-bold text-[#F3F4F6] flex items-center gap-1.5 font-sans">
+              <ArrowUp className="w-4 h-4 text-[#7DD3FC] shrink-0" />
               Taxa de upload ({network?.uploadSpeedFormatted || '0 B/s'})
             </span>
-            <span className="text-xs font-mono font-bold text-[#4A4A68] bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]">Últimos 60s</span>
+            <span className="text-xs font-mono font-bold text-[#A1A7B3] bg-white/[0.06] px-2 py-0.5 rounded-lg border border-white/[0.1]">Últimos 60s</span>
           </div>
           <SparklineChart 
             data={netUpHistory.length > 0 ? netUpHistory : [0]}
-            color="#00A6FB"
+            color="#60A5FA"
             height={56}
             unit=" KB/s"
             showLabels={false}
@@ -646,22 +624,22 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       </div>
 
       {/* 3. TODAS AS INTERFACES DE REDE DETALHADAS */}
-      <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
-        <div className="p-3.5 sm:p-5 flex items-center justify-between flex-wrap gap-2 border-b-2 border-[#1A1A2E]/10 bg-[#FFF7E8]/50">
+      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
+        <div className="p-3.5 sm:p-5 flex items-center justify-between flex-wrap gap-2 border-b border-white/[0.1] bg-white/[0.04]">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-7 h-7 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
-              <Network className="w-3.5 h-3.5 text-[#FF5A36]" />
+            <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
+              <Network className="w-3.5 h-3.5 text-[#E5E7EB]" />
             </div>
-            <h3 className="text-sm font-bold font-title text-[#1A1A2E]">
+            <h3 className="text-sm font-bold font-title text-white">
               Interfaces de rede do Ubuntu Server ({interfaces.length})
             </h3>
           </div>
-          <span className="text-xs text-[#1A1A2E] font-mono font-bold bg-white px-2.5 py-0.5 rounded-full border border-[#1A1A2E] tabular-nums shrink-0">
+          <span className="text-xs text-[#E5E7EB] font-mono font-bold bg-white/[0.08] px-2.5 py-0.5 rounded-full border border-white/[0.14] tabular-nums shrink-0">
             {interfaces.filter(i => i.status === 'UP').length} ativas / UP
           </span>
         </div>
 
-        <div className="divide-y-2 divide-[#1A1A2E]/10">
+        <div className="divide-y divide-white/[0.08]">
           {interfaces.map((iface, idx) => {
             const isUp = iface.status === 'UP';
 
@@ -673,74 +651,74 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                 {/* Header da Interface */}
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <span className="text-sm font-bold text-[#1A1A2E] font-mono">{iface.nome}</span>
-                    <span className={`text-xs font-mono px-2.5 py-0.5 rounded-full font-bold border border-[#1A1A2E] ${
+                    <span className="text-sm font-bold text-white font-mono">{iface.nome}</span>
+                    <span className={`text-xs font-mono px-2.5 py-0.5 rounded-full font-bold border ${
                       isUp 
-                        ? 'bg-[#D1FADF] text-[#12B76A]' 
-                        : 'bg-[#FEE4E2] text-[#F04438]'
+                        ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35' 
+                        : 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'
                     }`}>
                       {iface.status}
                     </span>
-                    <span className="text-xs text-[#4A4A68] font-mono font-semibold">
+                    <span className="text-xs text-[#9CA3AF] font-mono font-semibold">
                       Link: {iface.speed_mbps && iface.speed_mbps > 0 ? `${iface.speed_mbps} Mbps` : (/^wl/i.test(iface.nome) ? 'Wi-Fi' : 'N/D')}
                     </span>
                   </div>
 
-                  <div className="text-xs font-mono text-[#4A4A68] bg-[#FFF7E8] px-2.5 py-0.5 rounded border border-[#1A1A2E]">
-                    MTU: <strong className="text-[#1A1A2E] font-bold">{iface.mtu || 1500}</strong>
+                  <div className="text-xs font-mono text-[#A1A7B3] bg-white/[0.06] px-2.5 py-0.5 rounded-lg border border-white/[0.1]">
+                    MTU: <strong className="text-white font-bold">{iface.mtu || 1500}</strong>
                   </div>
                 </div>
 
                 {/* Grid de Propriedades da Interface */}
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs">
-                  <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Endereço IPv4</span>
-                    <span className="text-[#1A1A2E] font-bold tabular-nums">{iface.ipv4 || iface.ip || 'Não disponível'}</span>
+                  <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Endereço IPv4</span>
+                    <span className="text-[#F3F4F6] font-bold tabular-nums">{iface.ipv4 || iface.ip || 'Não disponível'}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Endereço MAC</span>
-                    <span className="text-[#1A1A2E] font-semibold tabular-nums">{iface.mac || 'Não disponível'}</span>
+                  <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Endereço MAC</span>
+                    <span className="text-[#F3F4F6] font-semibold tabular-nums">{iface.mac || 'Não disponível'}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Gateway padrão</span>
-                    <span className="text-[#1A1A2E] font-semibold tabular-nums">{iface.gateway || (iface.nome === 'lo' ? '—' : '—')}</span>
+                  <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Gateway padrão</span>
+                    <span className="text-[#F3F4F6] font-semibold tabular-nums">{iface.gateway || (iface.nome === 'lo' ? '—' : '—')}</span>
                   </div>
 
-                  <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Máscara / prefixo</span>
-                    <span className="text-[#1A1A2E] font-semibold tabular-nums">{iface.mascara || (iface.nome === 'lo' ? '255.0.0.0 (/8)' : '—')}</span>
+                  <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Máscara / prefixo</span>
+                    <span className="text-[#F3F4F6] font-semibold tabular-nums">{iface.mascara || (iface.nome === 'lo' ? '255.0.0.0 (/8)' : '—')}</span>
                   </div>
                 </div>
 
                 {/* IPv6 da Interface */}
                 {iface.ipv6 && (
-                  <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] font-mono text-xs">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Endereço IPv6</span>
-                    <span className="text-[#00A6FB] font-bold break-all tabular-nums">{iface.ipv6}</span>
+                  <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1] font-mono text-xs">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Endereço IPv6</span>
+                    <span className="text-[#7DD3FC] font-bold break-all tabular-nums">{iface.ipv6}</span>
                   </div>
                 )}
 
                 {/* Estatísticas de Tráfego & Pacotes da Interface */}
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs pt-2 border-t-2 border-[#1A1A2E]/10">
-                  <div className="bg-[#FFF7E8] p-2 rounded border border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Bytes recebidos</span>
-                    <span className="text-[#12B76A] font-bold tabular-nums">{formatBytes(iface.bytes_recebidos)}</span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs pt-2 border-t border-white/[0.08]">
+                  <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Bytes recebidos</span>
+                    <span className="text-[#6EE7B7] font-bold tabular-nums">{formatBytes(iface.bytes_recebidos)}</span>
                   </div>
-                  <div className="bg-[#FFF7E8] p-2 rounded border border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Bytes enviados</span>
-                    <span className="text-[#00A6FB] font-bold tabular-nums">{formatBytes(iface.bytes_enviados)}</span>
+                  <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Bytes enviados</span>
+                    <span className="text-[#7DD3FC] font-bold tabular-nums">{formatBytes(iface.bytes_enviados)}</span>
                   </div>
-                  <div className="bg-[#FFF7E8] p-2 rounded border border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Pacotes (Rx/Tx)</span>
-                    <span className="text-[#1A1A2E] font-bold tabular-nums">
+                  <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Pacotes (Rx/Tx)</span>
+                    <span className="text-[#F3F4F6] font-bold tabular-nums">
                       {formatPackets(iface.pacotes_recebidos || 0)} / {formatPackets(iface.pacotes_enviados || 0)}
                     </span>
                   </div>
-                  <div className="bg-[#FFF7E8] p-2 rounded border border-[#1A1A2E]">
-                    <span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase tracking-wider block">Erros de pacotes</span>
-                    <span className="text-[#12B76A] font-bold tabular-nums">{iface.erros || 0} erros</span>
+                  <div className="bg-white/[0.04] p-2.5 rounded-xl border border-white/[0.08]">
+                    <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Erros de pacotes</span>
+                    <span className="text-[#6EE7B7] font-bold tabular-nums">{iface.erros || 0} erros</span>
                   </div>
                 </div>
               </div>
@@ -750,22 +728,22 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       </div>
 
       {/* 3.5 WI-FI E CONECTIVIDADE SEM FIO */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
-              <Radio className="w-4 h-4 text-[#00A6FB]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
+              <Radio className="w-4 h-4 text-[#7DD3FC]" />
             </div>
             <div className="min-w-0">
-              <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Wi-Fi (wlo1) — potência, canal e redes vizinhas</h3>
-              <p className="text-xs text-[#4A4A68] font-medium">Dados reais via wpa_supplicant (/proc/net/wireless + scan)</p>
+              <h3 className="text-sm font-bold font-title text-white">Wi-Fi (wlo1) — potência, canal e redes vizinhas</h3>
+              <p className="text-xs text-[#A1A7B3] font-medium">Dados reais via wpa_supplicant (/proc/net/wireless + scan)</p>
             </div>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`text-xs font-mono font-bold px-3 py-1 rounded-full border-2 border-[#1A1A2E] shadow-[1.5px_1.5px_0px_#1A1A2E] ${wifiInfo?.connected ? 'bg-[#D1FADF] text-[#12B76A]' : 'bg-[#FEE4E2] text-[#F04438]'}`}>
+            <span className={`text-xs font-mono font-bold px-3 py-1 rounded-full border ${wifiInfo?.connected ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35' : 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'}`}>
               {wifiInfo?.connected ? `Conectado: ${wifiInfo.ssid || 'Wi-Fi'}` : 'Desconectado'}
             </span>
-            <button onClick={() => fetchWifi(true)} disabled={wifiLoading} className="px-3 py-1.5 min-h-[38px] rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs font-bold flex items-center gap-1.5 shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#FFEECB] disabled:opacity-50 cursor-pointer">
+            <button onClick={() => fetchWifi(true)} disabled={wifiLoading} className="px-3 py-1.5 min-h-[38px] rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-[#F3F4F6] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors">
               <RefreshCw className={`w-3.5 h-3.5 ${wifiLoading ? 'animate-spin' : ''}`} /> Atualizar/Scan
             </button>
           </div>
@@ -773,64 +751,64 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
         {wifiInfo && (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 font-mono text-xs">
-            <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]"><span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase block">SSID / BSSID</span><span className="text-[#1A1A2E] font-bold break-all">{wifiInfo.ssid || '—'}</span><div className="text-[#4A4A68]">{wifiInfo.bssid || '—'}</div></div>
-            <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]"><span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase block">Sinal / Potência</span><span className="text-[#1A1A2E] font-bold">{wifiInfo.signal_dbm != null ? `${wifiInfo.signal_dbm} dBm` : '—'}{wifiInfo.signal_percent != null ? ` (${wifiInfo.signal_percent}%)` : ''}</span><div className="text-[#4A4A68]">Qualidade: {wifiInfo.signal_quality || '—'} • Link: {wifiInfo.link_quality ?? '—'} • Ruído: {wifiInfo.noise_dbm ?? '—'} dBm</div></div>
-            <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]"><span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase block">Canal / Frequência / Banda</span><span className="text-[#1A1A2E] font-bold">Canal {wifiInfo.channel ?? '—'} • {wifiInfo.frequency_mhz ?? '—'} MHz</span><div className="text-[#4A4A68]">{wifiInfo.band || '—'} {wifiInfo.wifi_generation ? `• Wi-Fi ${wifiInfo.wifi_generation}` : ''}</div></div>
-            <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]"><span className="text-[10px] text-[#4A4A68] font-sans font-bold uppercase block">Segurança / IP</span><span className="text-[#1A1A2E] font-bold">{wifiInfo.key_mgmt || '—'}</span><div className="text-[#4A4A68]">IP: {wifiInfo.ip_address || '—'} • Cifra: {wifiInfo.pairwise_cipher || '—'}</div></div>
+            <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase block">SSID / BSSID</span><span className="text-white font-bold break-all">{wifiInfo.ssid || '—'}</span><div className="text-[#9CA3AF]">{wifiInfo.bssid || '—'}</div></div>
+            <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase block">Sinal / Potência</span><span className="text-white font-bold">{wifiInfo.signal_dbm != null ? `${wifiInfo.signal_dbm} dBm` : '—'}{wifiInfo.signal_percent != null ? ` (${wifiInfo.signal_percent}%)` : ''}</span><div className="text-[#9CA3AF]">Qualidade: {wifiInfo.signal_quality || '—'} • Link: {wifiInfo.link_quality ?? '—'} • Ruído: {wifiInfo.noise_dbm ?? '—'} dBm</div></div>
+            <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase block">Canal / Frequência / Banda</span><span className="text-white font-bold">Canal {wifiInfo.channel ?? '—'} • {wifiInfo.frequency_mhz ?? '—'} MHz</span><div className="text-[#9CA3AF]">{wifiInfo.band || '—'} {wifiInfo.wifi_generation ? `• Wi-Fi ${wifiInfo.wifi_generation}` : ''}</div></div>
+            <div className="p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase block">Segurança / IP</span><span className="text-white font-bold">{wifiInfo.key_mgmt || '—'}</span><div className="text-[#9CA3AF]">IP: {wifiInfo.ip_address || '—'} • Cifra: {wifiInfo.pairwise_cipher || '—'}</div></div>
           </div>
         )}
 
-        <div className="p-3 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] space-y-2">
-          <div className="flex items-center gap-2 text-xs font-bold text-[#1A1A2E]"><ShieldCheck className="w-4 h-4 text-[#12B76A]" />Reconexão automática e fallback por cabo (Ethernet)</div>
-          <ul className="text-xs text-[#4A4A68] space-y-1 list-disc pl-5">
-            <li>Gerenciador: <b>{wifiInfo?.reconnection?.manager || 'wpa_supplicant + systemd-networkd (netplan)'}</b>. Wi-Fi persistido no netplan: <b>{wifiInfo?.reconnection?.netplan_persistent ? 'sim' : 'verificar'}</b> — se o sinal cair, o cliente Wi-Fi tenta reconectar automaticamente.</li>
-            <li>Ethernet <b>enp1s0</b> com DHCP opcional no netplan: estado atual {wifiInfo?.ethernet?.connected ? 'CONECTADO (cabo ativo)' : 'sem cabo/link'}. Se o Wi-Fi falhar, conecte o cabo no roteador/switch: a interface cabeada sobe por DHCP e você acessa o painel para ajustar o Wi-Fi.</li>
+        <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-2">
+          <div className="flex items-center gap-2 text-xs font-bold text-[#F3F4F6]"><ShieldCheck className="w-4 h-4 text-[#6EE7B7]" />Reconexão automática e fallback por cabo (Ethernet)</div>
+          <ul className="text-xs text-[#A1A7B3] space-y-1 list-disc pl-5">
+            <li>Gerenciador: <b className="text-[#F3F4F6]">{wifiInfo?.reconnection?.manager || 'wpa_supplicant + systemd-networkd (netplan)'}</b>. Wi-Fi persistido no netplan: <b className="text-[#F3F4F6]">{wifiInfo?.reconnection?.netplan_persistent ? 'sim' : 'verificar'}</b> — se o sinal cair, o cliente Wi-Fi tenta reconectar automaticamente.</li>
+            <li>Ethernet <b className="text-[#F3F4F6]">enp1s0</b> com DHCP opcional no netplan: estado atual {wifiInfo?.ethernet?.connected ? 'CONECTADO (cabo ativo)' : 'sem cabo/link'}. Se o Wi-Fi falhar, conecte o cabo no roteador/switch: a interface cabeada sobe por DHCP e você acessa o painel para ajustar o Wi-Fi.</li>
             <li>Fluxo seguro: conecte o cabo → acesse o painel pelo IP da LAN (ou Tailscale) → selecione SSID e senha abaixo → aplique → confirme conexão → remova o cabo. Aplicar pode causar breve queda se você estiver no Wi-Fi.</li>
           </ul>
         </div>
 
-        <div className="p-3 rounded-lg bg-white border-2 border-[#1A1A2E] space-y-2.5">
-          <div className="text-xs font-bold text-[#1A1A2E]">Conectar/alterar rede Wi-Fi (salva no netplan e aplica)</div>
+        <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-2.5">
+          <div className="text-xs font-bold text-white">Conectar/alterar rede Wi-Fi (salva no netplan e aplica)</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input value={wifiSsid} onChange={e=>setWifiSsid(e.target.value)} placeholder="SSID (nome da rede)" className="px-3 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono" />
-            <input value={wifiPass} onChange={e=>setWifiPass(e.target.value)} placeholder="Senha Wi-Fi" type="password" className="px-3 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono" />
-            <button onClick={handleWifiConnect} disabled={wifiBusy} className="px-3 py-2 min-h-[42px] sm:min-h-0 rounded-md bg-[#00A6FB] text-white font-bold text-xs border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#0284c7] disabled:opacity-50 cursor-pointer">{wifiBusy ? 'Aplicando...' : 'Salvar e conectar'}</button>
+            <input value={wifiSsid} onChange={e=>setWifiSsid(e.target.value)} placeholder="SSID (nome da rede)" className="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono focus:outline-none focus:ring-2 focus:ring-white/25" />
+            <input value={wifiPass} onChange={e=>setWifiPass(e.target.value)} placeholder="Senha Wi-Fi" type="password" className="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono focus:outline-none focus:ring-2 focus:ring-white/25" />
+            <button onClick={handleWifiConnect} disabled={wifiBusy} className="px-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white font-bold text-xs border border-white/[0.24] disabled:opacity-50 cursor-pointer transition-colors">{wifiBusy ? 'Aplicando...' : 'Salvar e conectar'}</button>
           </div>
           {wifiConfirmOpen && (
-            <div className="p-3 rounded-lg bg-[#FEF0C7] border-2 border-[#1A1A2E] flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-              <span className="font-medium text-[#7A2E0E]">
+            <div className="p-3 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+              <span className="font-medium text-[#FDE68A]">
                 Aplicar Wi-Fi <b>"{wifiSsid}"</b> via netplan? Se você estiver acessando pelo Wi-Fi, a conexão pode cair brevemente.
               </span>
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                <button type="button" onClick={() => setWifiConfirmOpen(false)} className="px-3 py-1.5 min-h-[36px] rounded bg-white border border-[#1A1A2E] font-bold cursor-pointer">Cancelar</button>
-                <button type="button" onClick={executeWifiConnect} className="px-3 py-1.5 min-h-[36px] rounded bg-[#FF5A36] text-white border border-[#1A1A2E] font-bold cursor-pointer">Confirmar e aplicar</button>
+                <button type="button" onClick={() => setWifiConfirmOpen(false)} className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.16] text-[#F3F4F6] font-bold cursor-pointer transition-colors">Cancelar</button>
+                <button type="button" onClick={executeWifiConnect} className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/[0.2] hover:bg-white/[0.28] text-white border border-white/[0.28] font-bold cursor-pointer transition-colors">Confirmar e aplicar</button>
               </div>
             </div>
           )}
-          <p className="text-[11px] text-[#4A4A68]">Dica: escolha uma rede vizinha listada abaixo para preencher o SSID. A senha não é exibida nem armazenada em logs/commits pelo painel.</p>
-          {wifiMsg && <div className="text-xs font-mono p-2 rounded bg-[#FFF7E8] border border-[#1A1A2E]">{wifiMsg}</div>}
+          <p className="text-[11px] text-[#9CA3AF]">Dica: escolha uma rede vizinha listada abaixo para preencher o SSID. A senha não é exibida nem armazenada em logs/commits pelo painel.</p>
+          {wifiMsg && <div className="text-xs font-mono p-2.5 rounded-xl bg-white/[0.06] border border-white/[0.12] text-[#F3F4F6]">{wifiMsg}</div>}
         </div>
 
-        <div className="overflow-x-auto rounded-lg border-2 border-[#1A1A2E] max-h-72">
-          <table className="w-full min-w-[640px] text-xs font-mono text-left text-[#1A1A2E]">
-            <thead className="bg-[#FFF7E8] text-[#1A1A2E] border-b-2 border-[#1A1A2E] font-sans font-bold sticky top-0 z-10">
+        <div className="overflow-x-auto rounded-xl border border-white/[0.12] max-h-72 bg-white/[0.03]">
+          <table className="w-full min-w-[640px] text-xs font-mono text-left text-[#F3F4F6]">
+            <thead className="bg-white/[0.07] text-[#E5E7EB] border-b border-white/[0.1] font-sans font-bold sticky top-0 z-10 backdrop-blur-md">
               <tr>
                 <th className="py-2.5 px-3 whitespace-nowrap">SSID</th><th className="py-2.5 px-3 whitespace-nowrap">BSSID</th><th className="py-2.5 px-3 whitespace-nowrap">Canal</th><th className="py-2.5 px-3 whitespace-nowrap">Freq/Banda</th><th className="py-2.5 px-3 whitespace-nowrap">Potência</th><th className="py-2.5 px-3 whitespace-nowrap">Segurança</th><th className="py-2.5 px-3 text-center whitespace-nowrap">Conexão</th>
               </tr>
             </thead>
-            <tbody className="divide-y border-[#1A1A2E]/20 bg-white">
+            <tbody className="divide-y divide-white/[0.08]">
               {(wifiInfo?.neighbors || []).length > 0 ? wifiInfo!.neighbors.map((n, idx) => (
-                <tr key={idx} className={`hover:bg-[#FFF7E8]/50 ${n.connected ? 'bg-[#ECFDF3]/60' : ''}`}>
-                  <td className="py-2.5 px-3 font-bold">{n.ssid || '(oculta)'}</td>
-                  <td className="py-2.5 px-3 text-[#4A4A68]">{n.bssid}</td>
+                <tr key={idx} className={`hover:bg-white/[0.04] transition-colors ${n.connected ? 'bg-[#22C55E]/[0.08]' : ''}`}>
+                  <td className="py-2.5 px-3 font-bold text-white">{n.ssid || '(oculta)'}</td>
+                  <td className="py-2.5 px-3 text-[#9CA3AF]">{n.bssid}</td>
                   <td className="py-2.5 px-3 font-bold">{n.channel ?? '—'}</td>
                   <td className="py-2.5 px-3 whitespace-nowrap">{n.frequency_mhz ?? '—'} MHz • {n.band}</td>
                   <td className="py-2.5 px-3 font-bold whitespace-nowrap">{n.signal_dbm != null ? `${n.signal_dbm} dBm` : '—'}{n.signal_percent != null ? ` (${n.signal_percent}%)` : ''}</td>
-                  <td className="py-2.5 px-3 whitespace-nowrap">{n.security}</td>
-                  <td className="py-2.5 px-3 text-center">{n.connected ? <span className="px-2 py-0.5 rounded-full text-[11px] bg-[#D1FADF] text-[#12B76A] border border-[#1A1A2E] font-bold">Atual</span> : <button onClick={()=>setWifiSsid(n.ssid && n.ssid!=='(oculta)' ? n.ssid : '')} className="px-2.5 py-1 min-h-[32px] rounded border border-[#1A1A2E] bg-[#FFF7E8] text-[11px] font-bold hover:bg-[#FFEECB] cursor-pointer">Selecionar</button>}</td>
+                  <td className="py-2.5 px-3 whitespace-nowrap text-[#D1D5DB]">{n.security}</td>
+                  <td className="py-2.5 px-3 text-center">{n.connected ? <span className="px-2 py-0.5 rounded-full text-[11px] bg-[#22C55E]/15 text-[#6EE7B7] border border-[#22C55E]/35 font-bold">Atual</span> : <button onClick={()=>setWifiSsid(n.ssid && n.ssid!=='(oculta)' ? n.ssid : '')} className="px-2.5 py-1 min-h-[32px] rounded-lg border border-white/[0.14] bg-white/[0.08] text-[#F3F4F6] text-[11px] font-bold hover:bg-white/[0.16] cursor-pointer transition-colors">Selecionar</button>}</td>
                 </tr>
               )) : (
-                <tr><td colSpan={7} className="py-6 text-center text-[#4A4A68] font-mono">Nenhuma rede vizinha no cache. Clique em “Atualizar/Scan”.</td></tr>
+                <tr><td colSpan={7} className="py-6 text-center text-[#9CA3AF] font-mono">Nenhuma rede vizinha no cache. Clique em “Atualizar/Scan”.</td></tr>
               )}
             </tbody>
           </table>
@@ -839,37 +817,37 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
 
       {/* 4. CLIENTES ATIVOS NA REDE */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Users className="w-4 h-4 text-[#FF5A36]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
+              <Users className="w-4 h-4 text-[#E5E7EB]" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm font-bold font-title text-[#1A1A2E]">
+                <h3 className="text-sm font-bold font-title text-white">
                   Clientes ativos na rede local ({filteredClients.length})
                 </h3>
-                <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#FFF7E8] text-[#1A1A2E] border border-[#1A1A2E]">
+                <span className="text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-white/[0.08] text-[#D1D5DB] border border-white/[0.14]">
                   Identificação automática de fabricantes (OUI)
                 </span>
               </div>
-              <p className="text-xs text-[#4A4A68] font-medium mt-0.5">Dispositivos conectados detectados via ARP e AdGuard Home com resolução de fabricante</p>
+              <p className="text-xs text-[#A1A7B3] font-medium mt-0.5">Dispositivos conectados detectados via ARP e AdGuard Home com resolução de fabricante</p>
             </div>
           </div>
 
           {/* Filtros de status de cliente */}
           <div className="flex items-center gap-2">
-            <div className="flex items-center bg-[#FFF7E8] p-0.5 rounded-md border-2 border-[#1A1A2E] text-xs font-mono shadow-[1.5px_1.5px_0px_#1A1A2E]">
+            <div className="flex items-center bg-white/[0.05] p-0.5 rounded-xl border border-white/[0.12] text-xs font-mono">
               <button
                 onClick={() => setClientFilter('all')}
-                className={`px-3 py-1.5 min-h-[36px] rounded transition-colors font-bold cursor-pointer ${clientFilter === 'all' ? 'bg-[#FF5A36] text-white shadow-[1px_1px_0px_#1A1A2E]' : 'text-[#1A1A2E] hover:bg-white'}`}
+                className={`px-3 py-1.5 min-h-[36px] rounded-lg transition-colors font-bold cursor-pointer ${clientFilter === 'all' ? 'bg-white/[0.18] text-white' : 'text-[#A1A7B3] hover:bg-white/[0.08] hover:text-white'}`}
               >
                 Todos
               </button>
               <button
                 onClick={() => setClientFilter('online')}
-                className={`px-3 py-1.5 min-h-[36px] rounded transition-colors font-bold cursor-pointer ${clientFilter === 'online' ? 'bg-[#12B76A] text-white shadow-[1px_1px_0px_#1A1A2E]' : 'text-[#1A1A2E] hover:bg-white'}`}
+                className={`px-3 py-1.5 min-h-[36px] rounded-lg transition-colors font-bold cursor-pointer ${clientFilter === 'online' ? 'bg-[#22C55E]/25 text-[#6EE7B7]' : 'text-[#A1A7B3] hover:bg-white/[0.08] hover:text-white'}`}
               >
                 Online
               </button>
@@ -879,64 +857,64 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
         {/* Busca de Clientes */}
         <div className="relative w-full">
-          <Search className="w-4 h-4 text-[#4A4A68] absolute left-3.5 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3.5 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Buscar por IP, nome, hostname, MAC ou fabricante..."
             value={clientSearch}
             onChange={(e) => setClientSearch(e.target.value)}
-            className="w-full pl-10 pr-3.5 py-2 rounded-md bg-[#FFF7E8]/50 border-2 border-[#1A1A2E] text-sm sm:text-xs min-h-[42px] sm:min-h-0 text-[#1A1A2E] placeholder-[#4A4A68]/70 focus:outline-none focus:bg-white focus:border-[#FF5A36] focus:shadow-[2px_2px_0px_#FF5A36] font-mono transition-all"
+            className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-sm sm:text-xs min-h-[42px] sm:min-h-0 text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono transition-colors"
           />
         </div>
 
         {/* Tabela de Clientes Conectados */}
-        <div className="overflow-x-auto rounded-lg border-2 border-[#1A1A2E] max-h-[420px]">
-          <table className="w-full min-w-[820px] text-xs font-mono text-left text-[#1A1A2E]">
-            <thead className="bg-[#FFF7E8] text-[#1A1A2E] text-xs border-b-2 border-[#1A1A2E] font-sans font-bold sticky top-0 z-10">
+        <div className="overflow-x-auto rounded-xl border border-white/[0.12] max-h-[420px] bg-white/[0.03]">
+          <table className="w-full min-w-[820px] text-xs font-mono text-left text-[#F3F4F6]">
+            <thead className="bg-white/[0.07] text-[#E5E7EB] text-xs border-b border-white/[0.1] font-sans font-bold sticky top-0 z-10 backdrop-blur-md">
               <tr>
                 <th 
                   onClick={() => { setClientSort('ip'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition whitespace-nowrap"
+                  className="py-2.5 px-3 cursor-pointer hover:text-white transition-colors whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     Endereço IPv4
-                    <ArrowUpDown className="w-3 h-3 text-[#4A4A68]" />
+                    <ArrowUpDown className="w-3 h-3 text-[#9CA3AF]" />
                   </div>
                 </th>
                 <th 
                   onClick={() => { setClientSort('name'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition whitespace-nowrap"
+                  className="py-2.5 px-3 cursor-pointer hover:text-white transition-colors whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     Nome / dispositivo
-                    <ArrowUpDown className="w-3 h-3 text-[#4A4A68]" />
+                    <ArrowUpDown className="w-3 h-3 text-[#9CA3AF]" />
                   </div>
                 </th>
                 <th className="py-2.5 px-3 whitespace-nowrap">IPv6</th>
                 <th 
                   onClick={() => { setClientSort('mac'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition whitespace-nowrap"
+                  className="py-2.5 px-3 cursor-pointer hover:text-white transition-colors whitespace-nowrap"
                 >
                   <div className="flex items-center gap-1">
                     Endereço MAC
-                    <ArrowUpDown className="w-3 h-3 text-[#4A4A68]" />
+                    <ArrowUpDown className="w-3 h-3 text-[#9CA3AF]" />
                   </div>
                 </th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Fabricante identificado</th>
                 <th className="py-2.5 px-3 whitespace-nowrap">Interface</th>
                 <th 
                   onClick={() => { setClientSort('traffic'); setClientSortAsc(!clientSortAsc); }}
-                  className="py-2.5 px-3 cursor-pointer hover:text-[#FF5A36] transition text-right whitespace-nowrap"
+                  className="py-2.5 px-3 cursor-pointer hover:text-white transition-colors text-right whitespace-nowrap"
                 >
                   <div className="flex items-center justify-end gap-1">
                     Consultas DNS
-                    <ArrowUpDown className="w-3 h-3 text-[#4A4A68]" />
+                    <ArrowUpDown className="w-3 h-3 text-[#9CA3AF]" />
                   </div>
                 </th>
                 <th className="py-2.5 px-3 text-center whitespace-nowrap">Status</th>
               </tr>
             </thead>
-            <tbody className="divide-y border-[#1A1A2E]/20 bg-white">
+            <tbody className="divide-y divide-white/[0.08]">
               {filteredClients.length > 0 ? (
                 filteredClients.map((client, idx) => {
                   const isRandom = (client as any).isRandomized;
@@ -947,61 +925,61 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                     !client.fabricante.includes('Não Registrado');
 
                   return (
-                    <tr key={idx} className="hover:bg-[#FFF7E8]/50 transition">
-                      <td className="py-2.5 px-3 font-bold text-[#1A1A2E] tabular-nums">
+                    <tr key={idx} className="hover:bg-white/[0.04] transition-colors">
+                      <td className="py-2.5 px-3 font-bold text-white tabular-nums">
                         {client.ipv4 || 'Não disponível'}
                       </td>
                       <td className="py-2.5 px-3">
                         <div className="flex items-center gap-2">
                           {isRandom ? (
-                            <Smartphone className="w-3.5 h-3.5 text-[#F79009] shrink-0" />
+                            <Smartphone className="w-3.5 h-3.5 text-[#FDE68A] shrink-0" />
                           ) : client.fabricante?.toLowerCase().includes('v-solution') || client.fabricante?.toLowerCase().includes('roteador') ? (
-                            <Globe className="w-3.5 h-3.5 text-[#00A6FB] shrink-0" />
+                            <Globe className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
                           ) : (
-                            <Laptop className="w-3.5 h-3.5 text-[#00A6FB] shrink-0" />
+                            <Laptop className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
                           )}
-                          <span className={client.nome && client.nome !== 'Não disponível' ? 'text-[#1A1A2E] font-bold' : 'text-[#4A4A68] italic'}>
+                          <span className={client.nome && client.nome !== 'Não disponível' ? 'text-[#F3F4F6] font-bold' : 'text-[#9CA3AF] italic'}>
                             {client.nome || client.hostname || 'Dispositivo na rede'}
                           </span>
                         </div>
                       </td>
-                      <td className="py-2.5 px-3 text-[#4A4A68] truncate max-w-xs tabular-nums font-semibold">
+                      <td className="py-2.5 px-3 text-[#9CA3AF] truncate max-w-xs tabular-nums font-semibold">
                         {client.ipv6 || 'Não disponível'}
                       </td>
-                      <td className="py-2.5 px-3 text-[#4A4A68] font-mono font-semibold tabular-nums">
+                      <td className="py-2.5 px-3 text-[#A1A7B3] font-mono font-semibold tabular-nums">
                         {client.mac || 'Não disponível'}
                       </td>
                       <td className="py-2.5 px-3">
                         {isRandom ? (
-                          <span className="inline-flex items-center gap-1.5 text-[#F79009] bg-[#FEF0C7] px-2.5 py-0.5 rounded-full border border-[#1A1A2E] text-[11px] font-bold" title="Endereço MAC dinâmico/privado configurado no celular ou computador para privacidade">
-                            <Shield className="w-3 h-3 text-[#F79009]" />
+                          <span className="inline-flex items-center gap-1.5 text-[#FDE68A] bg-[#F59E0B]/15 px-2.5 py-0.5 rounded-full border border-[#F59E0B]/35 text-[11px] font-bold" title="Endereço MAC dinâmico/privado configurado no celular ou computador para privacidade">
+                            <Shield className="w-3 h-3 text-[#FDE68A]" />
                             Dispositivo privado (MAC aleatório)
                           </span>
                         ) : hasRealFabricante ? (
-                          <span className="inline-flex items-center gap-1.5 text-[#12B76A] bg-[#D1FADF] px-2.5 py-0.5 rounded-full border border-[#1A1A2E] text-[11px] font-bold">
-                            <Check className="w-3 h-3 text-[#12B76A] shrink-0" />
+                          <span className="inline-flex items-center gap-1.5 text-[#6EE7B7] bg-[#22C55E]/15 px-2.5 py-0.5 rounded-full border border-[#22C55E]/35 text-[11px] font-bold">
+                            <Check className="w-3 h-3 text-[#6EE7B7] shrink-0" />
                             {client.fabricante}
                           </span>
                         ) : isIdentifying ? (
-                          <span className="inline-flex items-center gap-1.5 text-[#00A6FB] font-bold text-[11px]">
-                            <RefreshCw className="w-3 h-3 animate-spin text-[#00A6FB]" />
+                          <span className="inline-flex items-center gap-1.5 text-[#7DD3FC] font-bold text-[11px]">
+                            <RefreshCw className="w-3 h-3 animate-spin text-[#7DD3FC]" />
                             Identificando fabricante...
                           </span>
                         ) : (
-                          <span className="text-[#4A4A68] italic text-[11px]">
+                          <span className="text-[#9CA3AF] italic text-[11px]">
                             {client.fabricante || 'Não disponível'}
                           </span>
                         )}
                       </td>
-                      <td className="py-2.5 px-3 text-[#4A4A68] font-semibold">
+                      <td className="py-2.5 px-3 text-[#A1A7B3] font-semibold">
                         {client.interface || '—'}
                       </td>
-                      <td className="py-2.5 px-3 text-right font-bold text-[#FF5A36] tabular-nums">
+                      <td className="py-2.5 px-3 text-right font-bold text-[#F3F4F6] tabular-nums">
                         {client.consultas !== undefined ? client.consultas.toLocaleString() : '--'}
                       </td>
                       <td className="py-2.5 px-3 text-center">
-                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs bg-[#D1FADF] text-[#12B76A] border border-[#1A1A2E] font-mono font-bold">
-                          <span className="w-1.5 h-1.5 rounded-full bg-[#12B76A]" />
+                        <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs bg-[#22C55E]/15 text-[#6EE7B7] border border-[#22C55E]/35 font-mono font-bold">
+                          <span className="w-1.5 h-1.5 rounded-full bg-[#22C55E]" />
                           Online
                         </span>
                       </td>
@@ -1010,7 +988,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                 })
               ) : (
                 <tr>
-                  <td colSpan={8} className="py-8 text-center text-[#4A4A68] font-mono font-semibold">
+                  <td colSpan={8} className="py-8 text-center text-[#9CA3AF] font-mono font-semibold">
                     {clientSearch 
                       ? 'Nenhum cliente ativo corresponde à pesquisa.' 
                       : 'Nenhum cliente detectado na tabela ARP ou servidor offline.'}

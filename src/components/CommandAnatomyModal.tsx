@@ -180,25 +180,25 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
     : tokens[0];
 
   return (
-    <div className="fixed inset-0 z-50 bg-[#1A1A2E]/70 flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[8px_8px_0px_#1A1A2E] rounded-xl max-w-2xl w-full p-4 sm:p-6 space-y-3.5 sm:space-y-5 my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col font-sans">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
+      <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl max-w-2xl w-full p-4 sm:p-6 space-y-3.5 sm:space-y-5 my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col font-sans text-[#F3F4F6]">
         
         {/* Header Modal */}
-        <div className="flex items-start sm:items-center justify-between gap-2 pb-3.5 border-b-2 border-[#1A1A2E] shrink-0">
+        <div className="flex items-start sm:items-center justify-between gap-2 pb-3.5 border-b border-white/[0.1] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
-            <div className="w-9 h-9 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center text-[#FF5A36] shadow-[2px_2px_0px_#1A1A2E] shrink-0">
+            <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/[0.16] flex items-center justify-center text-[#F3F4F6] shrink-0">
               <BookOpen className="w-5 h-5" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
-                <h3 className="text-sm sm:text-base font-black text-[#1A1A2E] font-title">
+                <h3 className="text-sm sm:text-base font-bold text-[#F3F4F6] font-title">
                   Anatomia do Código & Dicionário Linux
                 </h3>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#ECFDF3] border border-[#12B76A] text-[#12B76A]">
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-mono font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7]">
                   Educacional
                 </span>
               </div>
-              <p className="text-xs text-[#717188] font-medium">
+              <p className="text-xs text-[#A1A7B3] font-medium">
                 Clique em qualquer palavra, barra, ponto ou símbolo para entender exatamente o que ele faz.
               </p>
             </div>
@@ -206,7 +206,7 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
 
           <button
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] rounded-lg border-2 border-[#1A1A2E] bg-[#FFF7E8] hover:bg-[#FEE4E2] flex items-center justify-center text-xs font-bold font-mono transition shrink-0"
+            className="min-w-[36px] min-h-[36px] rounded-xl border border-white/[0.14] bg-white/[0.06] hover:bg-[#EF4444]/20 hover:border-[#EF4444]/40 hover:text-[#FCA5A5] text-[#F3F4F6] flex items-center justify-center text-xs font-bold font-mono transition-colors cursor-pointer shrink-0"
             title="Fechar anatomia"
             aria-label="Fechar anatomia"
           >
@@ -216,37 +216,37 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
 
         {/* CÓDIGO COMPLETO VISUALMENTE INTERATIVO */}
         <div className="space-y-2 shrink-0">
-          <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-bold text-[#1A1A2E]">
-            <span className="font-mono text-[11px] text-[#717188] flex items-center gap-1.5">
-              <Terminal className="w-3.5 h-3.5 text-[#FF5A36] shrink-0" />
+          <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-bold text-[#F3F4F6]">
+            <span className="font-mono text-[11px] text-[#A1A7B3] flex items-center gap-1.5">
+              <Terminal className="w-3.5 h-3.5 text-[#7DD3FC] shrink-0" />
               Comando Dissecado (Clique nos blocos):
             </span>
             <button
               onClick={handleCopy}
-              className="flex items-center gap-1 text-[11px] font-mono text-[#FF5A36] hover:underline font-bold shrink-0"
+              className="flex items-center gap-1 text-[11px] font-mono text-[#E5E7EB] hover:text-white hover:underline font-bold cursor-pointer shrink-0"
             >
-              {copied ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3" />}
+              {copied ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3" />}
               <span>{copied ? 'Copiado!' : 'Copiar Comando Completo'}</span>
             </button>
           </div>
 
-          <div className="p-3 bg-[#1A1A2E] border-2 border-[#1A1A2E] rounded-xl flex flex-wrap gap-1.5 shadow-inner max-h-48 overflow-y-auto">
+          <div className="p-3 bg-[#0D0F13]/90 border border-white/[0.12] rounded-xl flex flex-wrap gap-1.5 shadow-inner max-h-48 overflow-y-auto">
             {tokens.map((t, idx) => {
               const isSelected = selectedToken === t.token;
               
-              let badgeColor = 'bg-[#2D2D42] text-white hover:bg-[#3D3D58]';
-              if (t.type === 'cmd') badgeColor = 'bg-[#FF5A36] text-white hover:bg-[#e04826] font-black';
-              else if (t.type === 'operator') badgeColor = 'bg-[#FFC857] text-[#1A1A2E] hover:bg-[#e6b44e] font-black';
-              else if (t.type === 'flag') badgeColor = 'bg-[#00A6FB] text-white hover:bg-[#008fdb] font-bold';
-              else if (t.type === 'path') badgeColor = 'bg-[#12B76A] text-white hover:bg-[#0fa05b] font-mono';
-              else if (t.type === 'symbol') badgeColor = 'bg-[#F04438] text-white hover:bg-[#d9382d] font-black';
+              let badgeColor = 'bg-white/[0.08] text-[#E5E7EB] border-white/[0.16] hover:bg-white/[0.15]';
+              if (t.type === 'cmd') badgeColor = 'bg-white/[0.18] text-white border-white/[0.3] hover:bg-white/[0.26] font-bold';
+              else if (t.type === 'operator') badgeColor = 'bg-[#F59E0B]/20 text-[#FDE68A] border-[#F59E0B]/40 hover:bg-[#F59E0B]/30 font-bold';
+              else if (t.type === 'flag') badgeColor = 'bg-[#38BDF8]/20 text-[#7DD3FC] border-[#38BDF8]/40 hover:bg-[#38BDF8]/30 font-bold';
+              else if (t.type === 'path') badgeColor = 'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/40 hover:bg-[#22C55E]/30 font-mono';
+              else if (t.type === 'symbol') badgeColor = 'bg-[#EF4444]/20 text-[#FCA5A5] border-[#EF4444]/40 hover:bg-[#EF4444]/30 font-bold';
 
               return (
                 <button
                   key={`${t.token}-${idx}`}
                   onClick={() => setSelectedToken(t.token)}
-                  className={`px-2 py-1 rounded text-xs font-mono transition border ${badgeColor} ${
-                    isSelected ? 'ring-2 ring-white scale-105 shadow-md' : 'opacity-90'
+                  className={`px-2 py-1 rounded-lg text-xs font-mono transition-colors border cursor-pointer ${badgeColor} ${
+                    isSelected ? 'ring-2 ring-white/60 shadow-md opacity-100' : 'opacity-90'
                   }`}
                   title={`Clique para dissecar: ${t.token}`}
                 >
@@ -259,67 +259,69 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
 
         {/* PAINEL DE EXPLICAÇÃO DO ELEMENTO SELECIONADO */}
         {activeTokenInfo && (
-          <div className="bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-4 space-y-2.5 overflow-y-auto">
-            <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-[#1A1A2E]/20">
+          <div className="bg-white/[0.045] border border-white/[0.12] rounded-xl p-3.5 sm:p-4 space-y-2.5 overflow-y-auto">
+            <div className="flex items-center justify-between flex-wrap gap-2 pb-2 border-b border-white/[0.1]">
               <div className="flex items-center gap-2 flex-wrap min-w-0">
-                <span className="px-2.5 py-1 rounded-md bg-[#1A1A2E] text-white text-xs font-mono font-black shadow-[1px_1px_0px_#1A1A2E] break-all">
+                <span className="px-2.5 py-1 rounded-lg bg-[#0D0F13] border border-white/[0.16] text-white text-xs font-mono font-bold break-all">
                   {activeTokenInfo.token}
                 </span>
-                <span className="text-xs font-black text-[#1A1A2E] font-title break-words">
+                <span className="text-xs font-bold text-[#F3F4F6] font-title break-words">
                   {activeTokenInfo.name}
                 </span>
               </div>
 
-              <span className={`px-2 py-0.5 rounded text-[10px] font-mono font-bold uppercase tracking-wider shrink-0 ${
-                activeTokenInfo.type === 'cmd' ? 'bg-[#FF5A36] text-white' :
-                activeTokenInfo.type === 'operator' ? 'bg-[#FFC857] text-[#1A1A2E]' :
-                activeTokenInfo.type === 'flag' ? 'bg-[#00A6FB] text-white' :
-                activeTokenInfo.type === 'path' ? 'bg-[#12B76A] text-white' : 'bg-[#1A1A2E] text-white'
+              <span className={`px-2 py-0.5 rounded-md text-[10px] font-mono font-bold uppercase tracking-wider border shrink-0 ${
+                activeTokenInfo.type === 'cmd' ? 'bg-white/[0.16] text-white border-white/[0.26]' :
+                activeTokenInfo.type === 'operator' ? 'bg-[#F59E0B]/20 text-[#FDE68A] border-[#F59E0B]/35' :
+                activeTokenInfo.type === 'flag' ? 'bg-[#38BDF8]/20 text-[#7DD3FC] border-[#38BDF8]/35' :
+                activeTokenInfo.type === 'path' ? 'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/35' :
+                activeTokenInfo.type === 'symbol' ? 'bg-[#EF4444]/20 text-[#FCA5A5] border-[#EF4444]/35' :
+                'bg-white/[0.08] text-[#D1D5DB] border-white/[0.14]'
               }`}>
                 {activeTokenInfo.type}
               </span>
             </div>
 
-            <p className="text-xs text-[#1A1A2E] font-medium leading-relaxed">
+            <p className="text-xs text-[#D1D5DB] font-medium leading-relaxed">
               {activeTokenInfo.explanation}
             </p>
           </div>
         )}
 
         {/* LEGENDA RÁPIDA DE CORES */}
-        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] font-mono font-bold text-[#1A1A2E] pt-1 shrink-0">
-          <div className="flex items-center gap-1.5 p-1.5 rounded bg-[#FFF7E8] border border-[#1A1A2E]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FF5A36]" />
+        <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[10px] font-mono font-bold text-[#D1D5DB] pt-1 shrink-0">
+          <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-white/[0.045] border border-white/[0.1]">
+            <span className="w-2.5 h-2.5 rounded-full bg-white/80 shrink-0" />
             <span>Comando</span>
           </div>
-          <div className="flex items-center gap-1.5 p-1.5 rounded bg-[#FFF7E8] border border-[#1A1A2E]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00A6FB]" />
+          <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-white/[0.045] border border-white/[0.1]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#38BDF8] shrink-0" />
             <span>Flag / Parâmetro</span>
           </div>
-          <div className="flex items-center gap-1.5 p-1.5 rounded bg-[#FFF7E8] border border-[#1A1A2E]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#FFC857]" />
+          <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-white/[0.045] border border-white/[0.1]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#F59E0B] shrink-0" />
             <span>Operador (&&, |)</span>
           </div>
-          <div className="flex items-center gap-1.5 p-1.5 rounded bg-[#FFF7E8] border border-[#1A1A2E]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#12B76A]" />
+          <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-white/[0.045] border border-white/[0.1]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#22C55E] shrink-0" />
             <span>Caminho / Pasta</span>
           </div>
-          <div className="flex items-center gap-1.5 p-1.5 rounded bg-[#FFF7E8] border border-[#1A1A2E]">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#F04438]" />
+          <div className="flex items-center gap-1.5 p-1.5 rounded-lg bg-white/[0.045] border border-white/[0.1]">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#EF4444] shrink-0" />
             <span>Símbolo (\, ., *)</span>
           </div>
         </div>
 
         {/* RODAPÉ DO MODAL */}
-        <div className="flex items-center justify-between flex-wrap gap-2 pt-3 border-t-2 border-[#1A1A2E] shrink-0">
-          <span className="text-[11px] font-mono text-[#717188] hidden sm:inline">
+        <div className="flex items-center justify-between flex-wrap gap-2 pt-3 border-t border-white/[0.1] shrink-0">
+          <span className="text-[11px] font-mono text-[#9CA3AF] hidden sm:inline">
             Aprenda a função de cada caractere antes de rodar
           </span>
 
           <div className="flex items-center gap-2 flex-wrap ml-auto">
             <button
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-[#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+              className="min-h-[40px] px-4 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer"
             >
               Fechar
             </button>
@@ -330,7 +332,7 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
                   onClose();
                   onExecuteNow();
                 }}
-                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-white transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none"
+                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-white/[0.18] hover:bg-white/[0.26] border border-white/[0.26] rounded-xl text-xs font-mono font-bold text-white transition-colors cursor-pointer"
               >
                 <span>Executar no Shell</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -342,3 +344,4 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
     </div>
   );
 };
+

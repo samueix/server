@@ -174,82 +174,85 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
     ];
   }, [isConnected, cpuPercent, ramPercent, hasTemp, tempCurrent, diskPercent, diskFree, primaryIface]);
 
+  const cardClass = "rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]";
+  const subTile = "rounded-xl bg-white/[0.045] border border-white/[0.1]";
+
   return (
-    <div className="space-y-4 font-sans text-[#1A1A2E]">
+    <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Faixa de status de eventos e monitoramento no topo */}
-      <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
-        <div className="px-4 py-3 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex items-center justify-between text-xs flex-wrap gap-2">
+      <div className={`${cardClass} overflow-hidden`}>
+        <div className="px-4 py-3 bg-white/[0.04] border-b border-white/[0.1] flex items-center justify-between text-xs flex-wrap gap-2">
           <div className="flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-[#FF5A36]" />
-            <h2 className="font-bold font-title text-[#1A1A2E]">Eventos e telemetria</h2>
+            <AlertCircle className="w-4 h-4 text-[#E5E7EB]" />
+            <h2 className="font-bold font-title text-[#F3F4F6]">Eventos e telemetria</h2>
           </div>
           <div className="flex items-center gap-2 flex-wrap">
             {isStaleData && (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">
+              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35">
                 Dado em cache / desatualizado
               </span>
             )}
-            <span className="text-[#FF5A36] font-bold font-mono text-[11px] bg-white px-2 py-0.5 rounded border border-[#1A1A2E]/20" aria-live="polite">
+            <span className="text-[#D1D5DB] font-bold font-mono text-[11px] bg-white/[0.08] px-2.5 py-0.5 rounded-lg border border-white/[0.12] tabular-nums" aria-live="polite">
               Atualizado há {secondsAgo}s
             </span>
-            <span className="text-[#1A1A2E] font-mono font-bold text-xs bg-white px-2 py-0.5 rounded-full border border-[#1A1A2E]">
+            <span className={`font-mono font-bold text-xs px-2.5 py-0.5 rounded-full border ${isConnected ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35' : 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'}`}>
               {isConnected ? 'Tempo real' : 'Offline'}
             </span>
           </div>
         </div>
 
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-[2px] bg-[#1A1A2E]/20 text-xs">
+        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-px bg-white/[0.08] text-xs">
           {alerts.map(alert => (
-            <div key={alert.id} className="p-3 sm:p-3.5 bg-white space-y-1">
-              <div className="flex items-center justify-between">
-                <span className="text-[#4A4A68] text-xs font-semibold truncate">{alert.title}</span>
-                <span className={`w-2 h-2 rounded-full border border-[#1A1A2E] shrink-0 ${
-                  alert.status === 'CRITICO' ? 'bg-[#F04438]' : alert.status === 'ALERTA' ? 'bg-[#F79009]' : alert.status === 'NORMAL' ? 'bg-[#12B76A]' : 'bg-[#4A4A68]'
+            <div key={alert.id} className="p-3 sm:p-3.5 bg-[#16181D]/90 space-y-1">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[#A1A7B3] text-xs font-semibold truncate">{alert.title}</span>
+                <span className={`w-2 h-2 rounded-full shrink-0 ${
+                  alert.status === 'CRITICO' ? 'bg-[#F87171]' : alert.status === 'ALERTA' ? 'bg-[#FBBF24]' : alert.status === 'NORMAL' ? 'bg-[#34D399]' : 'bg-[#6B7280]'
                 }`} />
               </div>
-              <div className="font-mono text-sm font-bold text-[#1A1A2E] tabular-nums truncate">
+              <div className="font-mono text-sm font-bold text-[#F3F4F6] tabular-nums truncate">
                 {alert.value}
               </div>
-              <p className="text-[11px] text-[#4A4A68] truncate font-medium">{alert.message}</p>
+              <p className="text-[11px] text-[#A1A7B3] truncate font-medium">{alert.message}</p>
             </div>
           ))}
         </div>
       </div>
 
       {/* 2. Processador (CPU) Detalhado */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className={`${cardClass} p-3.5 sm:p-5 space-y-4`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Cpu className="w-4 h-4 text-[#FF5A36]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
+              <Cpu className="w-4 h-4 text-[#E5E7EB]" />
             </div>
             <div>
-              <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Processador (CPU)</h3>
-              <span className="text-xs text-[#4A4A68] font-medium">
+              <h3 className="text-sm font-bold font-title text-[#F3F4F6]">Processador (CPU)</h3>
+              <span className="text-xs text-[#A1A7B3] font-medium">
                 {isConnected ? `${cpuPhysical} núcleos físicos, ${cpuLogical} threads lógicas` : 'Não disponível'}
               </span>
             </div>
           </div>
           <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilização</span>
-              <span className="text-lg font-bold text-[#1A1A2E] tabular-nums">{isConnected ? `${cpuPercent.toFixed(1)}%` : 'N/D'}</span>
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilização</span>
+              <span className="text-lg font-bold text-[#F3F4F6] tabular-nums">{isConnected ? `${cpuPercent.toFixed(1)}%` : 'N/D'}</span>
             </div>
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Pico</span>
-              <span className="text-lg font-bold text-[#FF5A36] tabular-nums">{isConnected ? `${cpuPeak.toFixed(1)}%` : 'N/D'}</span>
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Pico</span>
+              <span className="text-lg font-bold text-[#E5E7EB] tabular-nums">{isConnected ? `${cpuPeak.toFixed(1)}%` : 'N/D'}</span>
             </div>
           </div>
         </div>
 
         <div>
-          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
-            <span className="font-sans font-bold text-[#1A1A2E]">Carga da CPU (60s)</span>
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#A1A7B3] mb-1.5 font-mono font-medium">
+            <span className="font-sans font-bold text-[#F3F4F6]">Carga da CPU (60s)</span>
             <span className="tabular-nums">Mín: {cpuMin.toFixed(1)}% | Média: {cpuAvg.toFixed(1)}% | Máx: {cpuMax.toFixed(1)}%</span>
           </div>
           <SparklineChart 
             data={isConnected && cpuHistory.length > 0 ? cpuHistory : [0]}
-            color="#FF5A36"
+            color="#E5E7EB"
             height={60}
             min={0}
             max={100}
@@ -259,32 +262,32 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs pt-1">
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Frequência</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected && cpuFreq ? `${cpuFreq} MHz` : (isConnected ? 'Dinâmica' : 'N/D')}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Frequência</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected && cpuFreq ? `${cpuFreq} MHz` : (isConnected ? 'Dinâmica' : 'N/D')}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Load (1m)</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? load1.toFixed(2) : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Load (1m)</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? load1.toFixed(2) : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Load (5m)</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? load5.toFixed(2) : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Load (5m)</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? load5.toFixed(2) : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Load (15m)</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? load15.toFixed(2) : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Load (15m)</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? load15.toFixed(2) : 'N/D'}</span>
           </div>
         </div>
 
         {/* Processamento e Carga Individual por Núcleo da CPU */}
-        <div className="pt-2 border-t-2 border-[#1A1A2E]/10 space-y-3">
+        <div className="pt-2 border-t border-white/[0.1] space-y-3">
           <div className="flex items-center justify-between flex-wrap gap-2">
-            <span className="text-xs font-bold text-[#1A1A2E] flex items-center gap-1.5 font-sans">
-              <Cpu className="w-3.5 h-3.5 text-[#FF5A36]" />
+            <span className="text-xs font-bold text-[#F3F4F6] flex items-center gap-1.5 font-sans">
+              <Cpu className="w-3.5 h-3.5 text-[#E5E7EB]" />
               Processamento por Núcleo Individual ({server?.cpu?.nucleos_uso?.length || cpuLogical || 0} núcleos):
             </span>
-            <span className="text-[11px] font-mono text-[#4A4A68]">
+            <span className="text-[11px] font-mono text-[#A1A7B3]">
               Média global: {cpuPercent.toFixed(1)}%
             </span>
           </div>
@@ -302,7 +305,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
             const totalCores = Math.max(server?.cpu?.nucleos_uso?.length || 0, coresList.length, cpuLogical || 0);
             if (!isConnected || totalCores === 0) {
               return (
-                <div className="p-3 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-xs text-[#4A4A68] text-center font-medium">
+                <div className={`p-3 ${subTile} text-xs text-[#A1A7B3] text-center font-medium`}>
                   Leitura por núcleo indisponível no momento.
                 </div>
               );
@@ -315,17 +318,17 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
                   const coreTempObj = coresList.find(c => c.coreIndex === idx || c.nome.toLowerCase() === `core ${idx}`);
                   const coreTemp = coreTempObj ? coreTempObj.temperatura_c : null;
 
-                  const usageColor = coreUsage >= 85 ? 'bg-[#F04438]' : coreUsage >= 65 ? 'bg-[#F79009]' : 'bg-[#FF5A36]';
+                  const usageColor = coreUsage >= 85 ? 'bg-[#F87171]' : coreUsage >= 65 ? 'bg-[#FBBF24]' : 'bg-[#E5E7EB]';
                   const tempBadgeColor = coreTemp !== null
-                    ? (coreTemp >= 75 ? 'bg-[#FEE4E2] text-[#F04438]' : coreTemp >= 60 ? 'bg-[#FEF0C7] text-[#B54708]' : 'bg-[#D1FADF] text-[#12B76A]')
-                    : 'bg-white text-[#4A4A68]';
+                    ? (coreTemp >= 75 ? 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35' : coreTemp >= 60 ? 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35' : 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35')
+                    : 'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12]';
 
                   return (
-                    <div key={idx} className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] flex flex-col justify-between gap-1.5 shadow-[2px_2px_0px_#1A1A2E]">
+                    <div key={idx} className={`p-2.5 ${subTile} flex flex-col justify-between gap-1.5`}>
                       <div className="flex items-center justify-between">
-                        <span className="font-bold text-[#1A1A2E] text-xs">Core {idx}</span>
+                        <span className="font-bold text-[#F3F4F6] text-xs">Core {idx}</span>
                         {coreTemp !== null && (
-                          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded border border-[#1A1A2E] ${tempBadgeColor}`}>
+                          <span className={`text-[10px] font-bold px-1.5 py-0.2 rounded-full border ${tempBadgeColor}`}>
                             {coreTemp.toFixed(1)}°C
                           </span>
                         )}
@@ -333,10 +336,10 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
 
                       <div className="space-y-1">
                         <div className="flex items-baseline justify-between text-[11px]">
-                          <span className="text-[#4A4A68] text-[10px]">{hasCoreUsage ? 'Uso' : 'Uso (global)'}</span>
-                          <span className="font-bold text-[#1A1A2E] tabular-nums">{coreUsage.toFixed(1)}%</span>
+                          <span className="text-[#A1A7B3] text-[10px]">{hasCoreUsage ? 'Uso' : 'Uso (global)'}</span>
+                          <span className="font-bold text-[#F3F4F6] tabular-nums">{coreUsage.toFixed(1)}%</span>
                         </div>
-                        <div className="w-full bg-white h-2 rounded-full border border-[#1A1A2E] overflow-hidden p-0.5">
+                        <div className="w-full bg-white/[0.08] h-2 rounded-full border border-white/[0.1] overflow-hidden p-0.5">
                           <div 
                             className={`h-full rounded-full transition-all duration-300 ${usageColor}`}
                             style={{ width: `${Math.min(100, Math.max(2, coreUsage))}%` }}
@@ -353,39 +356,39 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 3. Memória RAM & Swap */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className={`${cardClass} p-3.5 sm:p-5 space-y-4`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Layers className="w-4 h-4 text-[#00A6FB]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
+              <Layers className="w-4 h-4 text-[#60A5FA]" />
             </div>
             <div>
-              <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Memória RAM e swap</h3>
-              <span className="text-xs text-[#4A4A68] font-mono font-semibold tabular-nums">
+              <h3 className="text-sm font-bold font-title text-[#F3F4F6]">Memória RAM e swap</h3>
+              <span className="text-xs text-[#A1A7B3] font-mono font-semibold tabular-nums">
                 {isConnected ? `${ramTotal.toFixed(2)} GB total instalado` : 'Não disponível'}
               </span>
             </div>
           </div>
           <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilizada</span>
-              <span className="text-lg font-bold text-[#1A1A2E] tabular-nums">{isConnected ? `${ramPercent.toFixed(1)}%` : 'N/D'}</span>
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilizada</span>
+              <span className="text-lg font-bold text-[#F3F4F6] tabular-nums">{isConnected ? `${ramPercent.toFixed(1)}%` : 'N/D'}</span>
             </div>
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Pico</span>
-              <span className="text-lg font-bold text-[#00A6FB] tabular-nums">{isConnected ? `${ramPeak.toFixed(1)}%` : 'N/D'}</span>
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Pico</span>
+              <span className="text-lg font-bold text-[#60A5FA] tabular-nums">{isConnected ? `${ramPeak.toFixed(1)}%` : 'N/D'}</span>
             </div>
           </div>
         </div>
 
         <div>
-          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
-            <span className="font-sans font-bold text-[#1A1A2E]">Uso de memória (60s)</span>
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#A1A7B3] mb-1.5 font-mono font-medium">
+            <span className="font-sans font-bold text-[#F3F4F6]">Uso de memória (60s)</span>
             <span className="tabular-nums">Uso: {ramUsed.toFixed(2)} GB | Livre: {ramAvail.toFixed(2)} GB</span>
           </div>
           <SparklineChart 
             data={isConnected && ramHistory.length > 0 ? ramHistory : [0]}
-            color="#00A6FB"
+            color="#60A5FA"
             height={60}
             min={0}
             max={100}
@@ -395,21 +398,21 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs pt-1">
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Disponível</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? `${ramAvail.toFixed(2)} GB` : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Disponível</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? `${ramAvail.toFixed(2)} GB` : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Livre</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? `${ramFree.toFixed(2)} GB` : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Livre</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? `${ramFree.toFixed(2)} GB` : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Cache e buffers</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? `${ramBuffersCache.toFixed(2)} GB` : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Cache e buffers</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? `${ramBuffersCache.toFixed(2)} GB` : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Swap</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Swap</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">
               {isConnected 
                 ? (swapTotal > 0 ? `${swapUsed.toFixed(2)} / ${swapTotal.toFixed(2)} GB (${swapTotal > 0 ? ((swapUsed / swapTotal) * 100).toFixed(1) : '0.0'}%) • Ativo` : '0.00 / 0.00 GB • Desativado') 
                 : 'Não disponível'}
@@ -419,29 +422,29 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 4. Sensores de Temperatura */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className={`${cardClass} p-3.5 sm:p-5 space-y-4`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Thermometer className="w-4 h-4 text-[#FFC857]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
+              <Thermometer className="w-4 h-4 text-[#FBBF24]" />
             </div>
             <div>
-              <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Sensores de temperatura</h3>
-              <span className="text-xs text-[#4A4A68] font-medium">
+              <h3 className="text-sm font-bold font-title text-[#F3F4F6]">Sensores de temperatura</h3>
+              <span className="text-xs text-[#A1A7B3] font-medium">
                 {hasTemp ? `${temperature?.sensores?.length || 1} sensor(es) detectado(s)` : 'Sem sensor exposto'}
               </span>
             </div>
           </div>
           <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Atual</span>
-              <span className="text-lg font-bold text-[#FFC857] tabular-nums">
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Atual</span>
+              <span className="text-lg font-bold text-[#FBBF24] tabular-nums">
                 {isConnected && hasTemp && tempCurrent !== null ? `${tempCurrent.toFixed(1)}°C` : 'N/D'}
               </span>
             </div>
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Pico</span>
-              <span className="text-lg font-bold text-[#1A1A2E] tabular-nums">
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Pico</span>
+              <span className="text-lg font-bold text-[#F3F4F6] tabular-nums">
                 {isConnected && hasTemp && tempPeak !== null ? `${tempPeak.toFixed(1)}°C` : 'N/D'}
               </span>
             </div>
@@ -450,13 +453,13 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
 
         {hasTemp && tempHistory.length > 0 ? (
           <div>
-            <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
-              <span className="font-sans font-bold text-[#1A1A2E]">Histórico térmico (60s)</span>
+            <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#A1A7B3] mb-1.5 font-mono font-medium">
+              <span className="font-sans font-bold text-[#F3F4F6]">Histórico térmico (60s)</span>
               <span className="tabular-nums">Mín: {tempMin?.toFixed(1)}°C | Média: {tempAvg?.toFixed(1)}°C | Máx: {tempMax?.toFixed(1)}°C</span>
             </div>
             <SparklineChart 
               data={tempHistory}
-              color="#FFC857"
+              color="#FBBF24"
               height={60}
               min={30}
               max={90}
@@ -465,26 +468,30 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
             />
           </div>
         ) : (
-          <div className="p-4 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-center text-xs text-[#4A4A68]">
-            <Info className="w-5 h-5 mx-auto mb-1 text-[#4A4A68]" />
-            <p className="text-[#1A1A2E] font-bold">Sensores térmicos não disponíveis neste hardware</p>
+          <div className={`p-4 ${subTile} text-center text-xs text-[#A1A7B3]`}>
+            <Info className="w-5 h-5 mx-auto mb-1 text-[#A1A7B3]" />
+            <p className="text-[#F3F4F6] font-bold">Sensores térmicos não disponíveis neste hardware</p>
           </div>
         )}
 
         {hasTemp && coresList.length > 0 && (
           <div className="space-y-2 pt-1">
-            <span className="text-xs text-[#4A4A68] font-bold block">
+            <span className="text-xs text-[#A1A7B3] font-bold block">
               Temperatura por núcleo da CPU ({coresList.length} núcleos):
             </span>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 font-mono text-xs">
               {coresList.map((core, idx) => {
                 const tempVal = core.temperatura_c;
-                const colorBadge = tempVal >= 75 ? 'bg-[#FEE4E2] text-[#F04438]' : tempVal >= 60 ? 'bg-[#FEF0C7] text-[#F79009]' : 'bg-[#D1FADF] text-[#12B76A]';
+                const colorBadge = tempVal >= 75
+                  ? 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'
+                  : tempVal >= 60
+                  ? 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35'
+                  : 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35';
 
                 return (
-                  <div key={idx} className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] flex justify-between items-center">
-                    <span className="text-[#1A1A2E] font-semibold text-xs truncate pr-1">{core.nome}</span>
-                    <span className={`text-xs font-bold tabular-nums px-2 py-0.5 rounded border border-[#1A1A2E] ${colorBadge}`}>
+                  <div key={idx} className={`p-2.5 ${subTile} flex justify-between items-center`}>
+                    <span className="text-[#F3F4F6] font-semibold text-xs truncate pr-1">{core.nome}</span>
+                    <span className={`text-xs font-bold tabular-nums px-2 py-0.5 rounded-full border ${colorBadge}`}>
                       {tempVal.toFixed(1)}°C
                     </span>
                   </div>
@@ -496,28 +503,28 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 5. Armazenamento */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className={`${cardClass} p-3.5 sm:p-5 space-y-4`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <HardDrive className="w-4 h-4 text-[#12B76A]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
+              <HardDrive className="w-4 h-4 text-[#34D399]" />
             </div>
             <div>
-              <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Armazenamento e partições</h3>
-              <span className="text-xs text-[#4A4A68] font-mono font-semibold tabular-nums">
+              <h3 className="text-sm font-bold font-title text-[#F3F4F6]">Armazenamento e partições</h3>
+              <span className="text-xs text-[#A1A7B3] font-mono font-semibold tabular-nums">
                 {isConnected ? `${diskTotal.toFixed(1)} GB total, ${diskFree.toFixed(1)} GB livres` : 'Não disponível'}
               </span>
             </div>
           </div>
-          <div className="text-xs font-mono bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilização</span>
-            <span className="text-lg font-bold text-[#12B76A] tabular-nums">{isConnected ? `${diskPercent.toFixed(1)}%` : 'N/D'}</span>
+          <div className={`text-xs font-mono ${subTile} px-3 py-1.5`}>
+            <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Utilização</span>
+            <span className="text-lg font-bold text-[#34D399] tabular-nums">{isConnected ? `${diskPercent.toFixed(1)}%` : 'N/D'}</span>
           </div>
         </div>
 
-        <div className="overflow-x-auto border-2 border-[#1A1A2E] rounded-lg">
-          <table className="w-full min-w-[640px] text-xs font-mono text-left text-[#1A1A2E]">
-            <thead className="bg-[#FFF7E8] text-[#1A1A2E] text-xs border-b-2 border-[#1A1A2E] font-sans font-bold">
+        <div className="overflow-x-auto border border-white/[0.12] rounded-xl bg-white/[0.03]">
+          <table className="w-full min-w-[640px] text-xs font-mono text-left text-[#F3F4F6]">
+            <thead className="bg-white/[0.06] text-[#E5E7EB] text-xs border-b border-white/[0.1] font-sans font-bold">
               <tr>
                 <th className="py-2.5 px-3">Dispositivo</th>
                 <th className="py-2.5 px-3">Ponto de montagem</th>
@@ -528,34 +535,34 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
                 <th className="py-2.5 px-3">Uso %</th>
               </tr>
             </thead>
-            <tbody className="divide-y border-[#1A1A2E]/20 bg-white">
+            <tbody className="divide-y divide-white/[0.08]">
               {isConnected ? (
                 (server?.disco?.partitions && server.disco.partitions.length > 0) ? (
                   server.disco.partitions.map((part, idx) => (
-                    <tr key={`${part.device}-${part.mount_point}-${idx}`} className="hover:bg-[#FFF7E8]/50 transition-colors">
-                      <td className="py-2.5 px-3 font-bold text-[#1A1A2E]">{part.device || '—'}</td>
-                      <td className="py-2.5 px-3 font-semibold text-[#FF5A36]">{part.mount_point || '/'}</td>
-                      <td className="py-2.5 px-3">{part.fs_type || '—'}</td>
+                    <tr key={`${part.device}-${part.mount_point}-${idx}`} className="hover:bg-white/[0.04] transition-colors">
+                      <td className="py-2.5 px-3 font-bold text-[#F3F4F6]">{part.device || '—'}</td>
+                      <td className="py-2.5 px-3 font-semibold text-[#D1D5DB]">{part.mount_point || '/'}</td>
+                      <td className="py-2.5 px-3 text-[#A1A7B3]">{part.fs_type || '—'}</td>
                       <td className="py-2.5 px-3 tabular-nums">{part.total_gb.toFixed(1)} GB</td>
                       <td className="py-2.5 px-3 tabular-nums">{part.used_gb.toFixed(1)} GB</td>
-                      <td className="py-2.5 px-3 text-[#12B76A] font-bold tabular-nums">{part.free_gb.toFixed(1)} GB</td>
-                      <td className="py-2.5 px-3 font-bold text-[#1A1A2E] tabular-nums">{part.percent.toFixed(1)}%</td>
+                      <td className="py-2.5 px-3 text-[#34D399] font-bold tabular-nums">{part.free_gb.toFixed(1)} GB</td>
+                      <td className="py-2.5 px-3 font-bold text-[#F3F4F6] tabular-nums">{part.percent.toFixed(1)}%</td>
                     </tr>
                   ))
                 ) : (
-                  <tr className="hover:bg-[#FFF7E8]/50 transition-colors">
-                    <td className="py-2.5 px-3 font-bold text-[#1A1A2E]">{server?.disco?.root?.device || '—'}</td>
-                    <td className="py-2.5 px-3 font-semibold text-[#FF5A36]">{server?.disco?.root?.mount_point || '/'}</td>
-                    <td className="py-2.5 px-3">{server?.disco?.root?.fs_type || '—'}</td>
+                  <tr className="hover:bg-white/[0.04] transition-colors">
+                    <td className="py-2.5 px-3 font-bold text-[#F3F4F6]">{server?.disco?.root?.device || '—'}</td>
+                    <td className="py-2.5 px-3 font-semibold text-[#D1D5DB]">{server?.disco?.root?.mount_point || '/'}</td>
+                    <td className="py-2.5 px-3 text-[#A1A7B3]">{server?.disco?.root?.fs_type || '—'}</td>
                     <td className="py-2.5 px-3 tabular-nums">{diskTotal.toFixed(1)} GB</td>
                     <td className="py-2.5 px-3 tabular-nums">{diskUsed.toFixed(1)} GB</td>
-                    <td className="py-2.5 px-3 text-[#12B76A] font-bold tabular-nums">{diskFree.toFixed(1)} GB</td>
-                    <td className="py-2.5 px-3 font-bold text-[#1A1A2E] tabular-nums">{diskPercent.toFixed(1)}%</td>
+                    <td className="py-2.5 px-3 text-[#34D399] font-bold tabular-nums">{diskFree.toFixed(1)} GB</td>
+                    <td className="py-2.5 px-3 font-bold text-[#F3F4F6] tabular-nums">{diskPercent.toFixed(1)}%</td>
                   </tr>
                 )
               ) : (
                 <tr>
-                  <td colSpan={7} className="py-5 text-center text-[#4A4A68] font-sans font-semibold">
+                  <td colSpan={7} className="py-5 text-center text-[#A1A7B3] font-sans font-semibold">
                     Servidor offline
                   </td>
                 </tr>
@@ -566,39 +573,39 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
       </div>
 
       {/* 6. Rede Detalhada */}
-      <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b-2 border-[#1A1A2E]/10 gap-3">
+      <div className={`${cardClass} p-3.5 sm:p-5 space-y-4`}>
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-md bg-[#FFF7E8] border-2 border-[#1A1A2E] flex items-center justify-center">
-              <Network className="w-4 h-4 text-[#00A6FB]" />
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
+              <Network className="w-4 h-4 text-[#60A5FA]" />
             </div>
             <div>
-              <h3 className="text-sm font-bold font-title text-[#1A1A2E]">Tráfego de rede</h3>
-              <span className="text-xs text-[#4A4A68] font-medium">
+              <h3 className="text-sm font-bold font-title text-[#F3F4F6]">Tráfego de rede</h3>
+              <span className="text-xs text-[#A1A7B3] font-medium">
                 {isConnected ? `Interface ${primaryIface?.nome || 'N/D'}${primarySpeedLabel !== 'N/D' ? `, ${primarySpeedLabel}` : ''}` : 'Não disponível'}
               </span>
             </div>
           </div>
           <div className="w-full sm:w-auto grid grid-cols-2 sm:flex items-center gap-2.5 sm:gap-4 text-xs font-mono">
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Download</span>
-              <span className="text-lg font-bold text-[#12B76A] tabular-nums">{isConnected ? downloadSpeed : 'N/D'}</span>
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Download</span>
+              <span className="text-lg font-bold text-[#34D399] tabular-nums">{isConnected ? downloadSpeed : 'N/D'}</span>
             </div>
-            <div className="bg-[#FFF7E8] px-3 py-1.5 rounded-lg border-2 border-[#1A1A2E]">
-              <span className="text-[#4A4A68] block text-[10px] font-sans font-bold uppercase tracking-wider">Upload</span>
-              <span className="text-lg font-bold text-[#00A6FB] tabular-nums">{isConnected ? uploadSpeed : 'N/D'}</span>
+            <div className={`${subTile} px-3 py-1.5`}>
+              <span className="text-[#A1A7B3] block text-[10px] font-sans font-bold uppercase tracking-wider">Upload</span>
+              <span className="text-lg font-bold text-[#60A5FA] tabular-nums">{isConnected ? uploadSpeed : 'N/D'}</span>
             </div>
           </div>
         </div>
 
         <div>
-          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#4A4A68] mb-1.5 font-mono font-medium">
-            <span className="font-sans font-bold text-[#1A1A2E]">Download (KB/s - 60s)</span>
+          <div className="flex items-center justify-between flex-wrap gap-1 text-xs text-[#A1A7B3] mb-1.5 font-mono font-medium">
+            <span className="font-sans font-bold text-[#F3F4F6]">Download (KB/s - 60s)</span>
             <span className="tabular-nums">Pico download: {netPeakDown.toFixed(1)} KB/s | Pico upload: {netPeakUp.toFixed(1)} KB/s</span>
           </div>
           <SparklineChart 
             data={isConnected && netDownHistory.length > 0 ? netDownHistory : [0]}
-            color="#12B76A"
+            color="#34D399"
             height={60}
             unit=" KB/s"
             showLabels={false}
@@ -606,21 +613,21 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
         </div>
 
         <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono text-xs pt-1">
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Pacotes recebidos</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? packetsRecv.toLocaleString('pt-BR') : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Pacotes recebidos</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? packetsRecv.toLocaleString('pt-BR') : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Pacotes enviados</span>
-            <span className="text-[#1A1A2E] font-bold tabular-nums">{isConnected ? packetsSent.toLocaleString('pt-BR') : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Pacotes enviados</span>
+            <span className="text-[#F3F4F6] font-bold tabular-nums">{isConnected ? packetsSent.toLocaleString('pt-BR') : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Erros de rede</span>
-            <span className="text-[#12B76A] font-bold tabular-nums">{isConnected ? `${netErrors}` : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Erros de rede</span>
+            <span className="text-[#34D399] font-bold tabular-nums">{isConnected ? `${netErrors}` : 'N/D'}</span>
           </div>
-          <div className="p-2.5 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E]">
-            <span className="text-[#4A4A68] text-[10px] block font-sans font-bold uppercase tracking-wider">Velocidade link</span>
-            <span className="text-[#1A1A2E] font-bold">{isConnected ? primarySpeedLabel : 'N/D'}</span>
+          <div className={`p-2.5 ${subTile}`}>
+            <span className="text-[#A1A7B3] text-[10px] block font-sans font-bold uppercase tracking-wider">Velocidade link</span>
+            <span className="text-[#F3F4F6] font-bold">{isConnected ? primarySpeedLabel : 'N/D'}</span>
           </div>
         </div>
       </div>

@@ -24,7 +24,6 @@ import {
   PanelLeftOpen
 } from 'lucide-react';
 import { NavigationTab, ConnectionStatus } from '../types';
-import { useTheme } from '../context/ThemeContext';
 
 interface SidebarProps {
   currentTab: NavigationTab;
@@ -88,31 +87,49 @@ export const Sidebar: React.FC<SidebarProps> = ({
   currentUserRole = 'admin',
   onLogout
 }) => {
-  const { isGlass } = useTheme();
-  const [collapsed, setCollapsed] = useState(() => localStorage.getItem('sp_sidebar_collapsed') === '1');
-  const toggleCollapsed = () => setCollapsed(v => { const n = !v; localStorage.setItem('sp_sidebar_collapsed', n ? '1' : '0'); return n; });
+  const [collapsed, setCollapsed] = useState(() => {
+    try {
+      return localStorage.getItem('sp_sidebar_collapsed') === '1';
+    } catch {
+      return false;
+    }
+  });
+  const toggleCollapsed = () => setCollapsed((v) => {
+    const next = !v;
+    try {
+      localStorage.setItem('sp_sidebar_collapsed', next ? '1' : '0');
+    } catch {}
+    setHoverTooltip(null);
+    setHoveredIndex(null);
+    setStatusPopoverOpen(false);
+    return next;
+  });
+
   const isOnline = connectionStatus === 'connected';
   const isAdmin = currentUserRole === 'admin' || (currentUser || '').trim().toLowerCase() === 'admin';
-
   const visibleNavItems = NAV_ITEMS;
 
-  // Liquid Glass Dock pointer tracking state (only used when isGlass is true)
+  // Direct DOM refs for zero-re-render Liquid Glass Drop tracking (prevents UI lag/stutter)
   const dockNavRef = useRef<HTMLElement | null>(null);
-  const [pointerY, setPointerY] = useState<number | null>(null);
+  const dropRef = useRef<HTMLDivElement | null>(null);
   const [hoveredIndex, setHoveredIndex] = useState<number | null>(null);
   const [hoverTooltip, setHoverTooltip] = useState<HoverTooltipState | null>(null);
   const [statusPopoverOpen, setStatusPopoverOpen] = useState(false);
 
   const handleDockMouseMove = (e: React.MouseEvent<HTMLElement>) => {
     const navEl = dockNavRef.current;
-    if (!navEl) return;
+    const dropEl = dropRef.current;
+    if (!navEl || !dropEl) return;
     const rect = navEl.getBoundingClientRect();
-    const y = e.clientY - rect.top + navEl.scrollTop;
-    setPointerY(y);
+    const y = Math.max(0, e.clientY - rect.top + navEl.scrollTop - 26);
+    dropEl.style.opacity = '1';
+    dropEl.style.transform = `translate3d(0, ${y}px, 0) scaleX(1.06)`;
   };
 
   const handleDockMouseLeave = () => {
-    setPointerY(null);
+    if (dropRef.current) {
+      dropRef.current.style.opacity = '0';
+    }
     setHoveredIndex(null);
     setHoverTooltip(null);
   };
@@ -129,14 +146,14 @@ export const Sidebar: React.FC<SidebarProps> = ({
     });
   };
 
-  const content = (mini = false) => (
-    <div className="flex flex-col h-full min-h-0 justify-between select-none text-[#1A1A2E] glass:text-[#F3F4F6]">
-      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain pr-0.5 space-y-2 [scrollbar-width:thin] [scrollbar-color:#1A1A2E33_transparent] glass:[scrollbar-color:rgba(255,255,255,0.22)_transparent]">
-        <div className={`${mini ? 'hidden' : 'md:hidden'} flex items-center justify-between px-2 pb-3 mb-1 border-b-2 glass:border-b border-[#1A1A2E] glass:border-white/[0.12]`}>
-          <span className="text-sm font-bold font-title text-[#1A1A2E] glass:text-[#F3F4F6]">Navegação</span>
+  const mobileContent = (
+    <div className="flex flex-col h-full min-h-0 justify-between select-none text-[#F3F4F6]">
+      <div className="flex-1 min-h-0 overflow-y-auto overflow-x-hidden overscroll-contain pr-0.5 space-y-2 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.22)_transparent]">
+        <div className="flex items-center justify-between px-2 pb-3 mb-1 border-b border-white/[0.12]">
+          <span className="text-sm font-bold font-title text-[#F3F4F6]">Navegação</span>
           <button
             onClick={onCloseMobile}
-            className="min-w-[40px] min-h-[40px] flex items-center justify-center p-1.5 rounded-md glass:rounded-xl border-2 glass:border border-[#1A1A2E] glass:border-white/[0.14] text-[#1A1A2E] glass:text-[#F3F4F6] hover:bg-[#FFF7E8] glass:hover:bg-white/[0.12] shadow-[2px_2px_0px_#1A1A2E] glass:shadow-none"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center p-1.5 rounded-xl border border-white/[0.14] text-[#F3F4F6] hover:bg-white/[0.12] transition-colors"
             title="Fechar menu"
             aria-label="Fechar menu"
           >
@@ -144,11 +161,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
           </button>
         </div>
 
-        <div className={`px-3 pt-1 text-[11px] font-bold font-title uppercase tracking-wider text-[#4A4A68] glass:text-[#A1A7B3] transition-opacity duration-200 ${mini ? 'opacity-0 h-0 overflow-hidden p-0' : 'opacity-100'}`}>
+        <div className="px-3 pt-1 text-[11px] font-bold font-title uppercase tracking-wider text-[#A1A7B3]">
           Módulos
         </div>
 
-        {/* Navigation list */}
         <nav className="space-y-1">
           {visibleNavItems.map((item) => {
             const Icon = item.icon;
@@ -159,23 +175,21 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 onClick={() => { onSelectTab(item.id); onCloseMobile(); }}
                 title={item.label}
-                className={`w-full flex items-center ${mini ? 'justify-center px-0' : 'justify-between px-3'} py-2.5 md:py-2 min-h-[44px] md:min-h-0 text-xs rounded-md glass:rounded-xl border-2 glass:border transition-all duration-200 ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 min-h-[44px] text-xs rounded-xl border transition-colors duration-150 ${
                   isActive
-                    ? 'bg-[#FF5A36] glass:bg-white/[0.18] text-white font-bold border-[#1A1A2E] glass:border-white/[0.32] shadow-[2px_2px_0px_#1A1A2E] glass:shadow-[0_6px_18px_rgba(0,0,0,0.3),inset_0_1px_0_rgba(255,255,255,0.3)]'
-                    : 'bg-transparent text-[#1A1A2E] glass:text-[#D1D5DB] border-transparent font-medium hover:bg-[#FFF7E8] glass:hover:bg-white/[0.08] hover:border-[#1A1A2E] glass:hover:border-white/[0.14] hover:shadow-[2px_2px_0px_#1A1A2E] glass:hover:shadow-none'
+                    ? 'bg-white/[0.18] text-white font-bold border-white/[0.3] shadow-[0_6px_18px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.26)]'
+                    : 'bg-transparent text-[#D1D5DB] border-transparent font-medium hover:bg-white/[0.08] hover:border-white/[0.14]'
                 }`}
               >
-                <div className={`flex items-center min-w-0 ${mini ? 'justify-center' : 'gap-2.5'}`}>
-                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#4A4A68] glass:text-[#9CA3AF]'}`} />
-                  <span className={`whitespace-nowrap transition-[max-width,opacity] duration-200 ${mini ? 'max-w-0 opacity-0 overflow-hidden' : 'max-w-[140px] opacity-100'}`}>
-                    {item.label}
-                  </span>
+                <div className="flex items-center min-w-0 gap-2.5">
+                  <Icon className={`w-4 h-4 shrink-0 ${isActive ? 'text-white' : 'text-[#9CA3AF]'}`} />
+                  <span className="whitespace-nowrap truncate">{item.label}</span>
                 </div>
-                {!mini && item.badge && (
+                {item.badge && (
                   <span className={`text-[10px] font-mono font-bold px-1.5 py-0.5 rounded border ${
                     isActive
-                      ? 'bg-white glass:bg-white/[0.2] text-[#FF5A36] glass:text-white border-[#1A1A2E] glass:border-white/[0.3]'
-                      : 'bg-[#FFF7E8] glass:bg-white/[0.06] text-[#1A1A2E] glass:text-[#D1D5DB] border-[#1A1A2E] glass:border-white/[0.14]'
+                      ? 'bg-white/[0.2] text-white border-white/[0.3]'
+                      : 'bg-white/[0.06] text-[#D1D5DB] border-white/[0.14]'
                   }`}>
                     {item.badge}
                   </span>
@@ -186,47 +200,43 @@ export const Sidebar: React.FC<SidebarProps> = ({
         </nav>
       </div>
 
-      <div className={`mt-2 shrink-0 transition-[opacity,max-height] duration-200 overflow-hidden ${mini ? 'opacity-0 max-h-0' : 'opacity-100 max-h-[320px]'}`}>
-        <div className="p-2 rounded-lg glass:rounded-2xl bg-white glass:bg-white/[0.06] border-2 glass:border border-[#1A1A2E] glass:border-white/[0.12] shadow-[2px_2px_0px_#1A1A2E] glass:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center gap-2.5">
-          <div className="w-8 h-8 rounded-md glass:rounded-xl bg-[#FFF7E8] glass:bg-white/[0.08] border border-[#1A1A2E] glass:border-white/[0.15] flex items-center justify-center p-0.5 shrink-0">
+      <div className="mt-2 shrink-0 space-y-2">
+        <div className="p-2 rounded-2xl bg-white/[0.06] border border-white/[0.12] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] flex items-center gap-2.5">
+          <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.15] flex items-center justify-center p-0.5 shrink-0">
             <img src="/download.gif" alt="Opencode" className="w-7 h-7 object-contain" />
           </div>
           <div className="leading-tight min-w-0">
-            <span className="text-[11px] font-black font-title text-[#1A1A2E] glass:text-[#F3F4F6] block truncate">Opencode</span>
-            <span className="text-[10px] font-mono font-bold text-[#12B76A] glass:text-[#34D399] block">Sistema Ativo</span>
+            <span className="text-[11px] font-black font-title text-[#F3F4F6] block truncate">Opencode</span>
+            <span className="text-[10px] font-mono font-bold text-[#34D399] block">Sistema Ativo</span>
           </div>
         </div>
-        <div className="mt-2 p-3 rounded-lg glass:rounded-2xl bg-[#FFF7E8] glass:bg-white/[0.05] border-2 glass:border border-[#1A1A2E] glass:border-white/[0.12] text-xs font-mono text-[#1A1A2E] glass:text-[#F3F4F6] shadow-[2px_2px_0px_#1A1A2E] glass:shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] space-y-2">
+        <div className="p-3 rounded-2xl bg-white/[0.05] border border-white/[0.12] text-xs font-mono text-[#F3F4F6] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] space-y-2">
           <div className="flex items-center justify-between">
-            <span className="text-[#4A4A68] glass:text-[#A1A7B3] font-sans font-medium">API do Servidor</span>
-            <span className={`flex items-center gap-1.5 font-bold ${isOnline ? 'text-[#12B76A] glass:text-[#34D399]' : 'text-[#F04438] glass:text-[#F87171]'}`}>
-              <span className={`w-2 h-2 rounded-full border border-[#1A1A2E] glass:border-transparent ${isOnline ? 'bg-[#12B76A] glass:bg-[#34D399]' : 'bg-[#F04438] glass:bg-[#F87171]'}`} />
+            <span className="text-[#A1A7B3] font-sans font-medium">API do Servidor</span>
+            <span className={`flex items-center gap-1.5 font-bold ${isOnline ? 'text-[#34D399]' : 'text-[#F87171]'}`}>
+              <span className={`w-2 h-2 rounded-full ${isOnline ? 'bg-[#34D399]' : 'bg-[#F87171]'}`} />
               <span>{isOnline ? 'Conectado' : 'Offline'}</span>
             </span>
           </div>
           <div className="flex items-center justify-between">
-            <span className="font-sans text-[#4A4A68] glass:text-[#A1A7B3] font-medium">Host</span>
-            <span className="text-[#1A1A2E] glass:text-[#F3F4F6] font-bold truncate max-w-[110px]">{serverIp || '192.168.100.23'}</span>
+            <span className="font-sans text-[#A1A7B3] font-medium">Host</span>
+            <span className="text-[#F3F4F6] font-bold truncate max-w-[110px]">{serverIp || '192.168.100.23'}</span>
           </div>
-          <div className="flex items-center justify-between pt-1.5 border-t border-[#1A1A2E]/20 glass:border-white/[0.1]">
-            <span className="font-sans text-[#4A4A68] glass:text-[#A1A7B3] font-medium">Acesso</span>
-            <span className={`text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border border-[#1A1A2E] glass:border-white/[0.16] ${
-              isAdmin
-                ? 'text-[#1A1A2E] bg-[#FFC857] glass:bg-white/[0.14] glass:text-[#F3F4F6]'
-                : 'text-[#1A1A2E] bg-[#00A6FB]/20 glass:bg-white/[0.08] glass:text-[#D1D5DB]'
-            }`}>
+          <div className="flex items-center justify-between pt-1.5 border-t border-white/[0.1]">
+            <span className="font-sans text-[#A1A7B3] font-medium">Acesso</span>
+            <span className="text-[10px] px-2 py-0.5 rounded-full font-mono font-bold border border-white/[0.16] bg-white/[0.12] text-[#F3F4F6]">
               {isAdmin ? 'Admin' : 'Operador'}
             </span>
           </div>
           {currentUser && onLogout && (
-            <div className="pt-2 mt-2 border-t border-[#1A1A2E]/20 glass:border-white/[0.1] flex items-center justify-between text-xs">
+            <div className="pt-2 mt-2 border-t border-white/[0.1] flex items-center justify-between text-xs">
               <div className="flex items-center gap-1.5 overflow-hidden">
-                <User className="w-3.5 h-3.5 text-[#FF5A36] glass:text-[#D1D5DB] shrink-0" />
-                <span className="truncate text-[#1A1A2E] glass:text-[#F3F4F6] font-bold">{currentUser}</span>
+                <User className="w-3.5 h-3.5 text-[#D1D5DB] shrink-0" />
+                <span className="truncate text-[#F3F4F6] font-bold">{currentUser}</span>
               </div>
               <button
                 onClick={onLogout}
-                className="text-[#F04438] glass:text-[#FCA5A5] hover:underline font-sans font-semibold transition flex items-center gap-1 px-2 py-1 min-h-[34px] rounded"
+                className="text-[#FCA5A5] hover:underline font-sans font-semibold transition flex items-center gap-1 px-2 py-1 min-h-[34px] rounded"
                 title="Deslogar do servidor"
               >
                 <LogOut className="w-3 h-3" />
@@ -241,40 +251,51 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   return (
     <>
-      {!isGlass ? (
-        <aside className={`hidden md:flex flex-col shrink-0 h-[calc(100vh-3.5rem)] sticky top-14 z-20 bg-white border-r-2 border-[#1A1A2E] shadow-[2px_0px_0px_#1A1A2E]/5 transition-[width,padding] duration-300 ease-in-out overflow-hidden ${collapsed ? 'w-14 p-2' : 'w-56 p-3'}`}>
-          <button
-            onClick={toggleCollapsed}
-            className={`mb-2 shrink-0 flex items-center ${collapsed ? 'justify-center' : 'justify-end'} w-full text-[#4A4A68] hover:text-[#1A1A2E] transition-colors`}
-            title={collapsed ? 'Expandir menu' : 'Recolher menu'}
-          >
-            {collapsed ? <PanelLeftOpen className="w-4 h-4" /> : <PanelLeftClose className="w-4 h-4" />}
-          </button>
-          {content(collapsed)}
-        </aside>
-      ) : (
-        /* Liquid Glass Dock (Desktop) */
+      {/* Aba lateral fixa na borda esquerda quando oculto (faz aparecer a barra lateral) */}
+      {collapsed && (
+        <button
+          type="button"
+          onClick={toggleCollapsed}
+          title="Mostrar barra lateral"
+          aria-label="Mostrar barra lateral"
+          className="hidden md:flex fixed left-0 top-1/2 -translate-y-1/2 z-30 w-7 h-20 rounded-r-2xl bg-[#1D2027]/88 hover:bg-[#2A2E38]/95 backdrop-blur-md border border-l-0 border-white/[0.16] hover:border-white/[0.3] shadow-[4px_8px_24px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.2)] items-center justify-center text-[#E5E7EB] hover:text-white transition-transform duration-150 hover:translate-x-0.5"
+        >
+          <PanelLeftOpen className="w-4 h-4" />
+        </button>
+      )}
+
+      {/* Liquid Glass Dock (Desktop) com botão de ocultar */}
+      {!collapsed && (
         <aside
           aria-label="Navegação Liquid Glass"
-          className="hidden md:flex flex-col items-center justify-between shrink-0 w-[72px] h-[calc(100vh-4.75rem)] sticky top-[4.15rem] z-30 ml-3 my-2.5 py-3 px-1.5 rounded-[30px] liquid-dock-shell select-none"
+          className="hidden md:flex flex-col items-center justify-between shrink-0 w-[72px] h-[calc(100vh-4.75rem)] sticky top-[4.15rem] z-30 ml-3 my-2.5 py-2.5 px-1.5 rounded-[30px] liquid-dock-shell select-none relative"
         >
+          {/* Botão superior para ocultar a barra lateral */}
+          <div className="w-full flex flex-col items-center pb-2 mb-1 border-b border-white/[0.1] shrink-0">
+            <button
+              type="button"
+              onClick={toggleCollapsed}
+              title="Ocultar barra lateral"
+              aria-label="Ocultar barra lateral"
+              className="w-9 h-9 rounded-full bg-white/[0.06] hover:bg-white/[0.16] border border-white/[0.12] hover:border-white/[0.28] text-[#D1D5DB] hover:text-white flex items-center justify-center transition-colors duration-150"
+            >
+              <PanelLeftClose className="w-4 h-4" />
+            </button>
+          </div>
+
           <nav
             ref={dockNavRef}
             onMouseMove={handleDockMouseMove}
             onMouseLeave={handleDockMouseLeave}
             className="relative flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden flex flex-col items-center gap-1.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
           >
-            {/* Gota líquida acompanhando o movimento do ponteiro */}
-            {pointerY !== null && (
-              <div
-                aria-hidden="true"
-                className="pointer-events-none absolute left-[5px] right-[5px] h-[52px] rounded-[26px] liquid-dock-drop z-0"
-                style={{
-                  transform: `translate3d(0, ${Math.max(0, pointerY - 26)}px, 0) scaleX(1.06)`,
-                  opacity: 1,
-                }}
-              />
-            )}
+            {/* Gota líquida manipulada diretamente via DOM (zero re-render no mousemove) */}
+            <div
+              ref={dropRef}
+              aria-hidden="true"
+              className="pointer-events-none absolute left-[5px] right-[5px] h-[52px] rounded-[26px] liquid-dock-drop z-0"
+              style={{ opacity: 0, transform: 'translate3d(0, 0px, 0)' }}
+            />
 
             {visibleNavItems.map((item, idx) => {
               const Icon = item.icon;
@@ -282,7 +303,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               const dist = hoveredIndex !== null ? Math.abs(idx - hoveredIndex) : 99;
               const scaleClass =
                 dist === 0
-                  ? 'scale-[1.13] translate-x-[2px]'
+                  ? 'scale-[1.12] translate-x-[2px]'
                   : dist === 1
                   ? 'scale-[1.04] translate-x-[1px]'
                   : 'scale-100';
@@ -297,9 +318,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                   onBlur={handleDockMouseLeave}
                   aria-label={item.label}
                   aria-current={isActive ? 'page' : undefined}
-                  className={`relative z-10 shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${scaleClass} ${
+                  className={`relative z-10 shrink-0 w-11 h-11 rounded-full flex items-center justify-center transition-transform duration-150 ease-[cubic-bezier(0.22,1,0.36,1)] ${scaleClass} ${
                     isActive
-                      ? 'bg-white/[0.24] border border-white/[0.45] text-white shadow-[0_6px_20px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.45)]'
+                      ? 'bg-white/[0.24] border border-white/[0.45] text-white shadow-[0_6px_18px_rgba(0,0,0,0.38),inset_0_1px_0_rgba(255,255,255,0.42)]'
                       : 'bg-white/[0.06] border border-white/[0.11] text-white/90 hover:bg-white/[0.15] hover:border-white/[0.28] hover:text-white shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]'
                   }`}
                 >
@@ -326,7 +347,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
               onClick={() => setStatusPopoverOpen((v) => !v)}
               aria-label="Status do servidor e Opencode"
               aria-expanded={statusPopoverOpen}
-              className="relative w-11 h-11 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.14] hover:border-white/[0.28] flex items-center justify-center transition-all duration-300 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
+              className="relative w-11 h-11 rounded-full bg-white/[0.07] hover:bg-white/[0.16] border border-white/[0.14] hover:border-white/[0.28] flex items-center justify-center transition-colors duration-150 shadow-[inset_0_1px_0_rgba(255,255,255,0.16)]"
             >
               <img src="/download.gif" alt="Opencode" className="w-6 h-6 object-contain rounded-full" />
               <span
@@ -337,7 +358,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </button>
 
             {statusPopoverOpen && (
-              <div className="fixed left-[92px] bottom-4 z-50 w-60 p-3.5 rounded-2xl bg-[#181B20]/90 backdrop-blur-2xl border border-white/[0.16] shadow-[0_18px_44px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] text-xs text-[#F3F4F6] space-y-2.5">
+              <div className="fixed left-[92px] bottom-4 z-50 w-60 p-3.5 rounded-2xl bg-[#181B20]/95 backdrop-blur-md border border-white/[0.16] shadow-[0_18px_44px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] text-xs text-[#F3F4F6] space-y-2.5">
                 <div className="flex items-center gap-2.5 pb-2 border-b border-white/[0.1]">
                   <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center p-0.5 shrink-0">
                     <img src="/download.gif" alt="Opencode" className="w-6 h-6 object-contain" />
@@ -389,7 +410,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           {hoverTooltip && (
             <div
               role="tooltip"
-              className="fixed z-50 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1C1F25]/90 backdrop-blur-2xl border border-white/[0.18] shadow-[0_12px_30px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-medium text-[#F3F4F6] whitespace-nowrap transition-all duration-200 ease-[cubic-bezier(0.22,1,0.36,1)]"
+              className="fixed z-50 pointer-events-none flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#1C1F25]/95 backdrop-blur-md border border-white/[0.18] shadow-[0_12px_30px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.22)] text-xs font-medium text-[#F3F4F6] whitespace-nowrap"
               style={{
                 top: `${hoverTooltip.top}px`,
                 left: `${hoverTooltip.left}px`,
@@ -413,9 +434,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
       {/* Mobile Drawer */}
       {isOpenMobile && (
         <div className="fixed inset-0 z-50 md:hidden flex">
-          <div className="fixed inset-0 bg-[#1A1A2E]/50 glass:bg-black/65 glass:backdrop-blur-sm transition-opacity" onClick={onCloseMobile} />
-          <div className="relative flex flex-col w-64 max-w-[85vw] h-full bg-white glass:bg-[#14161A]/88 glass:backdrop-blur-2xl p-4 border-r-2 glass:border-r border-[#1A1A2E] glass:border-white/[0.14] shadow-[5px_0px_0px_#1A1A2E] glass:shadow-[16px_0_48px_rgba(0,0,0,0.65)] z-10">
-            {content(false)}
+          <div className="fixed inset-0 bg-black/65 backdrop-blur-sm transition-opacity" onClick={onCloseMobile} />
+          <div className="relative flex flex-col w-64 max-w-[85vw] h-full bg-[#14161A]/95 backdrop-blur-md p-4 border-r border-white/[0.14] shadow-[16px_0_48px_rgba(0,0,0,0.65)] z-10">
+            {mobileContent}
           </div>
         </div>
       )}

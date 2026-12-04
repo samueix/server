@@ -228,56 +228,56 @@ export const SecurityTab: React.FC = () => {
   const maxHourlyCount = Math.max(1, ...hourlyList.map(h => h.count));
 
   return (
-    <div className="space-y-4 font-sans text-[#1A1A2E]">
-      <div className="flex items-center gap-2 p-1 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E] w-full sm:w-fit flex-wrap">
-        <button onClick={() => setSubTab('dashboard')} className={`flex-1 sm:flex-initial justify-center px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 cursor-pointer ${subTab==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><LayoutDashboard className="w-4 h-4" />Visão Geral</button>
-        <button onClick={() => setSubTab('map')} className={`flex-1 sm:flex-initial justify-center px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold flex items-center gap-2 border-2 cursor-pointer ${subTab==='map'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-transparent text-[#1A1A2E] border-transparent hover:bg-[#FFF7E8]'}`}><MapPinned className="w-4 h-4" />Mapa de Acessos</button>
+    <div className="space-y-4 font-sans text-[#F3F4F6]">
+      <div className="flex items-center gap-1.5 p-1 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.1)] w-full sm:w-fit flex-wrap">
+        <button onClick={() => setSubTab('dashboard')} className={`flex-1 sm:flex-initial justify-center px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold flex items-center gap-2 border transition-colors cursor-pointer ${subTab==='dashboard'?'bg-white/[0.16] text-white border-white/[0.24] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]':'bg-transparent text-[#A1A7B3] border-transparent hover:bg-white/[0.06] hover:text-white'}`}><LayoutDashboard className="w-4 h-4" />Visão Geral</button>
+        <button onClick={() => setSubTab('map')} className={`flex-1 sm:flex-initial justify-center px-3.5 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold flex items-center gap-2 border transition-colors cursor-pointer ${subTab==='map'?'bg-white/[0.16] text-white border-white/[0.24] shadow-[inset_0_1px_0_rgba(255,255,255,0.18)]':'bg-transparent text-[#A1A7B3] border-transparent hover:bg-white/[0.06] hover:text-white'}`}><MapPinned className="w-4 h-4" />Mapa de Acessos</button>
       </div>
       {subTab === 'map' && <SecurityAccessMap />} 
       {subTab === 'dashboard' && (<>
 
       {/* Banner Principal de Status de Ameaça */}
-      <div className={`p-4 sm:p-6 rounded-xl border-2 border-[#1A1A2E] shadow-[5px_5px_0px_#1A1A2E] transition-all ${
+      <div className={`p-4 sm:p-6 rounded-2xl backdrop-blur-md border transition-colors shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] ${
         error
-          ? 'bg-[#FFF7E8]'
+          ? 'bg-[#181B20]/75 border-white/[0.14]'
           : isUnderAttack 
-          ? 'bg-[#FEE4E2]' 
+          ? 'bg-[#EF4444]/12 border-[#EF4444]/35' 
           : isModerate 
-          ? 'bg-[#FEF0C7]' 
-          : 'bg-[#D1FADF]'
+          ? 'bg-[#F59E0B]/12 border-[#F59E0B]/35' 
+          : 'bg-[#22C55E]/10 border-[#22C55E]/30'
       }`}>
         <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
           <div className="flex items-start gap-3 sm:gap-4 min-w-0">
-            <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl border-2 border-[#1A1A2E] shadow-[3px_3px_0px_#1A1A2E] flex items-center justify-center shrink-0 ${
+            <div className={`w-11 h-11 sm:w-14 sm:h-14 rounded-xl border flex items-center justify-center shrink-0 ${
               error
-                ? 'bg-[#FFF7E8] text-[#1A1A2E]'
+                ? 'bg-white/[0.08] border-white/[0.16] text-[#FCA5A5]'
                 : isUnderAttack 
-                ? 'bg-[#F04438] text-white animate-pulse' 
+                ? 'bg-[#EF4444]/25 border-[#EF4444]/45 text-[#FCA5A5]' 
                 : isModerate 
-                ? 'bg-[#FFC857] text-[#1A1A2E]' 
-                : 'bg-[#12B76A] text-white'
+                ? 'bg-[#F59E0B]/20 border-[#F59E0B]/40 text-[#FDE68A]' 
+                : 'bg-[#22C55E]/20 border-[#22C55E]/40 text-[#6EE7B7]'
             }`}>
               {error ? (
-                <AlertTriangle className="w-7 h-7 text-[#F04438]" />
+                <AlertTriangle className="w-7 h-7 text-[#FCA5A5]" />
               ) : isUnderAttack ? (
-                <Flame className="w-8 h-8 text-white" />
+                <Flame className="w-8 h-8 text-[#FCA5A5]" />
               ) : isModerate ? (
-                <ShieldAlert className="w-8 h-8 text-[#1A1A2E]" />
+                <ShieldAlert className="w-8 h-8 text-[#FDE68A]" />
               ) : (
-                <ShieldCheck className="w-8 h-8 text-white" />
+                <ShieldCheck className="w-8 h-8 text-[#6EE7B7]" />
               )}
             </div>
 
             <div>
               <div className="flex items-center gap-2.5 flex-wrap">
-                <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-2 py-0.5 rounded border border-[#1A1A2E] bg-white">
+                <span className="text-[11px] font-mono font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full border border-white/[0.16] bg-white/[0.08] text-[#E5E7EB]">
                   Auditor de Segurança & Ataques
                 </span>
-                <span className="text-xs font-mono text-[#4A4A68]">
+                <span className="text-xs font-mono text-[#A1A7B3]">
                   Última checagem: {data?.lastChecked || '--'}
                 </span>
               </div>
-              <h1 className="text-xl md:text-2xl font-black font-title text-[#1A1A2E] mt-1">
+              <h1 className="text-xl md:text-2xl font-black font-title text-white mt-1.5">
                 {error
                   ? 'Monitor de Segurança em Diagnóstico'
                   : isUnderAttack
@@ -286,7 +286,7 @@ export const SecurityTab: React.FC = () => {
                   ? '⚠️ Nível Moderado de Varreduras Detectado'
                   : '🛡️ Sistema Seguro: Nenhuma Ameaça Crítica'}
               </h1>
-              <p className="text-xs text-[#4A4A68] font-medium mt-1">
+              <p className="text-xs text-[#D1D5DB] font-medium mt-1">
                 Análise em tempo real de logs de autenticação do OpenSSH (Porta 22), varreduras Web Nginx (Porta 80/443) e regras do firewall UFW.
               </p>
             </div>
@@ -295,19 +295,19 @@ export const SecurityTab: React.FC = () => {
           <div className="flex items-center gap-2 w-full md:w-auto justify-start md:justify-end shrink-0 flex-wrap">
             <button
               onClick={() => setAutoRefresh(!autoRefresh)}
-              className={`px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 active:shadow-none cursor-pointer ${
-                autoRefresh ? 'bg-[#D1FADF] text-[#12B76A]' : 'bg-white text-[#717188]'
+              className={`px-3 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold border transition-colors cursor-pointer ${
+                autoRefresh ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35' : 'bg-white/[0.06] text-[#9CA3AF] border-white/[0.12]'
               }`}
               title="Alternar atualização automática a cada 6s"
             >
-              <Radio className={`w-3.5 h-3.5 inline mr-1.5 ${autoRefresh ? 'animate-pulse text-[#12B76A]' : ''}`} />
+              <Radio className={`w-3.5 h-3.5 inline mr-1.5 ${autoRefresh ? 'text-[#6EE7B7]' : ''}`} />
               Auto {autoRefresh ? 'ON' : 'OFF'}
             </button>
 
             <button
               onClick={handleClearHistory}
               disabled={clearing}
-              className="px-3 py-2 min-h-[40px] bg-white hover:bg-[#FFEECB] text-[#1A1A2E] text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 cursor-pointer"
+              className="px-3 py-2 min-h-[40px] bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-mono font-bold rounded-xl border border-white/[0.14] transition-colors disabled:opacity-50 cursor-pointer"
               title="Zerar e limpar histórico de falhas e auditoria"
             >
               {clearing ? 'Limpando...' : 'Limpar Histórico'}
@@ -316,7 +316,7 @@ export const SecurityTab: React.FC = () => {
             <button
               onClick={() => fetchSecurityStatus(true)}
               disabled={refreshing}
-              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none disabled:opacity-50 cursor-pointer"
+              className="flex items-center gap-1.5 px-3.5 py-2 min-h-[40px] bg-white/[0.16] hover:bg-white/[0.24] text-white text-xs font-mono font-bold rounded-xl border border-white/[0.24] transition-colors disabled:opacity-50 cursor-pointer"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${refreshing ? 'animate-spin' : ''}`} />
               <span>Verificar Agora</span>
@@ -326,28 +326,28 @@ export const SecurityTab: React.FC = () => {
       </div>
 
       {/* Caixa de Comando para Limpar Histórico de Ataques e Logs no Shell */}
-      <div className="p-4 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[4px_4px_0px_#1A1A2E] space-y-2.5">
+      <div className="p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-2.5">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Terminal className="w-4 h-4 text-[#FF5A36]" />
-            <span className="font-title font-bold text-sm text-[#1A1A2E]">Comando Shell para Limpar Histórico de Tentativas no Servidor</span>
+            <Terminal className="w-4 h-4 text-[#E5E7EB]" />
+            <span className="font-title font-bold text-sm text-white">Comando Shell para Limpar Histórico de Tentativas no Servidor</span>
           </div>
-          <span className="text-[11px] font-mono font-semibold text-[#4A4A68]">
+          <span className="text-[11px] font-mono font-semibold text-[#A1A7B3]">
             Execução via SSH ou aba Terminal & Shell
           </span>
         </div>
-        <p className="text-xs text-[#4A4A68]">
+        <p className="text-xs text-[#A1A7B3]">
           Para truncar os logs de autenticação do Linux (/var/log/auth.log e /var/log/btmp) e resetar os contadores de ataques e auditoria:
         </p>
-        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-[#FFF7E8] p-2.5 rounded-lg border-2 border-[#1A1A2E]">
-          <code className="text-xs font-mono font-bold text-[#1A1A2E] select-all flex-1 break-all">
+        <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 bg-[#0D0F13]/85 p-2.5 rounded-xl border border-white/[0.1]">
+          <code className="text-xs font-mono font-bold text-[#E5E7EB] select-all flex-1 break-all">
             sudo truncate -s 0 /var/log/auth.log && sudo truncate -s 0 /var/log/btmp && sudo systemctl restart ssh
           </code>
           <button
             onClick={() => {
               void copyTextSafe('sudo truncate -s 0 /var/log/auth.log && sudo truncate -s 0 /var/log/btmp && sudo systemctl restart ssh');
             }}
-            className="px-3 py-2 min-h-[40px] bg-[#FF5A36] hover:bg-[#E04522] text-white text-xs font-mono font-bold rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-0.5 active:translate-y-0.5 active:shadow-none flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+            className="px-3 py-2 min-h-[40px] bg-white/[0.14] hover:bg-white/[0.22] text-white text-xs font-mono font-bold rounded-xl border border-white/[0.2] transition-colors flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
           >
             <Copy className="w-3.5 h-3.5 text-white" />
             <span>Copiar Comando</span>
@@ -356,26 +356,26 @@ export const SecurityTab: React.FC = () => {
       </div>
 
       {actionNotice && (
-        <div className="p-3 bg-[#D1FADF] border-2 border-[#12B76A] rounded-xl text-[#12B76A] font-bold text-xs flex items-center justify-between shadow-[2px_2px_0px_#12B76A]">
+        <div className="p-3 bg-[#22C55E]/15 border border-[#22C55E]/35 rounded-xl text-[#6EE7B7] font-bold text-xs flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-[#12B76A]" />
+            <CheckCircle2 className="w-4 h-4 text-[#6EE7B7]" />
             <span>{actionNotice}</span>
           </div>
-          <button onClick={() => setActionNotice(null)} className="text-xs font-mono underline hover:text-[#1A1A2E]">
+          <button onClick={() => setActionNotice(null)} className="text-xs font-mono underline hover:text-white cursor-pointer">
             Fechar
           </button>
         </div>
       )}
 
       {error && (
-        <div className="p-4 bg-[#FEE4E2] border-2 border-[#F04438] shadow-[3px_3px_0px_#F04438] rounded-xl text-[#1A1A2E] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="p-4 bg-[#EF4444]/15 border border-[#EF4444]/35 rounded-xl text-[#F3F4F6] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-start sm:items-center gap-2">
-            <span className="font-mono font-bold text-[#F04438]">[Aviso]</span>
+            <span className="font-mono font-bold text-[#FCA5A5]">[Aviso]</span>
             <span className="font-medium">{error}</span>
           </div>
           <button 
             onClick={() => fetchSecurityStatus(true)} 
-            className="px-2.5 py-1 bg-white border border-[#F04438] text-[#F04438] font-mono font-bold rounded text-xs hover:bg-[#FEE4E2] self-start sm:self-auto shrink-0"
+            className="px-3 py-1.5 bg-white/[0.1] hover:bg-white/[0.18] border border-[#EF4444]/40 text-[#FCA5A5] font-mono font-bold rounded-lg text-xs self-start sm:self-auto shrink-0 cursor-pointer transition-colors"
           >
             Tentar de novo
           </button>
@@ -384,81 +384,81 @@ export const SecurityTab: React.FC = () => {
 
       {/* Métricas Rápidas de Segurança */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
-        <div className="p-4 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E]">
+        <div className="p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#717188]">Tentativas de SSH & Login (24h)</span>
-            <Lock className="w-4 h-4 text-[#FF5A36]" />
+            <span className="text-xs font-bold text-[#A1A7B3]">Tentativas de SSH & Login (24h)</span>
+            <Lock className="w-4 h-4 text-[#E5E7EB]" />
           </div>
           <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-3xl font-black font-title text-[#1A1A2E]">
+            <span className="text-3xl font-black font-title text-white">
               {data ? data.totalFailedAttempts24h : '--'}
             </span>
-            <span className="text-[11px] font-mono font-bold text-[#717188]">{data ? 'falhas' : 'sem dados'}</span>
+            <span className="text-[11px] font-mono font-bold text-[#9CA3AF]">{data ? 'falhas' : 'sem dados'}</span>
           </div>
-          <span className="text-[11px] text-[#4A4A68] mt-1 font-mono font-bold block">
+          <span className="text-[11px] text-[#A1A7B3] mt-1 font-mono font-bold block">
             Rede Local: {data?.lanAttemptsCount || 0} | Externa: {data?.externalThreatsCount || 0}
           </span>
         </div>
 
-        <div className="p-4 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E]">
+        <div className="p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#717188]">Scans de Bots Web</span>
-            <Globe className="w-4 h-4 text-[#00A6FB]" />
+            <span className="text-xs font-bold text-[#A1A7B3]">Scans de Bots Web</span>
+            <Globe className="w-4 h-4 text-[#7DD3FC]" />
           </div>
           <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-3xl font-black font-title text-[#00A6FB]">
+            <span className="text-3xl font-black font-title text-[#7DD3FC]">
               {data ? data.totalScansDetected : '--'}
             </span>
-            <span className="text-[11px] font-mono font-bold text-[#717188]">{data ? 'varreduras' : 'sem dados'}</span>
+            <span className="text-[11px] font-mono font-bold text-[#9CA3AF]">{data ? 'varreduras' : 'sem dados'}</span>
           </div>
-          <span className="text-[11px] text-[#4A4A68] mt-1 font-mono font-bold block">
+          <span className="text-[11px] text-[#A1A7B3] mt-1 font-mono font-bold block">
             Nginx (.env, wp-login, etc)
           </span>
         </div>
 
-        <div className="p-4 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E]">
+        <div className="p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#717188]">Ameaças Externas WAN</span>
-            <Ban className="w-4 h-4 text-[#FF5A36]" />
+            <span className="text-xs font-bold text-[#A1A7B3]">Ameaças Externas WAN</span>
+            <Ban className="w-4 h-4 text-[#FCA5A5]" />
           </div>
           <div className="flex items-baseline gap-2 mt-2">
-            <span className="text-3xl font-black font-title text-[#FF5A36]">
+            <span className="text-3xl font-black font-title text-[#FCA5A5]">
               {data ? (data.externalThreatsCount || 0) : '--'}
             </span>
-            <span className="text-[11px] font-mono font-bold text-[#717188]">{data ? 'ataques' : 'sem dados'}</span>
+            <span className="text-[11px] font-mono font-bold text-[#9CA3AF]">{data ? 'ataques' : 'sem dados'}</span>
           </div>
-          <span className="text-[11px] text-[#4A4A68] mt-1 font-mono font-bold block">
+          <span className="text-[11px] text-[#A1A7B3] mt-1 font-mono font-bold block">
             {data?.blockedIpsInUfw?.length || 0} bloqueados no UFW
           </span>
         </div>
 
-        <div className="p-4 bg-white border-2 border-[#1A1A2E] rounded-xl shadow-[3px_3px_0px_#1A1A2E]">
+        <div className="p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-[#717188]">Firewall UFW do Ubuntu</span>
-            <ShieldCheck className={`w-4 h-4 ${data?.ufwActive ? 'text-[#12B76A]' : data ? 'text-[#F04438]' : 'text-[#717188]'}`} />
+            <span className="text-xs font-bold text-[#A1A7B3]">Firewall UFW do Ubuntu</span>
+            <ShieldCheck className={`w-4 h-4 ${data?.ufwActive ? 'text-[#6EE7B7]' : data ? 'text-[#FCA5A5]' : 'text-[#9CA3AF]'}`} />
           </div>
           <div className="flex items-center gap-2 mt-2">
-            <span className={`w-3 h-3 rounded-full border border-[#1A1A2E] ${data?.ufwActive ? 'bg-[#12B76A]' : data ? 'bg-[#F04438]' : 'bg-[#FFC857]'}`} />
-            <span className="text-sm font-black font-title text-[#1A1A2E]">
+            <span className={`w-2.5 h-2.5 rounded-full ${data?.ufwActive ? 'bg-[#22C55E]' : data ? 'bg-[#EF4444]' : 'bg-[#F59E0B]'}`} />
+            <span className="text-sm font-black font-title text-white">
               {!data ? 'Verificando UFW...' : data.ufwActive ? 'UFW Ativo & Protegido' : 'UFW Inativo / Verificar'}
             </span>
           </div>
-          <span className="text-[11px] text-[#4A4A68] mt-1 font-mono font-bold block">
+          <span className="text-[11px] text-[#A1A7B3] mt-1 font-mono font-bold block">
             {data?.ufwRules?.length || 0} regras ativas no sistema
           </span>
         </div>
       </div>
 
       {/* Gráfico Upgraded de Distribuição Temporal dos Ataques (Últimas 12 Horas) */}
-      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b-2 border-[#1A1A2E] pb-3">
+      <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-white/[0.1] pb-3">
           <div className="flex items-center gap-2">
-            <Activity className="w-4 h-4 text-[#FF5A36] shrink-0" />
-            <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
+            <Activity className="w-4 h-4 text-[#E5E7EB] shrink-0" />
+            <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
               Gráfico Temporal de Tentativas de Invasão & Ataques (Por Hora)
             </h2>
           </div>
-          <span className="text-[11px] font-mono text-[#717188] font-bold">
+          <span className="text-[11px] font-mono text-[#A1A7B3] font-bold">
             Pico no período: {maxHourlyCount} tentativas/hora
           </span>
         </div>
@@ -466,7 +466,7 @@ export const SecurityTab: React.FC = () => {
         {/* Bar Chart Container */}
         <div className="pt-4 pb-2 overflow-x-auto">
           <div className="min-w-[380px] sm:min-w-0">
-            <div className="h-44 w-full flex items-end gap-2 sm:gap-3 px-2 border-b-2 border-[#1A1A2E]">
+            <div className="h-44 w-full flex items-end gap-2 sm:gap-3 px-2 border-b border-white/[0.14]">
               {hourlyList.map((slot, idx) => {
                 const heightPercent = maxHourlyCount > 0 ? Math.max(8, Math.round((slot.count / maxHourlyCount) * 100)) : 8;
                 const hasAttacks = slot.count > 0;
@@ -474,24 +474,24 @@ export const SecurityTab: React.FC = () => {
                 return (
                   <div key={idx} className="flex-1 flex flex-col items-center gap-1 group relative h-full justify-end">
                     {/* Tooltip Hover */}
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#1A1A2E] text-white px-2 py-1 rounded text-[10px] font-mono font-bold pointer-events-none whitespace-nowrap z-20 shadow-md">
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-10 bg-[#111317] border border-white/[0.18] text-white px-2.5 py-1 rounded-lg text-[10px] font-mono font-bold pointer-events-none whitespace-nowrap z-20 shadow-lg">
                       {slot.hour}: {slot.count} tentativa(s)
                     </div>
 
-                    <span className="text-[10px] font-mono font-bold text-[#1A1A2E] mb-1">
+                    <span className="text-[10px] font-mono font-bold text-[#E5E7EB] mb-1">
                       {slot.count > 0 ? slot.count : ''}
                     </span>
 
                     <div
                       style={{ height: `${heightPercent}%` }}
-                      className={`w-full rounded-t-md border-2 border-[#1A1A2E] transition-all duration-300 ${
+                      className={`w-full rounded-t-md border transition-all duration-300 ${
                         slot.count >= 10
-                          ? 'bg-[#F04438]'
+                          ? 'bg-[#EF4444]/85 border-[#EF4444]'
                           : slot.count >= 4
-                          ? 'bg-[#FFC857]'
+                          ? 'bg-[#F59E0B]/85 border-[#F59E0B]'
                           : hasAttacks
-                          ? 'bg-[#00A6FB]'
-                          : 'bg-[#FFF7E8]'
+                          ? 'bg-[#38BDF8]/80 border-[#38BDF8]'
+                          : 'bg-white/[0.06] border-white/[0.12]'
                       }`}
                     />
                   </div>
@@ -500,7 +500,7 @@ export const SecurityTab: React.FC = () => {
             </div>
 
             {/* Horários no eixo X */}
-            <div className="flex items-center justify-between gap-1 px-2 pt-2 text-[10px] font-mono font-bold text-[#717188]">
+            <div className="flex items-center justify-between gap-1 px-2 pt-2 text-[10px] font-mono font-bold text-[#9CA3AF]">
               {hourlyList.map((slot, idx) => (
                 <span key={idx} className="flex-1 text-center truncate">
                   {slot.hour}
@@ -511,21 +511,21 @@ export const SecurityTab: React.FC = () => {
         </div>
 
         {/* Legenda do Gráfico */}
-        <div className="flex items-center gap-4 text-[11px] font-mono font-bold text-[#717188] pt-2 flex-wrap border-t border-[#E2DFD8]">
+        <div className="flex items-center gap-4 text-[11px] font-mono font-bold text-[#A1A7B3] pt-2.5 flex-wrap border-t border-white/[0.1]">
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-[#FFF7E8] border border-[#1A1A2E]" />
+            <span className="w-3 h-3 rounded bg-white/[0.08] border border-white/[0.2]" />
             <span>0 falhas</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-[#00A6FB] border border-[#1A1A2E]" />
+            <span className="w-3 h-3 rounded bg-[#38BDF8]/80 border border-[#38BDF8]" />
             <span>1-3 tentativas (Baixo)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-[#FFC857] border border-[#1A1A2E]" />
+            <span className="w-3 h-3 rounded bg-[#F59E0B]/85 border border-[#F59E0B]" />
             <span>4-9 tentativas (Moderado)</span>
           </div>
           <div className="flex items-center gap-1.5">
-            <span className="w-3 h-3 rounded bg-[#F04438] border border-[#1A1A2E]" />
+            <span className="w-3 h-3 rounded bg-[#EF4444]/85 border border-[#EF4444]" />
             <span>10+ tentativas (Ataque Força Bruta)</span>
           </div>
         </div>
@@ -534,19 +534,19 @@ export const SecurityTab: React.FC = () => {
       {/* Grid: Tabela Detalhada de IPs Atacantes + Alvos Mais Buscados */}
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
         {/* Tabela de IPs de Origem de Ataque */}
-        <div className="lg:col-span-8 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl overflow-hidden">
-          <div className="p-4 bg-[#FFF7E8] border-b-2 border-[#1A1A2E] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="lg:col-span-8 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl overflow-hidden">
+          <div className="p-4 bg-white/[0.04] border-b border-white/[0.1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
             <div className="flex items-center gap-2">
-              <Ban className="w-4 h-4 text-[#FF5A36]" />
-              <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
+              <Ban className="w-4 h-4 text-[#FCA5A5]" />
+              <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
                 IPs hostis e tentativas de invasão
               </h2>
             </div>
           </div>
 
           <div className="overflow-x-auto">
-              <table className="w-full min-w-[760px] text-left text-xs font-mono text-[#1A1A2E]">
-                <thead className="bg-[#FFF7E8]/60 border-b-2 border-[#1A1A2E] font-black text-xs">
+              <table className="w-full min-w-[760px] text-left text-xs font-mono text-[#E5E7EB]">
+                <thead className="bg-white/[0.06] border-b border-white/[0.1] font-bold text-xs text-[#D1D5DB]">
                   <tr>
                     <th className="py-2.5 px-3.5 whitespace-nowrap">Origem & Localidade (GeoIP)</th>
                     <th className="py-2.5 px-3.5 whitespace-nowrap">Horário</th>
@@ -557,12 +557,12 @@ export const SecurityTab: React.FC = () => {
                     <th className="py-2.5 px-3.5 text-right whitespace-nowrap">Ação Rápida</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-[#E2DFD8]">
+                <tbody className="divide-y divide-white/[0.08]">
                   {(data?.attackSources || []).length === 0 ? (
                     <tr>
-                      <td colSpan={7} className="py-12 text-center text-[#717188]">
-                        <ShieldCheck className="w-8 h-8 text-[#12B76A] mx-auto mb-2" />
-                        <span className="font-bold block text-sm text-[#1A1A2E]">Nenhum IP hostil correspondente ao filtro!</span>
+                      <td colSpan={7} className="py-12 text-center text-[#A1A7B3]">
+                        <ShieldCheck className="w-8 h-8 text-[#6EE7B7] mx-auto mb-2" />
+                        <span className="font-bold block text-sm text-white">Nenhum IP hostil correspondente ao filtro!</span>
                         <span className="text-xs">O firewall e o sistema de autenticação estão estáveis.</span>
                       </td>
                     </tr>
@@ -574,32 +574,32 @@ export const SecurityTab: React.FC = () => {
                         : item.country || item.ipTypeLabel || 'Acesso Externo';
 
                       return (
-                        <tr key={idx} className="hover:bg-[#FFF7E8]/60 transition">
+                        <tr key={idx} className="hover:bg-white/[0.04] transition-colors">
                           <td className="py-2.5 px-3.5">
                             <div className="flex items-center gap-2 font-bold">
                               <span className="text-sm">{item.flag || '🌐'}</span>
-                              <span className="tabular-nums font-black text-[#1A1A2E]">{item.ip}</span>
+                              <span className="tabular-nums font-black text-white">{item.ip}</span>
                               <button
                                 onClick={() => copyIp(item.ip)}
-                                className="p-1 hover:bg-[#FFEECB] rounded border border-transparent hover:border-[#1A1A2E] transition"
+                                className="p-1 hover:bg-white/[0.1] rounded border border-transparent hover:border-white/[0.16] transition-colors cursor-pointer"
                                 title="Copiar IP"
                               >
-                                {copiedIp === item.ip ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3 text-[#717188]" />}
+                                {copiedIp === item.ip ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3 text-[#9CA3AF]" />}
                               </button>
                             </div>
-                            <span className="text-[10px] text-[#4A4A68] font-bold block mt-0.5">
+                            <span className="text-[10px] text-[#A1A7B3] font-bold block mt-0.5">
                               {locLabel} {item.isp && item.isp !== 'Externo' && `• ${item.isp}`}
                             </span>
                           </td>
 
-                          <td className="py-2.5 px-3.5 font-bold tabular-nums text-[#1A1A2E] whitespace-nowrap">
-                            <span className="bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]/30 text-[11px]">
+                          <td className="py-2.5 px-3.5 font-bold tabular-nums text-[#E5E7EB] whitespace-nowrap">
+                            <span className="bg-white/[0.06] px-2 py-0.5 rounded border border-white/[0.12] text-[11px]">
                               {item.lastAttempt || '--:--:--'}
                             </span>
                           </td>
 
-                          <td className="py-2.5 px-3.5 font-bold text-[#FF5A36]">
-                            <span className="bg-[#FEE4E2] px-2 py-0.5 rounded border border-[#F04438]/40">
+                          <td className="py-2.5 px-3.5 font-bold text-[#FCA5A5]">
+                            <span className="bg-[#EF4444]/15 px-2 py-0.5 rounded border border-[#EF4444]/35">
                               {item.targetUser || 'root'}
                             </span>
                           </td>
@@ -607,12 +607,12 @@ export const SecurityTab: React.FC = () => {
                           <td className="py-2.5 px-3.5">
                             <span className={`px-2 py-0.5 rounded text-[10px] font-bold border inline-block whitespace-nowrap ${
                               item.failureReason === 'senha_incorreta'
-                                ? 'bg-[#FEE4E2] text-[#F04438] border-[#F04438]'
+                                ? 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'
                                 : item.failureReason === 'usuario_inexistente'
-                                ? 'bg-[#FEF0C7] text-[#B54708] border-[#F79009]'
+                                ? 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35'
                                 : item.failureReason === 'scan_http'
-                                ? 'bg-[#E0F2FE] text-[#026AA2] border-[#00A6FB]'
-                                : 'bg-[#FFF7E8] text-[#1A1A2E] border-[#1A1A2E]'
+                                ? 'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35'
+                                : 'bg-white/[0.08] text-[#E5E7EB] border-white/[0.14]'
                             }`}>
                               {item.failureReasonLabel || (item.failureReason === 'senha_incorreta' ? 'Senha Incorreta' : item.failureReason === 'usuario_inexistente' ? 'Usuário Inexistente' : 'Falha Autenticação')}
                             </span>
@@ -621,10 +621,10 @@ export const SecurityTab: React.FC = () => {
                           <td className="py-2.5 px-3.5">
                             <span className={`px-2 py-0.5 rounded-full font-black text-[11px] border ${
                               item.count >= 10 
-                                ? 'bg-[#FEE4E2] text-[#F04438] border-[#F04438]' 
+                                ? 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35' 
                                 : item.count >= 4
-                                ? 'bg-[#FEF0C7] text-[#B54708] border-[#F79009]'
-                                : 'bg-[#E0F2FE] text-[#00A6FB] border-[#00A6FB]'
+                                ? 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35'
+                                : 'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35'
                             }`}>
                               {item.count} tentativa(s)
                             </span>
@@ -633,8 +633,8 @@ export const SecurityTab: React.FC = () => {
                           <td className="py-2.5 px-3.5 text-center">
                             <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded border ${
                               isBlocked
-                                ? 'bg-[#D1FADF] text-[#12B76A] border-[#12B76A]'
-                                : 'bg-[#FEE4E2] text-[#F04438] border-[#F04438]'
+                                ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35'
+                                : 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'
                             }`}>
                               {isBlocked ? 'BLOQUEADO' : 'ATIVO / DETECTADO'}
                             </span>
@@ -646,8 +646,8 @@ export const SecurityTab: React.FC = () => {
                                 type="button"
                                 disabled={managingIp === item.ip}
                                 onClick={() => handleToggleBlockUfw(item.ip, isBlocked)}
-                                className={`px-2.5 py-1.5 min-h-[34px] whitespace-nowrap text-white rounded text-[10px] font-mono font-bold border border-[#1A1A2E] shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-0.5 active:translate-y-0.5 disabled:opacity-50 cursor-pointer ${
-                                  isBlocked ? 'bg-[#12B76A] hover:bg-[#0E9355]' : 'bg-[#F04438] hover:bg-[#D92D20]'
+                                className={`px-2.5 py-1.5 min-h-[34px] whitespace-nowrap text-white rounded-lg text-[10px] font-mono font-bold border transition-colors disabled:opacity-50 cursor-pointer ${
+                                  isBlocked ? 'bg-[#22C55E]/80 hover:bg-[#22C55E] border-[#22C55E]/50' : 'bg-[#EF4444]/85 hover:bg-[#EF4444] border-[#EF4444]/50'
                                 }`}
                                 title={isBlocked ? 'Desbloquear este IP no firewall UFW' : 'Banir este IP imediatamente no firewall UFW'}
                               >
@@ -667,22 +667,22 @@ export const SecurityTab: React.FC = () => {
         {/* Coluna Lateral: Contas Mais Visadas & Recomendações */}
         <div className="lg:col-span-4 space-y-4">
           {/* Usuários Mais Atacados */}
-          <div className="p-4 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3">
-            <div className="flex items-center gap-2 pb-2 border-b-2 border-[#1A1A2E]">
-              <User className="w-4 h-4 text-[#FF5A36]" />
-              <h3 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
+          <div className="p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3">
+            <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]">
+              <User className="w-4 h-4 text-[#E5E7EB]" />
+              <h3 className="text-xs font-black text-white font-title uppercase tracking-wider">
                 Usuários Alvo Mais Visados
               </h3>
             </div>
 
             <div className="space-y-2">
               {(!data?.targetAccounts || data.targetAccounts.length === 0) ? (
-                <p className="text-xs text-[#717188] py-2 text-center">Nenhum ataque a usuários registrado.</p>
+                <p className="text-xs text-[#9CA3AF] py-2 text-center">Nenhum ataque a usuários registrado.</p>
               ) : (
                 data.targetAccounts.map((acc, i) => (
-                  <div key={i} className="flex items-center justify-between p-2 rounded-lg bg-[#FFF7E8] border border-[#1A1A2E] text-xs font-mono">
-                    <span className="font-bold text-[#1A1A2E]">{acc.user}</span>
-                    <span className="text-[#F04438] font-black">{acc.attempts} tentativas</span>
+                  <div key={i} className="flex items-center justify-between p-2.5 rounded-xl bg-white/[0.045] border border-white/[0.1] text-xs font-mono">
+                    <span className="font-bold text-white">{acc.user}</span>
+                    <span className="text-[#FCA5A5] font-black">{acc.attempts} tentativas</span>
                   </div>
                 ))
               )}
@@ -690,15 +690,15 @@ export const SecurityTab: React.FC = () => {
           </div>
 
           {/* Dicas e Ações de Blindagem */}
-          <div className="p-4 bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-2 text-xs">
-            <div className="flex items-center gap-2 text-[#1A1A2E] font-bold">
-              <ShieldCheck className="w-4 h-4 text-[#12B76A]" />
+          <div className="p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-2 text-xs">
+            <div className="flex items-center gap-2 text-white font-bold">
+              <ShieldCheck className="w-4 h-4 text-[#6EE7B7]" />
               <span>Como Banir IPs no Ubuntu:</span>
             </div>
-            <p className="text-[#4A4A68] text-xs leading-relaxed">
+            <p className="text-[#A1A7B3] text-xs leading-relaxed">
               O botão <strong>"Banir no UFW"</strong> copia a regra exata para você colar na aba Terminal:
             </p>
-            <code className="block p-2 rounded bg-white border-2 border-[#1A1A2E] font-mono text-[11px] font-bold text-[#1A1A2E] select-all">
+            <code className="block p-2.5 rounded-xl bg-[#0D0F13]/85 border border-white/[0.12] font-mono text-[11px] font-bold text-[#E5E7EB] select-all">
               sudo ufw insert 1 deny from [IP_DO_ATACANTE]
             </code>
           </div>
@@ -706,33 +706,33 @@ export const SecurityTab: React.FC = () => {
       </div>
 
       {/* CASO DE ATAQUE - ATENÇÃO MÁXIMA (DETALHADO) */}
-      <div className="p-3.5 sm:p-5 bg-[#FEF3F2] border-2 border-[#F04438] shadow-[4px_4px_0px_#F04438] rounded-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b-2 border-[#F04438]/40 pb-3">
+      <div className="p-3.5 sm:p-5 bg-[#EF4444]/10 backdrop-blur-md border border-[#EF4444]/30 shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3 border-b border-[#EF4444]/25 pb-3">
           <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-lg bg-[#F04438] border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
-              <ShieldAlert className="w-5 h-5 text-white" />
+            <div className="w-10 h-10 rounded-xl bg-[#EF4444]/25 border border-[#EF4444]/40 flex items-center justify-center shrink-0">
+              <ShieldAlert className="w-5 h-5 text-[#FCA5A5]" />
             </div>
             <div>
-              <h2 className="text-sm font-black font-title text-[#1A1A2E] uppercase tracking-wide">Atenção: análise detalhada de caso de ataque/intrusão</h2>
-              <p className="text-xs text-[#4A4A68] mt-0.5">Consolidado técnico para triagem, contenção e auditoria. Validar origem antes de qualquer bloqueio para evitar impacto em acessos legítimos.</p>
+              <h2 className="text-sm font-black font-title text-white uppercase tracking-wide">Atenção: análise detalhada de caso de ataque/intrusão</h2>
+              <p className="text-xs text-[#D1D5DB] mt-0.5">Consolidado técnico para triagem, contenção e auditoria. Validar origem antes de qualquer bloqueio para evitar impacto em acessos legítimos.</p>
             </div>
           </div>
-          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold border ${data?.isUnderAttack || data?.threatLevel === 'SOB ATAQUE' ? 'bg-[#FEE4E2] text-[#B42318] border-[#F04438]' : data?.threatLevel === 'MODERADO' ? 'bg-[#FEF0C7] text-[#B54708] border-[#F79009]' : 'bg-[#D1FADF] text-[#027A48] border-[#12B76A]'}`}>
+          <span className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-mono font-bold border ${data?.isUnderAttack || data?.threatLevel === 'SOB ATAQUE' ? 'bg-[#EF4444]/20 text-[#FCA5A5] border-[#EF4444]/40' : data?.threatLevel === 'MODERADO' ? 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35' : 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35'}`}>
             {data?.threatLevel || 'NORMAL'} · {data?.isUnderAttack ? 'ação recomendada agora' : 'monitoramento contínuo'}
           </span>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3 bg-white border-2 border-[#1A1A2E] rounded-lg"><div className="text-[11px] font-mono font-bold text-[#717188]">Janela temporal</div><div className="text-lg font-black text-[#1A1A2E] mt-1">{data?.totalFailedAttempts24h ?? 0} falhas / 24h</div><div className="text-[11px] text-[#4A4A68] mt-1">{data?.failedAttemptsLastHour ?? 0} na última hora · pico: {maxHourlyCount}/h · SSH/painel: {data?.sshStatus || 'n/d'} · Nginx: {data?.nginxStatus || 'n/d'}</div></div>
-          <div className="p-3 bg-white border-2 border-[#1A1A2E] rounded-lg"><div className="text-[11px] font-mono font-bold text-[#717188]">Origem e superfície</div><div className="text-lg font-black text-[#1A1A2E] mt-1">{data?.externalThreatsCount ?? 0} externas</div><div className="text-[11px] text-[#4A4A68] mt-1">{data?.lanAttemptsCount ?? 0} LAN/Tailscale · {data?.attackSources?.length ?? 0} fontes únicas · scans web: {data?.totalScansDetected ?? 0}</div></div>
-          <div className="p-3 bg-white border-2 border-[#1A1A2E] rounded-lg"><div className="text-[11px] font-mono font-bold text-[#717188]">Contenção (UFW)</div><div className="text-lg font-black text-[#1A1A2E] mt-1">{data?.blockedIpsInUfw?.length ?? 0} IPs bloqueados</div><div className="text-[11px] text-[#4A4A68] mt-1">Regras ativas: {data?.ufwRules?.length ?? 0} · Firewall: {data?.ufwActive ? 'ativo' : 'verificar estado'} · ação por origem disponível na tabela</div></div>
-          <div className="p-3 bg-white border-2 border-[#1A1A2E] rounded-lg"><div className="text-[11px] font-mono font-bold text-[#717188]">Contexto de verificação</div><div className="text-sm font-black text-[#1A1A2E] mt-1 break-words">{data?.lastChecked ? new Date(data.lastChecked).toLocaleString('pt-BR') : '--'}</div><div className="text-[11px] text-[#4A4A68] mt-1">Usuários alvo: {(data?.targetAccounts || []).map(a=>`${a.user} (${a.attempts})`).join(', ') || 'sem recorrência'}</div></div>
+          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Janela temporal</div><div className="text-lg font-black text-white mt-1">{data?.totalFailedAttempts24h ?? 0} falhas / 24h</div><div className="text-[11px] text-[#A1A7B3] mt-1">{data?.failedAttemptsLastHour ?? 0} na última hora · pico: {maxHourlyCount}/h · SSH/painel: {data?.sshStatus || 'n/d'} · Nginx: {data?.nginxStatus || 'n/d'}</div></div>
+          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Origem e superfície</div><div className="text-lg font-black text-white mt-1">{data?.externalThreatsCount ?? 0} externas</div><div className="text-[11px] text-[#A1A7B3] mt-1">{data?.lanAttemptsCount ?? 0} LAN/Tailscale · {data?.attackSources?.length ?? 0} fontes únicas · scans web: {data?.totalScansDetected ?? 0}</div></div>
+          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Contenção (UFW)</div><div className="text-lg font-black text-white mt-1">{data?.blockedIpsInUfw?.length ?? 0} IPs bloqueados</div><div className="text-[11px] text-[#A1A7B3] mt-1">Regras ativas: {data?.ufwRules?.length ?? 0} · Firewall: {data?.ufwActive ? 'ativo' : 'verificar estado'} · ação por origem disponível na tabela</div></div>
+          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Contexto de verificação</div><div className="text-sm font-black text-white mt-1 break-words">{data?.lastChecked ? new Date(data.lastChecked).toLocaleString('pt-BR') : '--'}</div><div className="text-[11px] text-[#A1A7B3] mt-1">Usuários alvo: {(data?.targetAccounts || []).map(a=>`${a.user} (${a.attempts})`).join(', ') || 'sem recorrência'}</div></div>
         </div>
 
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-3">
-          <div className="p-3 bg-white border-2 border-[#1A1A2E] rounded-lg space-y-2">
-            <div className="flex items-center gap-2 text-xs font-black font-title text-[#1A1A2E] uppercase"><AlertTriangle className="w-4 h-4 text-[#F04438]" /> Vetores, indícios e impacto potencial</div>
-            <ul className="text-xs text-[#4A4A68] space-y-1.5 list-disc pl-4">
+          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl space-y-2">
+            <div className="flex items-center gap-2 text-xs font-black font-title text-white uppercase"><AlertTriangle className="w-4 h-4 text-[#FCA5A5]" /> Vetores, indícios e impacto potencial</div>
+            <ul className="text-xs text-[#D1D5DB] space-y-1.5 list-disc pl-4">
               <li><strong>Força bruta / autenticação:</strong> tentativas repetidas contra SSH/painel por IP e usuário; risco de comprometimento por credencial fraca ou vazada.</li>
               <li><strong>Motivos observados:</strong> senha incorreta, usuário inexistente, conexão abortada; cada motivo ajuda a separar erro humano de ataque automatizado.</li>
               <li><strong>Varredura web:</strong> {data?.totalScansDetected ?? 0} evento(s) buscando rotas sensíveis (.env, wp-login, endpoints administrativos); indica reconhecimento de superfície.</li>
@@ -741,9 +741,9 @@ export const SecurityTab: React.FC = () => {
               <li><strong>Risco:</strong> acesso não autorizado, escalonamento pós-comprometimento, exfiltração/alteração de dados e indisponibilidade de serviços.</li>
             </ul>
           </div>
-          <div className="p-3 bg-white border-2 border-[#1A1A2E] rounded-lg space-y-2">
-            <div className="flex items-center gap-2 text-xs font-black font-title text-[#1A1A2E] uppercase"><ShieldCheck className="w-4 h-4 text-[#12B76A]" /> Resposta, contenção e endurecimento (prioridade)</div>
-            <ol className="text-xs text-[#4A4A68] space-y-1.5 list-decimal pl-4">
+          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl space-y-2">
+            <div className="flex items-center gap-2 text-xs font-black font-title text-white uppercase"><ShieldCheck className="w-4 h-4 text-[#6EE7B7]" /> Resposta, contenção e endurecimento (prioridade)</div>
+            <ol className="text-xs text-[#D1D5DB] space-y-1.5 list-decimal pl-4">
               <li><strong>Validação imediata:</strong> confirmar se IP/geolocalização/horário pertencem a acesso legítimo (LAN, Tailscale, seu provedor); nunca bloquear IP administrativo por engano.</li>
               <li><strong>Contenção:</strong> banir no UFW origens externas maliciosas/reincidentes e verificar regra efetiva; reavaliar bloqueios existentes ({data?.blockedIpsInUfw?.length ?? 0}).</li>
               <li><strong>Erradicação/endurecimento:</strong> usar chaves SSH, desabilitar login por senha/root quando viável, senhas fortes/únicas no painel e serviços, manter UFW ativo e expor apenas portas necessárias.</li>
@@ -754,59 +754,59 @@ export const SecurityTab: React.FC = () => {
           </div>
         </div>
 
-        <div className="p-3 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-xs text-[#1A1A2E]">
-          <div className="font-black font-mono mb-1">Contenção rápida (UFW) — aplicar com cautela</div>
-          <code className="block p-2 rounded bg-white border border-[#1A1A2E] font-mono text-[11px] select-all break-all">sudo ufw insert 1 deny from &lt;IP_ATACANTE&gt; comment 'ataque detectado no painel'</code>
-          <div className="text-[11px] text-[#4A4A68] mt-1">Reverter se necessário: <code className="font-mono break-all">sudo ufw delete deny from &lt;IP_ATACANTE&gt;</code>. Sempre confirmar que a origem não é confiável antes de aplicar.</div>
+        <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl text-xs text-[#F3F4F6]">
+          <div className="font-black font-mono mb-1.5">Contenção rápida (UFW) — aplicar com cautela</div>
+          <code className="block p-2.5 rounded-lg bg-[#0D0F13]/90 border border-white/[0.12] font-mono text-[11px] text-[#E5E7EB] select-all break-all">sudo ufw insert 1 deny from &lt;IP_ATACANTE&gt; comment 'ataque detectado no painel'</code>
+          <div className="text-[11px] text-[#A1A7B3] mt-1.5">Reverter se necessário: <code className="font-mono break-all text-[#E5E7EB]">sudo ufw delete deny from &lt;IP_ATACANTE&gt;</code>. Sempre confirmar que a origem não é confiável antes de aplicar.</div>
         </div>
       </div>
 
       {/* 5. Linha do Tempo de Incidentes e Auditoria Detalhada */}
-      <div className="p-3.5 sm:p-5 bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl space-y-3">
-        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b-2 border-[#1A1A2E]">
+      <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3">
+        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.1]">
           <div className="flex items-center gap-2 min-w-0">
-            <Clock className="w-4 h-4 text-[#FF5A36] shrink-0" />
-            <h2 className="text-xs font-black text-[#1A1A2E] font-title uppercase tracking-wider">
+            <Clock className="w-4 h-4 text-[#E5E7EB] shrink-0" />
+            <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
               Auditoria em Tempo Real: Últimas Tentativas Registradas no Servidor
             </h2>
           </div>
-          <span className="text-[11px] font-mono font-bold text-[#717188] shrink-0">
+          <span className="text-[11px] font-mono font-bold text-[#A1A7B3] shrink-0">
             {data?.recentIncidents?.length || 0} incidentes catalogados
           </span>
         </div>
 
         {(!data?.recentIncidents || data.recentIncidents.length === 0) ? (
-          <div className="py-6 text-center text-xs font-mono text-[#717188]">
+          <div className="py-6 text-center text-xs font-mono text-[#9CA3AF]">
             Nenhum incidente de segurança recente registrado nas últimas horas.
           </div>
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
             {data.recentIncidents.slice(0, 10).map((inc, i) => (
-              <div key={i} className="p-3 rounded-lg bg-[#FFF7E8] border border-[#1A1A2E] flex flex-col justify-between gap-1.5 text-xs font-mono">
+              <div key={i} className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1] flex flex-col justify-between gap-1.5 text-xs font-mono">
                 <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-1.5 font-bold text-[#1A1A2E]">
+                  <div className="flex items-center gap-1.5 font-bold text-white">
                     <span>{inc.flag || '🌐'}</span>
                     <span className="tabular-nums">{inc.sourceIp}</span>
                   </div>
-                  <span className="text-[10px] font-bold text-[#717188] bg-white px-2 py-0.5 rounded border border-[#1A1A2E]/20">
+                  <span className="text-[10px] font-bold text-[#D1D5DB] bg-white/[0.08] px-2 py-0.5 rounded border border-white/[0.12]">
                     {inc.timestamp}
                   </span>
                 </div>
                 <div className="flex items-center justify-between gap-2 text-[11px]">
-                  <span className="text-[#4A4A68] truncate">{inc.location || 'WAN Externa'}</span>
+                  <span className="text-[#A1A7B3] truncate">{inc.location || 'WAN Externa'}</span>
                   <span className={`px-2 py-0.5 rounded text-[10px] font-bold border ${
                     inc.failureReason === 'senha_incorreta'
-                      ? 'bg-[#FEE4E2] text-[#F04438] border-[#F04438]'
+                      ? 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'
                       : inc.failureReason === 'usuario_inexistente'
-                      ? 'bg-[#FEF0C7] text-[#B54708] border-[#F79009]'
-                      : 'bg-white text-[#1A1A2E] border-[#1A1A2E]'
+                      ? 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35'
+                      : 'bg-white/[0.08] text-[#E5E7EB] border-white/[0.14]'
                   }`}>
                     {inc.failureReasonLabel || inc.detail}
                   </span>
                 </div>
-                <div className="text-[10px] text-[#717188] pt-1 border-t border-[#1A1A2E]/10 flex items-center justify-between">
-                  <span>Alvo: <strong className="text-[#1A1A2E]">{inc.targetUser || 'root'}</strong></span>
-                  <span>Serviço: <strong className="text-[#1A1A2E]">{inc.service}</strong></span>
+                <div className="text-[10px] text-[#9CA3AF] pt-1.5 border-t border-white/[0.08] flex items-center justify-between">
+                  <span>Alvo: <strong className="text-white">{inc.targetUser || 'root'}</strong></span>
+                  <span>Serviço: <strong className="text-white">{inc.service}</strong></span>
                 </div>
               </div>
             ))}

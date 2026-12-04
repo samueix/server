@@ -14,7 +14,7 @@ interface SparklineChartProps {
 
 export const SparklineChart: React.FC<SparklineChartProps> = ({
   data,
-  color = '#FF5A36', // Coral brand default
+  color = '#E5E7EB',
   fillGradient = false,
   height = 52,
   unit = '',
@@ -88,20 +88,20 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
   return (
     <div className="w-full flex flex-col font-sans">
       {showLabels && (
-        <div className="flex items-center justify-between text-xs font-mono text-[#4A4A68] mb-1.5">
-          <span className="flex items-center gap-1.5 text-[#1A1A2E] font-semibold">
-            <span className="w-2 h-2 rounded-full border border-[#1A1A2E]" style={{ backgroundColor: color }} />
+        <div className="flex items-center justify-between text-xs font-mono text-[#A1A7B3] mb-1.5">
+          <span className="flex items-center gap-1.5 text-[#F3F4F6] font-semibold">
+            <span className="w-2 h-2 rounded-full border border-white/30" style={{ backgroundColor: color }} />
             {label}
           </span>
-          <div className="flex items-center gap-2.5 text-[#4A4A68] tabular-nums">
+          <div className="flex items-center gap-2.5 text-[#A1A7B3] tabular-nums">
             <span>min: {minVal.toFixed(1)}{unit}</span>
             <span>max: {maxVal.toFixed(1)}{unit}</span>
-            <span className="text-[#1A1A2E] font-bold">atual: {currentVal.toFixed(1)}{unit}</span>
+            <span className="text-[#F3F4F6] font-bold">atual: {currentVal.toFixed(1)}{unit}</span>
           </div>
         </div>
       )}
 
-      <div className="w-full relative overflow-hidden rounded-md bg-[#FFF7E8]/70 border-2 border-[#1A1A2E]">
+      <div className="w-full relative overflow-hidden rounded-xl bg-white/[0.04] border border-white/[0.1]">
         <svg
           viewBox={`0 0 300 ${height}`}
           className="w-full overflow-hidden"
@@ -110,14 +110,14 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
         >
           <defs>
             <linearGradient id={gradientId} x1="0%" y1="0%" x2="0%" y2="100%">
-              <stop offset="0%" stopColor={color} stopOpacity="0.2" />
+              <stop offset="0%" stopColor={color} stopOpacity="0.22" />
               <stop offset="100%" stopColor={color} stopOpacity="0.02" />
             </linearGradient>
           </defs>
 
           {/* Sóbrias linhas de grade */}
-          <line x1="0" y1={height * 0.33} x2="300" y2={height * 0.33} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" />
-          <line x1="0" y1={height * 0.66} x2="300" y2={height * 0.66} stroke="#1A1A2E" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" />
+          <line x1="0" y1={height * 0.33} x2="300" y2={height * 0.33} stroke="#FFFFFF" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" />
+          <line x1="0" y1={height * 0.66} x2="300" y2={height * 0.66} stroke="#FFFFFF" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" />
 
           {/* Preenchimento opcional */}
           {fillGradient && areaPoints && (
@@ -143,7 +143,7 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
               cy={height - 3 - Math.max(0, Math.min(1, ((currentVal - minVal) / (maxVal - minVal || 1)))) * (height - 6)}
               r="3"
               fill={color}
-              stroke="#1A1A2E"
+              stroke="#121418"
               strokeWidth="1.5"
             />
           )}

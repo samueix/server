@@ -13,22 +13,22 @@ interface CpuCoresChartProps {
 }
 
 const CORE_COLORS = [
-  '#FF5A36', // Coral
-  '#00A6FB', // Sky
-  '#12B76A', // Mint
-  '#F79009', // Amber
-  '#7C3AED', // Violet
-  '#EC4899', // Rose/Pink
-  '#0D9488', // Teal
-  '#1A1A2E', // Graphite
-  '#E04522', // Deep Coral
-  '#0284C7', // Deep Sky
-  '#15803D', // Forest
-  '#B45309', // Ochre
-  '#6D28D9', // Deep Violet
-  '#BE185D', // Deep Rose
-  '#0F766E', // Deep Teal
-  '#4A4A68', // Slate
+  '#E5E7EB', // Silver
+  '#60A5FA', // Soft Sky
+  '#34D399', // Mint
+  '#FBBF24', // Amber
+  '#94A3B8', // Slate
+  '#38BDF8', // Cyan
+  '#2DD4BF', // Teal
+  '#F87171', // Coral Red
+  '#CBD5E1', // Pale Silver
+  '#93C5FD', // Light Sky
+  '#6EE7B7', // Light Mint
+  '#FCD34D', // Light Amber
+  '#A5B4FC', // Periwinkle
+  '#D1D5DB', // Mist
+  '#5EEAD4', // Aqua
+  '#FCA5A5', // Soft Red
 ];
 
 function getCoreColor(idx: number): string {
@@ -156,18 +156,18 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
   const anyHidden = Object.values(hiddenCores).some(Boolean);
 
   return (
-    <div className="rounded-xl bg-[#FFF7E8] border-2 border-[#1A1A2E] p-3 sm:p-4 space-y-3 shadow-[2px_2px_0px_#1A1A2E]">
+    <div className="rounded-2xl bg-white/[0.04] border border-white/[0.1] p-3 sm:p-4 space-y-3">
       {/* Header do gráfico multi-core */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="w-7 h-7 rounded-md bg-white border-2 border-[#1A1A2E] flex items-center justify-center shrink-0">
-            <Cpu className="w-4 h-4 text-[#FF5A36]" />
+          <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
+            <Cpu className="w-4 h-4 text-[#E5E7EB]" />
           </div>
           <div>
-            <h4 className="text-xs sm:text-sm font-black font-title text-[#1A1A2E]">
+            <h4 className="text-xs sm:text-sm font-black font-title text-[#F3F4F6]">
               Gráfico de Processamento — Todos os Núcleos ({detectedCoreCount} cores)
             </h4>
-            <p className="text-[11px] text-[#4A4A68] font-medium">
+            <p className="text-[11px] text-[#A1A7B3] font-medium">
               {viewMode === 'lines'
                 ? 'Evolução simultânea de cada núcleo (%). Passe o mouse para comparar.'
                 : 'Comparação instantânea de carga entre todos os núcleos da CPU.'}
@@ -180,7 +180,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
             <button
               type="button"
               onClick={showAllCores}
-              className="min-h-[36px] px-2.5 py-1 rounded-md bg-white hover:bg-[#FFC857]/30 border-2 border-[#1A1A2E] text-[11px] font-mono font-bold text-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] cursor-pointer"
+              className="min-h-[36px] px-2.5 py-1 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.16] text-[11px] font-mono font-bold text-[#F3F4F6] cursor-pointer transition-colors"
             >
               Mostrar todos
             </button>
@@ -188,10 +188,10 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('lines')}
-            className={`min-h-[36px] px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer ${
+            className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1 cursor-pointer transition-colors ${
               viewMode === 'lines'
-                ? 'bg-[#1A1A2E] text-white'
-                : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857]/30'
+                ? 'bg-white/[0.18] text-white border-white/[0.3]'
+                : 'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12] hover:bg-white/[0.12] hover:text-white'
             }`}
           >
             <LineChart className="w-3.5 h-3.5" />
@@ -200,10 +200,10 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
           <button
             type="button"
             onClick={() => setViewMode('bars')}
-            className={`min-h-[36px] px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] text-[11px] font-mono font-bold flex items-center gap-1 shadow-[2px_2px_0px_#1A1A2E] cursor-pointer ${
+            className={`min-h-[36px] px-2.5 py-1 rounded-xl border text-[11px] font-mono font-bold flex items-center gap-1 cursor-pointer transition-colors ${
               viewMode === 'bars'
-                ? 'bg-[#1A1A2E] text-white'
-                : 'bg-white text-[#1A1A2E] hover:bg-[#FFC857]/30'
+                ? 'bg-white/[0.18] text-white border-white/[0.3]'
+                : 'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12] hover:bg-white/[0.12] hover:text-white'
             }`}
           >
             <BarChart3 className="w-3.5 h-3.5" />
@@ -213,7 +213,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
       </div>
 
       {/* Área do Gráfico */}
-      <div className="rounded-lg bg-white border-2 border-[#1A1A2E] p-2 sm:p-3">
+      <div className="rounded-xl bg-[#111317]/75 border border-white/[0.1] p-2 sm:p-3">
         {viewMode === 'lines' ? (
           <div className="space-y-2">
             <svg
@@ -233,8 +233,8 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                       y1={y}
                       x2={PAD_L + plotW}
                       y2={y}
-                      stroke="#1A1A2E"
-                      strokeOpacity={tick === 0 ? 0.35 : 0.12}
+                      stroke="#FFFFFF"
+                      strokeOpacity={tick === 0 ? 0.22 : 0.08}
                       strokeDasharray={tick === 0 ? undefined : '4 3'}
                       strokeWidth="1"
                     />
@@ -242,7 +242,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                       x={PAD_L - 6}
                       y={y + 3}
                       textAnchor="end"
-                      fill="#4A4A68"
+                      fill="#9CA3AF"
                       fontSize="9.5"
                       fontWeight="700"
                       fontFamily="JetBrains Mono, monospace"
@@ -260,7 +260,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                     x={PAD_L}
                     y={height - 6}
                     textAnchor="start"
-                    fill="#4A4A68"
+                    fill="#9CA3AF"
                     fontSize="9"
                     fontWeight="600"
                     fontFamily="JetBrains Mono, monospace"
@@ -272,7 +272,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                       x={PAD_L + plotW / 2}
                       y={height - 6}
                       textAnchor="middle"
-                      fill="#4A4A68"
+                      fill="#9CA3AF"
                       fontSize="9"
                       fontWeight="600"
                       fontFamily="JetBrains Mono, monospace"
@@ -284,7 +284,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                     x={PAD_L + plotW}
                     y={height - 6}
                     textAnchor="end"
-                    fill="#1A1A2E"
+                    fill="#F3F4F6"
                     fontSize="9"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"
@@ -305,7 +305,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                     d={d}
                     fill="none"
                     stroke={color}
-                    strokeWidth="2.2"
+                    strokeWidth="2.1"
                     strokeLinecap="round"
                     strokeLinejoin="round"
                   />
@@ -320,8 +320,8 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                     y1={PAD_T}
                     x2={getX(activeHoverIdx)}
                     y2={PAD_T + plotH}
-                    stroke="#1A1A2E"
-                    strokeOpacity="0.35"
+                    stroke="#FFFFFF"
+                    strokeOpacity="0.28"
                     strokeDasharray="3 3"
                     strokeWidth="1.2"
                   />
@@ -335,7 +335,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                         cy={getY(val)}
                         r="3.5"
                         fill={getCoreColor(cIdx)}
-                        stroke="#1A1A2E"
+                        stroke="#111317"
                         strokeWidth="1.3"
                       />
                     );
@@ -366,13 +366,13 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
 
             {/* Faixa de leitura do ponto em foco */}
             {hoveredPoint && !compact && (
-              <div className="flex items-center justify-between flex-wrap gap-2 px-2.5 py-1.5 rounded-md bg-[#FFF7E8] border border-[#1A1A2E]/30 text-[11px] font-mono">
-                <span className="font-bold text-[#1A1A2E]">
-                  Instante: <span className="text-[#FF5A36]">{hoveredPoint.time}</span>
+              <div className="flex items-center justify-between flex-wrap gap-2 px-2.5 py-1.5 rounded-lg bg-white/[0.05] border border-white/[0.1] text-[11px] font-mono">
+                <span className="font-bold text-[#A1A7B3]">
+                  Instante: <span className="text-[#F3F4F6]">{hoveredPoint.time}</span>
                 </span>
-                <span className="text-[#4A4A68] font-semibold">
+                <span className="text-[#A1A7B3] font-semibold">
                   Média dos núcleos:{' '}
-                  <strong className="text-[#1A1A2E]">
+                  <strong className="text-[#F3F4F6]">
                     {(
                       hoveredPoint.cores.reduce((a, b) => a + b, 0) /
                       Math.max(1, hoveredPoint.cores.length)
@@ -400,8 +400,8 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                     y1={y}
                     x2={PAD_L + plotW}
                     y2={y}
-                    stroke="#1A1A2E"
-                    strokeOpacity={tick === 0 ? 0.35 : 0.12}
+                    stroke="#FFFFFF"
+                    strokeOpacity={tick === 0 ? 0.22 : 0.08}
                     strokeDasharray={tick === 0 ? undefined : '4 3'}
                     strokeWidth="1"
                   />
@@ -409,7 +409,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                     x={PAD_L - 6}
                     y={y + 3}
                     textAnchor="end"
-                    fill="#4A4A68"
+                    fill="#9CA3AF"
                     fontSize="9.5"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"
@@ -438,28 +438,21 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                   onClick={() => toggleCore(cIdx)}
                 >
                   <rect
-                    x={x + 2}
-                    y={y + 2}
-                    width={barW}
-                    height={barH}
-                    rx="4"
-                    fill="#1A1A2E"
-                  />
-                  <rect
                     x={x}
                     y={y}
                     width={barW}
                     height={barH}
                     rx="4"
                     fill={color}
-                    stroke="#1A1A2E"
-                    strokeWidth="1.8"
+                    fillOpacity="0.85"
+                    stroke="rgba(255,255,255,0.28)"
+                    strokeWidth="1"
                   />
                   <text
                     x={cx}
                     y={Math.max(PAD_T + 8, y - 5)}
                     textAnchor="middle"
-                    fill="#1A1A2E"
+                    fill="#F3F4F6"
                     fontSize="9.5"
                     fontWeight="800"
                     fontFamily="JetBrains Mono, monospace"
@@ -470,7 +463,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                     x={cx}
                     y={height - 6}
                     textAnchor="middle"
-                    fill="#1A1A2E"
+                    fill="#A1A7B3"
                     fontSize="9.5"
                     fontWeight="700"
                     fontFamily="JetBrains Mono, monospace"
@@ -499,10 +492,10 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
               type="button"
               onClick={() => toggleCore(cIdx)}
               title={isHidden ? `Exibir Core ${cIdx}` : `Ocultar Core ${cIdx} no gráfico`}
-              className={`min-h-[34px] px-2.5 py-1 rounded-md border-2 border-[#1A1A2E] flex items-center gap-1.5 cursor-pointer transition-opacity ${
+              className={`min-h-[34px] px-2.5 py-1 rounded-lg border flex items-center gap-1.5 cursor-pointer transition-colors ${
                 isHidden
-                  ? 'bg-white/60 opacity-45'
-                  : 'bg-white shadow-[1.5px_1.5px_0px_#1A1A2E] hover:bg-[#FFC857]/20'
+                  ? 'bg-white/[0.02] border-white/[0.08] opacity-45'
+                  : 'bg-white/[0.07] border-white/[0.15] hover:bg-white/[0.12]'
               }`}
             >
               <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true">
@@ -513,12 +506,10 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                   height="8"
                   rx="2"
                   fill={color}
-                  stroke="#1A1A2E"
-                  strokeWidth="1.2"
                 />
               </svg>
-              <span className="font-bold text-[#1A1A2E]">Core {cIdx}:</span>
-              <span className="font-extrabold text-[#1A1A2E] tabular-nums">
+              <span className="font-bold text-[#A1A7B3]">Core {cIdx}:</span>
+              <span className="font-extrabold text-[#F3F4F6] tabular-nums">
                 {isConnected ? `${val.toFixed(1)}%` : 'N/D'}
               </span>
             </button>

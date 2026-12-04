@@ -7,7 +7,7 @@ const fmtBytes = (n: any) => { const v=Number(n||0); if(v>1e9) return (v/1e9).to
 const fmtRate = (bps: any) => { const v=Number(bps||0); if(v>=1e9) return (v/1e9).toFixed(2)+' Gbps'; if(v>=1e6) return (v/1e6).toFixed(2)+' Mbps'; if(v>=1e3) return (v/1e3).toFixed(1)+' Kbps'; return Math.round(v)+' bps'; };
 function LineChart({ series, labels, yMax, unit = '', height = 160 }: { series: { name: string; color: string; values: number[] }[]; labels?: string[]; yMax?: number; unit?: string; height?: number }) {
   const n = Math.max(0, ...series.map(s => s.values.length));
-  if (n < 2) return <div style={{ height }} className="flex items-center justify-center text-xs font-mono text-[#4A4A68]">Sem dados suficientes para o gráfico.</div>;
+  if (n < 2) return <div style={{ height }} className="flex items-center justify-center text-xs font-mono text-[#9CA3AF]">Sem dados suficientes para o gráfico.</div>;
   const W = 640, padL = 46, padR = 12, padT = 10, padB = 20;
   const max = Math.max(yMax ?? 0, ...series.flatMap(s => s.values), 0.0001);
   const x = (i: number) => padL + (i / (n - 1)) * (W - padL - padR);
@@ -16,23 +16,23 @@ function LineChart({ series, labels, yMax, unit = '', height = 160 }: { series: 
   const fmtVal = (v: number) => unit === 'Mbps' ? fmtRate(v * 1e6) : `${Math.round(v)}${unit}`;
   const labelAt = (i: number) => { const l = labels?.[i] || ''; if (!l) return ''; const d = new Date(l); return isNaN(d.getTime()) ? l : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
   return <div>
-    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold mb-1">
-      {series.map(s => <span key={s.name} className="inline-flex items-center gap-1"><span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: s.color }} />{s.name}: <span className="font-mono">{fmtVal(s.values[n - 1] || 0)}</span></span>)}
+    <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold mb-1.5 text-[#E5E7EB]">
+      {series.map(s => <span key={s.name} className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: s.color }} />{s.name}: <span className="font-mono text-white">{fmtVal(s.values[n - 1] || 0)}</span></span>)}
     </div>
     <svg viewBox={`0 0 ${W} ${height}`} className="w-full">
-      {ticks.map((t, i) => { const yy = y(t); return <g key={i}><line x1={padL} x2={W - padR} y1={yy} y2={yy} stroke="#1A1A2E" strokeOpacity="0.12" /><text x={padL - 5} y={yy + 3} textAnchor="end" fontSize="9" fill="#4A4A68">{unit === 'Mbps' ? fmtRate(t * 1e6).replace(' Gbps','G').replace(' Mbps','M').replace(' Kbps','K').replace(' bps','') : `${Math.round(t)}${unit}`}</text></g>; })}
-      <text x={padL} y={height - 5} fontSize="9" fill="#4A4A68">{labelAt(0)}</text>
-      <text x={W - padR} y={height - 5} textAnchor="end" fontSize="9" fill="#4A4A68">{labelAt(n - 1)}</text>
+      {ticks.map((t, i) => { const yy = y(t); return <g key={i}><line x1={padL} x2={W - padR} y1={yy} y2={yy} stroke="#FFFFFF" strokeOpacity="0.1" /><text x={padL - 5} y={yy + 3} textAnchor="end" fontSize="9" fill="#9CA3AF">{unit === 'Mbps' ? fmtRate(t * 1e6).replace(' Gbps','G').replace(' Mbps','M').replace(' Kbps','K').replace(' bps','') : `${Math.round(t)}${unit}`}</text></g>; })}
+      <text x={padL} y={height - 5} fontSize="9" fill="#9CA3AF">{labelAt(0)}</text>
+      <text x={W - padR} y={height - 5} textAnchor="end" fontSize="9" fill="#9CA3AF">{labelAt(n - 1)}</text>
       {series.map(s => { const pts = s.values.map((v, i) => `${x(i).toFixed(1)},${y(v).toFixed(1)}`).join(' '); return <polyline key={s.name} points={pts} fill="none" stroke={s.color} strokeWidth="2" strokeLinejoin="round" strokeLinecap="round" />; })}
-      {series.map(s => { const i = Math.min(n - 1, s.values.length - 1); if (i < 0) return null; return <circle key={s.name} cx={x(i)} cy={y(s.values[i])} r="2.4" fill={s.color} />; })}
+      {series.map(s => { const i = Math.min(n - 1, s.values.length - 1); if (i < 0) return null; return <circle key={s.name} cx={x(i)} cy={y(s.values[i])} r="2.6" fill={s.color} />; })}
     </svg>
   </div>;
 }
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
-  return <div className="bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E]"><div className="text-[11px] font-bold uppercase tracking-wider text-[#4A4A68]">{label}</div><div className="text-lg font-black font-title text-[#1A1A2E] mt-1 break-all">{value}</div>{sub && <div className="text-[11px] font-mono text-[#4A4A68] mt-1">{sub}</div>}</div>;
+  return <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]"><div className="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">{label}</div><div className="text-lg font-black font-title text-[#F3F4F6] mt-1 break-all">{value}</div>{sub && <div className="text-[11px] font-mono text-[#A1A7B3] mt-1">{sub}</div>}</div>;
 }
 function Table({ cols, rows }: { cols: string[]; rows: React.ReactNode[][] }) {
-  return <div className="overflow-auto border-2 border-[#1A1A2E] rounded-xl bg-white shadow-[2px_2px_0px_#1A1A2E]"><table className="w-full min-w-[560px] text-xs font-mono"><thead className="bg-[#FFF7E8]"><tr>{cols.map(c=><th key={c} className="text-left p-2 border-b-2 border-[#1A1A2E] whitespace-nowrap">{c}</th>)}</tr></thead><tbody>{rows.length?rows.map((r,i)=><tr key={i} className="border-b border-[#1A1A2E]/10 last:border-b-0">{r.map((c,j)=><td key={j} className="p-2 align-top">{c}</td>)}</tr>):<tr><td className="p-3 text-[#4A4A68]" colSpan={cols.length}>Sem dados</td></tr>}</tbody></table></div>;
+  return <div className="overflow-auto border border-white/[0.12] rounded-xl bg-white/[0.03]"><table className="w-full min-w-[560px] text-xs font-mono text-[#F3F4F6]"><thead className="bg-white/[0.06] text-[#E5E7EB]"><tr>{cols.map(c=><th key={c} className="text-left p-2.5 border-b border-white/[0.1] whitespace-nowrap font-bold">{c}</th>)}</tr></thead><tbody className="divide-y divide-white/[0.08]">{rows.length?rows.map((r,i)=><tr key={i} className="hover:bg-white/[0.04] transition-colors">{r.map((c,j)=><td key={j} className="p-2.5 align-top">{c}</td>)}</tr>):<tr><td className="p-3.5 text-[#9CA3AF]" colSpan={cols.length}>Sem dados</td></tr>}</tbody></table></div>;
 }
 
 type TopoKind = 'router' | 'wan' | 'lan' | 'port' | 'device' | 'gateway';
@@ -169,14 +169,14 @@ function Tree({ node, depth = 0 }: { node: TopoNode; depth?: number }) {
   const [collapsed, setCollapsed] = useState(depth > 1);
   const hasChildren = Boolean(node.children?.length);
   return (
-    <div className={depth ? 'ml-3 border-l-2 border-[#1A1A2E]/20 pl-3' : ''}>
+    <div className={depth ? 'ml-3 border-l border-white/[0.16] pl-3' : ''}>
       <div className="flex items-center gap-1.5 py-0.5 flex-wrap">
-        {hasChildren ? <button onClick={()=>setCollapsed(v=>!v)} className="inline-flex w-5 h-5 items-center justify-center rounded border border-[#1A1A2E] bg-white hover:bg-[#FFF7E8]">{collapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</button> : <span className="w-5" />}
-        <span className={`inline-flex w-5 h-5 items-center justify-center rounded border border-[#1A1A2E] ${node.kind === 'router' ? 'bg-[#FF5A36] text-white' : node.kind === 'wan' ? 'bg-[#E0F4FE]' : node.kind === 'lan' ? 'bg-[#ECFDF3]' : 'bg-[#FFF7E8]'}`}><NodeIcon node={node} /></span>
-        <span className="font-bold text-xs">{node.label}</span>
-        {node.sub && <span className="text-[10px] font-mono text-[#4A4A68]">{node.sub}</span>}
-        {node.online !== undefined && <span className={`text-[10px] font-bold ${node.online ? 'text-[#027A48]' : 'text-[#B42318]'}`}>{node.online ? 'online' : 'offline'}</span>}
-        {hasChildren && <span className="text-[10px] font-mono text-[#4A4A68]">({node.children!.length})</span>}
+        {hasChildren ? <button onClick={()=>setCollapsed(v=>!v)} className="inline-flex w-5 h-5 items-center justify-center rounded border border-white/[0.16] bg-white/[0.06] hover:bg-white/[0.14] text-[#E5E7EB] cursor-pointer">{collapsed ? <ChevronRight className="w-3 h-3" /> : <ChevronDown className="w-3 h-3" />}</button> : <span className="w-5" />}
+        <span className={`inline-flex w-5 h-5 items-center justify-center rounded border border-white/[0.18] ${node.kind === 'router' ? 'bg-white/[0.22] text-white' : node.kind === 'wan' ? 'bg-[#38BDF8]/15 text-[#7DD3FC]' : node.kind === 'lan' ? 'bg-[#22C55E]/15 text-[#6EE7B7]' : 'bg-white/[0.08] text-[#E5E7EB]'}`}><NodeIcon node={node} /></span>
+        <span className="font-bold text-xs text-[#F3F4F6]">{node.label}</span>
+        {node.sub && <span className="text-[10px] font-mono text-[#9CA3AF]">{node.sub}</span>}
+        {node.online !== undefined && <span className={`text-[10px] font-bold ${node.online ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>{node.online ? 'online' : 'offline'}</span>}
+        {hasChildren && <span className="text-[10px] font-mono text-[#9CA3AF]">({node.children!.length})</span>}
       </div>
       {!collapsed && node.children?.map((c, i) => <Tree key={`${c.label}-${i}`} node={c} depth={depth + 1} />)}
     </div>
@@ -199,22 +199,22 @@ function TopologyMap({ root, pos, onMove }: { root: TopoNode; pos: Record<string
   const [zoom, setZoom] = useState(1);
   const [panning, setPanning] = useState<{sx:number;sy:number;ox:number;oy:number}|null>(null);
   return (
-    <div className="relative h-[320px] sm:h-[460px] border-2 border-[#1A1A2E] rounded-xl bg-[#fffdf7] overflow-auto"
+    <div className="relative h-[320px] sm:h-[460px] border border-white/[0.14] rounded-xl bg-[#111317]/90 overflow-auto"
       onWheel={(e)=>{ e.preventDefault(); const d=e.deltaY>0?-0.08:0.08; setZoom(z=>Math.min(2,Math.max(0.4, +(z+d).toFixed(2)))); }}
       onMouseMove={(e)=>{ if(drag){ onMove(drag.id, Math.max(0, drag.ox + (e.clientX-drag.sx)/zoom), Math.max(0, drag.oy + (e.clientY-drag.sy)/zoom)); } else if(panning){ setPan({x:panning.ox+(e.clientX-panning.sx), y:panning.oy+(e.clientY-panning.sy)}); } }}
       onMouseUp={()=>{setDrag(null); setPanning(null);}} onMouseLeave={()=>{setDrag(null); setPanning(null);}}
       onMouseDown={(e)=>{ if((e.target as HTMLElement).closest('[data-node]')) return; setPanning({sx:e.clientX,sy:e.clientY,ox:pan.x,oy:pan.y}); }}>
-      <div className="absolute top-2 right-2 z-10 flex gap-1"><button className="min-h-[34px] px-2.5 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded cursor-pointer" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button><button className="min-h-[34px] px-2.5 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded cursor-pointer" onClick={()=>setZoom(z=>Math.max(0.4,z-0.1))}>-</button><button className="min-h-[34px] px-2.5 py-1 border-2 border-[#1A1A2E] bg-white text-xs font-bold rounded cursor-pointer" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}>Reset</button></div>
+      <div className="absolute top-2 right-2 z-10 flex gap-1"><button className="min-h-[34px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button><button className="min-h-[34px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>setZoom(z=>Math.max(0.4,z-0.1))}>-</button><button className="min-h-[34px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}>Reset</button></div>
       <div style={{transform:`translate(${pan.x}px,${pan.y}px) scale(${zoom})`, transformOrigin:'0 0', minWidth:1400, minHeight:900, position:'relative'}}>
         <svg className="absolute top-0 left-0 pointer-events-none" width={1400} height={900}>
-          {flat.filter(f=>f.parentId).map(f=>{ const a=getPos(byId.get(f.parentId!)); const b=getPos(f); if(!a||!b) return null; return <line key={f.id} x1={a.x+210} y1={a.y+28} x2={b.x} y2={b.y+28} stroke="#1A1A2E" strokeOpacity="0.35" strokeWidth="2" />; })}
+          {flat.filter(f=>f.parentId).map(f=>{ const a=getPos(byId.get(f.parentId!)); const b=getPos(f); if(!a||!b) return null; return <line key={f.id} x1={a.x+210} y1={a.y+28} x2={b.x} y2={b.y+28} stroke="rgba(255,255,255,0.28)" strokeWidth="2" />; })}
         </svg>
         {flat.map(f=>{ const p=getPos(f);
           return <div key={f.id} data-node onMouseDown={(e)=>{ e.preventDefault(); e.stopPropagation(); setDrag({id:f.id,ox:p.x,oy:p.y,sx:e.clientX,sy:e.clientY}); }}
-            className="absolute cursor-grab active:cursor-grabbing select-none bg-white border-2 border-[#1A1A2E] rounded-lg shadow-[2px_2px_0px_#1A1A2E] px-2 py-1.5" style={{left:p.x,top:p.y,width:210}}>
-            <div className="flex items-center gap-1 text-xs font-bold"><NodeIcon node={f.node} /><span className="truncate">{f.node.label}</span></div>
-            {f.node.sub && <div className="text-[10px] font-mono text-[#4A4A68] truncate">{f.node.sub}</div>}
-            {f.node.online!==undefined && <div className={`text-[10px] font-bold ${f.node.online?'text-[#027A48]':'text-[#B42318]'}`}>{f.node.online?'online':'offline'}</div>}
+            className="absolute cursor-grab active:cursor-grabbing select-none bg-[#181B20]/90 border border-white/[0.16] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.45)] px-2.5 py-1.5 text-[#F3F4F6]" style={{left:p.x,top:p.y,width:210}}>
+            <div className="flex items-center gap-1.5 text-xs font-bold"><NodeIcon node={f.node} /><span className="truncate">{f.node.label}</span></div>
+            {f.node.sub && <div className="text-[10px] font-mono text-[#9CA3AF] truncate">{f.node.sub}</div>}
+            {f.node.online!==undefined && <div className={`text-[10px] font-bold ${f.node.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{f.node.online?'online':'offline'}</div>}
           </div>; })}
       </div>
     </div>
@@ -354,26 +354,26 @@ export const MikroTikTab: React.FC = () => {
   const webUiUrl = withAuthQuery(`/api/mikrotik/webui/?r=${encodeURIComponent(Date.now().toString())}`);
   const neighbors = (data?.neighbors || []) as any[];
 
-  return <div className="space-y-4 font-sans text-[#1A1A2E]">
-    <div className="p-3.5 sm:p-5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex items-start gap-3 min-w-0"><div className="w-10 h-10 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] flex items-center justify-center shrink-0"><Router className="w-5 h-5 text-[#FF5A36]"/></div><div className="min-w-0"><h2 className="text-lg sm:text-xl font-black font-title tracking-tight">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#4A4A68] font-medium mt-0.5 break-words">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''} • IP atual: <span className="font-mono font-bold text-[#1A1A2E]">{currentMkIp}</span></p></div></div>
+  return <div className="space-y-4 font-sans text-[#F3F4F6]">
+    <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex items-start gap-3 min-w-0"><div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0"><Router className="w-5 h-5 text-[#E5E7EB]"/></div><div className="min-w-0"><h2 className="text-lg sm:text-xl font-black font-title tracking-tight text-white">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-0.5 break-words">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''} • IP atual: <span className="font-mono font-bold text-[#F3F4F6]">{currentMkIp}</span></p></div></div>
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex items-center gap-1 p-1 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg">
-          <button onClick={()=>{setMkView('dashboard'); localStorage.setItem('mikrotik_view','dashboard');}} className={`min-h-[36px] px-2.5 py-1.5 rounded text-xs font-bold border cursor-pointer ${mkView==='dashboard'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Dashboard</button>
-          <button onClick={()=>{setMkView('webui'); localStorage.setItem('mikrotik_view','webui');}} className={`min-h-[36px] px-2.5 py-1.5 rounded text-xs font-bold border cursor-pointer ${mkView==='webui'?'bg-[#FF5A36] text-white border-[#1A1A2E]':'bg-white text-[#1A1A2E] border-[#1A1A2E]'}`}>Web UI MikroTik</button>
+        <div className="flex items-center gap-1 p-1 bg-white/[0.05] border border-white/[0.12] rounded-xl">
+          <button onClick={()=>{setMkView('dashboard'); localStorage.setItem('mikrotik_view','dashboard');}} className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${mkView==='dashboard'?'bg-white/[0.18] text-white border-white/[0.26]':'bg-transparent text-[#A1A7B3] border-transparent hover:bg-white/[0.08] hover:text-white'}`}>Dashboard</button>
+          <button onClick={()=>{setMkView('webui'); localStorage.setItem('mikrotik_view','webui');}} className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${mkView==='webui'?'bg-white/[0.18] text-white border-white/[0.26]':'bg-transparent text-[#A1A7B3] border-transparent hover:bg-white/[0.08] hover:text-white'}`}>Web UI MikroTik</button>
         </div>
-        <button type="button" onClick={()=>exportData('json')} disabled={busyExport==='jsondevices'} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-60"><Download className="w-4 h-4"/>{busyExport==='jsondevices'?'Gerando...':'Relatório JSON'}</button>
-        <button type="button" onClick={()=>exportData('csv','devices')} disabled={busyExport==='csvdevices'} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-white hover:bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-[#1A1A2E] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer disabled:opacity-60"><Download className="w-4 h-4"/>{busyExport==='csvdevices'?'Gerando...':'Inventário CSV'}</button>
-        <button type="button" onClick={refresh} className="min-h-[40px] px-3.5 py-2 rounded-lg bg-[#FF5A36] hover:bg-[#E04522] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer"><RefreshCw className="w-4 h-4"/>Atualizar</button>
+        <button type="button" onClick={()=>exportData('json')} disabled={busyExport==='jsondevices'} className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-[#F3F4F6] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50"><Download className="w-4 h-4"/>{busyExport==='jsondevices'?'Gerando...':'Relatório JSON'}</button>
+        <button type="button" onClick={()=>exportData('csv','devices')} disabled={busyExport==='csvdevices'} className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-[#F3F4F6] font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors disabled:opacity-50"><Download className="w-4 h-4"/>{busyExport==='csvdevices'?'Gerando...':'Inventário CSV'}</button>
+        <button type="button" onClick={refresh} className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] border border-white/[0.24] text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors"><RefreshCw className="w-4 h-4"/>Atualizar</button>
       </div>
     </div>
-    {error && <div className="bg-[#FEE4E2] border-2 border-[#1A1A2E] text-[#B42318] rounded-xl p-4 text-sm flex gap-2"><AlertTriangle className="w-4 h-4 mt-0.5"/><div><div className="font-bold">Erro MikroTik</div><div className="font-mono text-xs mt-1">{error}</div></div></div>}
-    {loading && <div className="p-8 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] text-center font-semibold text-[#4A4A68]">Consultando MikroTik...</div>}
+    {error && <div className="bg-[#EF4444]/15 border border-[#EF4444]/35 text-[#FCA5A5] rounded-2xl p-4 text-sm flex gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0"/><div><div className="font-bold">Erro MikroTik</div><div className="font-mono text-xs mt-1">{error}</div></div></div>}
+    {loading && <div className="p-8 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] text-center font-semibold text-[#A1A7B3]">Consultando MikroTik...</div>}
     {data?.ok && mkView === 'webui' && (
-      <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] overflow-hidden">
-        <div className="px-3.5 sm:px-4 py-3 border-b-2 border-[#1A1A2E] bg-[#FFF7E8] flex items-center justify-between gap-2 flex-wrap">
-          <div className="text-xs font-mono text-[#4A4A68]">WebFig/WebUI embutido via proxy do painel (mesma origem). IP MikroTik: <b className="text-[#1A1A2E]">{currentMkIp}</b></div>
-          <a href={webUiUrl} target="_blank" rel="noreferrer" className="min-h-[36px] inline-flex items-center px-2.5 py-1.5 rounded-lg bg-white border-2 border-[#1A1A2E] text-xs font-bold">Abrir em nova aba</a>
+      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
+        <div className="px-3.5 sm:px-4 py-3 border-b border-white/[0.1] bg-white/[0.04] flex items-center justify-between gap-2 flex-wrap">
+          <div className="text-xs font-mono text-[#A1A7B3]">WebFig/WebUI embutido via proxy do painel (mesma origem). IP MikroTik: <b className="text-[#F3F4F6]">{currentMkIp}</b></div>
+          <a href={webUiUrl} target="_blank" rel="noreferrer" className="min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-bold text-[#F3F4F6] transition-colors">Abrir em nova aba</a>
         </div>
         <iframe title="MikroTik WebUI" src={webUiUrl} className="w-full h-[65vh] sm:h-[75vh] bg-white" />
       </div>
@@ -388,40 +388,40 @@ export const MikroTikTab: React.FC = () => {
         <Stat label="Wi-Fi" value={wifi.length} sub={`${leases.length} leases DHCP`}/>
       </div>
 
-      <div className="p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] space-y-2">
-        <div className="font-black font-title flex items-center gap-2"><Globe className="w-4 h-4 text-[#FF5A36]"/>Status IPv4/IPv6 e delegação LAN</div>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-2 text-xs font-mono">
-          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">IPv4 WAN (ether1)</div><div className="font-bold">{((data.addresses||[]).find((a:any)=>a.interface==='ether1')?.address)||'—'}</div><div className="text-[#4A4A68]">Gateway: {((data.routes||[]).find((r:any)=>r['dst-address']==='0.0.0.0/0')?.gateway)||'—'} • NAT masquerade: {(data.nat||[]).some((n:any)=>n.action==='masquerade'&&n['out-interface']==='ether1')?'ativo':'não detectado'}</div></div>
-          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">IPv4 LAN (bridge-LAN)</div><div className="font-bold">{((data.addresses||[]).find((a:any)=>String(a.interface||'').includes('bridge-LAN'))?.address)||'—'}</div><div className="text-[#4A4A68]">DHCP: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.name||'—'} • Pool: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.['address-pool']||'—'}</div></div>
-          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">IPv6 WAN</div><div className="font-bold break-all">{((ipv6.addresses||[]).find((a:any)=>a.interface==='ether1' && !String(a.address||'').startsWith('fe80:'))?.address)||'sem endereço IPv6 global'}</div><div className="text-[#4A4A68]">Default route ::/0: {(ipv6.routes||[]).some((r:any)=>r['dst-address']==='::/0' && r.active==='true')?'sim':'não'}</div></div>
-          <div className="bg-[#FFF7E8] border border-[#1A1A2E]/20 rounded-lg p-2"><div className="font-bold text-[#4A4A68]">Delegação IPv6 na intrarede</div><div className="font-bold break-all">{((ipv6.pools||[])[0]?.prefix)||((ipv6.ndPrefixes||[])[0]?.prefix)||'não detectada (pool/prefixo ND ausente)'}</div><div className="text-[#4A4A68]">ND/RA: {(ipv6.nd||[]).some((n:any)=>n.disabled!=='true')?'ativo':'inativo'} • advertise-dns: {(ipv6.nd||[])[0]?.['advertise-dns']||'—'} • forwarding: {String(ipv6.settings?.forward||'—')}</div></div>
+      <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-2.5">
+        <div className="font-black font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>Status IPv4/IPv6 e delegação LAN</div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-mono">
+          <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="font-bold text-[#9CA3AF]">IPv4 WAN (ether1)</div><div className="font-bold text-[#F3F4F6] mt-0.5">{((data.addresses||[]).find((a:any)=>a.interface==='ether1')?.address)||'—'}</div><div className="text-[#A1A7B3] mt-0.5">Gateway: {((data.routes||[]).find((r:any)=>r['dst-address']==='0.0.0.0/0')?.gateway)||'—'} • NAT masquerade: {(data.nat||[]).some((n:any)=>n.action==='masquerade'&&n['out-interface']==='ether1')?'ativo':'não detectado'}</div></div>
+          <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="font-bold text-[#9CA3AF]">IPv4 LAN (bridge-LAN)</div><div className="font-bold text-[#F3F4F6] mt-0.5">{((data.addresses||[]).find((a:any)=>String(a.interface||'').includes('bridge-LAN'))?.address)||'—'}</div><div className="text-[#A1A7B3] mt-0.5">DHCP: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.name||'—'} • Pool: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.['address-pool']||'—'}</div></div>
+          <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="font-bold text-[#9CA3AF]">IPv6 WAN</div><div className="font-bold text-[#F3F4F6] break-all mt-0.5">{((ipv6.addresses||[]).find((a:any)=>a.interface==='ether1' && !String(a.address||'').startsWith('fe80:'))?.address)||'sem endereço IPv6 global'}</div><div className="text-[#A1A7B3] mt-0.5">Default route ::/0: {(ipv6.routes||[]).some((r:any)=>r['dst-address']==='::/0' && r.active==='true')?'sim':'não'}</div></div>
+          <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="font-bold text-[#9CA3AF]">Delegação IPv6 na intrarede</div><div className="font-bold text-[#F3F4F6] break-all mt-0.5">{((ipv6.pools||[])[0]?.prefix)||((ipv6.ndPrefixes||[])[0]?.prefix)||'não detectada (pool/prefixo ND ausente)'}</div><div className="text-[#A1A7B3] mt-0.5">ND/RA: {(ipv6.nd||[]).some((n:any)=>n.disabled!=='true')?'ativo':'inativo'} • advertise-dns: {(ipv6.nd||[])[0]?.['advertise-dns']||'—'} • forwarding: {String(ipv6.settings?.forward||'—')}</div></div>
         </div>
-        <div className="text-[11px] text-[#4A4A68]">Para IPv6 LAN funcionar, o roteador upstream precisa delegar prefixo (DHCPv6-PD/RA). Se aparecer “não detectada”, o MikroTik não tem prefixo para anunciar na intrarede.</div>
+        <div className="text-[11px] text-[#9CA3AF]">Para IPv6 LAN funcionar, o roteador upstream precisa delegar prefixo (DHCPv6-PD/RA). Se aparecer “não detectada”, o MikroTik não tem prefixo para anunciar na intrarede.</div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Globe className="w-4 h-4 text-[#FF5A36]"/>Vizinhos do MikroTik (LLDP/MNDP/CDP) — tempo real</div>
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>Vizinhos do MikroTik (LLDP/MNDP/CDP) — tempo real</div>
         <Table cols={['Interface','Identidade','IP','MAC','Plataforma','Versão','Caps']} rows={neighbors.map((n:any)=>[
-          n.interface||'—', n.identity||<span className="text-[#4A4A68]">(sem identity)</span>, n.address||'—', n['mac-address']||'—', n.platform||'—', n.version||'—', <span className="text-[10px] break-all">{n['system-caps']||n['board']||'—'}</span>
+          n.interface||'—', n.identity||<span className="text-[#9CA3AF]">(sem identity)</span>, n.address||'—', n['mac-address']||'—', n.platform||'—', n.version||'—', <span className="text-[10px] break-all">{n['system-caps']||n['board']||'—'}</span>
         ])} />
-        {neighbors.length===0 && <div className="text-[11px] text-[#4A4A68] font-mono border-2 border-[#1A1A2E] rounded-xl p-3 bg-[#FFF7E8]">Nenhum vizinho detectado. O MikroTik está com discovery ativo (MNDP/LLDP/CDP). Vizinhos só aparecem se o equipamento anunciar; switches/ONU/ISP muitas vezes não anunciam.</div>}
+        {neighbors.length===0 && <div className="text-[11px] text-[#A1A7B3] font-mono border border-white/[0.12] rounded-xl p-3 bg-white/[0.045]">Nenhum vizinho detectado. O MikroTik está com discovery ativo (MNDP/LLDP/CDP). Vizinhos só aparecem se o equipamento anunciar; switches/ONU/ISP muitas vezes não anunciam.</div>}
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Network className="w-4 h-4 text-[#FF5A36]"/>Topologia da rede</div>
-        <div className="border-2 border-[#1A1A2E] rounded-xl bg-white p-3 shadow-[2px_2px_0px_#1A1A2E] overflow-auto">
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Network className="w-4 h-4 text-[#E5E7EB]"/>Topologia da rede</div>
+        <div className="border border-white/[0.12] rounded-2xl bg-[#181B20]/72 backdrop-blur-md p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)] overflow-auto">
           <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
-            <div className="text-[10px] font-mono text-[#4A4A68]">Tempo real (poll 3s). Montada de bridge/ARP/DHCP/Wi‑Fi + vizinhos discovery.</div>
+            <div className="text-[10px] font-mono text-[#9CA3AF]">Tempo real (poll 3s). Montada de bridge/ARP/DHCP/Wi‑Fi + vizinhos discovery.</div>
             <div className="flex gap-2">
-              <button onClick={()=>{setTopoView('tree'); localStorage.setItem('mikrotik_topo_view','tree');}} className={`px-2 py-1 text-xs font-bold border-2 border-[#1A1A2E] rounded ${topoView==='tree'?'bg-[#FFC857]':'bg-white'}`}>Árvore</button>
-              <button onClick={()=>{setTopoView('map'); localStorage.setItem('mikrotik_topo_view','map');}} className={`px-2 py-1 text-xs font-bold border-2 border-[#1A1A2E] rounded ${topoView==='map'?'bg-[#FFC857]':'bg-white'}`}>Mapa/Organizar</button>
-              {topoView==='map' && <button onClick={()=>{setTopoPos({}); localStorage.removeItem('mikrotik_topo_pos');}} className="px-2 py-1 text-xs font-bold border-2 border-[#1A1A2E] rounded bg-white">Reset layout</button>}
+              <button onClick={()=>{setTopoView('tree'); localStorage.setItem('mikrotik_topo_view','tree');}} className={`px-2.5 py-1 text-xs font-bold border rounded-lg cursor-pointer transition-colors ${topoView==='tree'?'bg-white/[0.18] text-white border-white/[0.26]':'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12] hover:bg-white/[0.12]'}`}>Árvore</button>
+              <button onClick={()=>{setTopoView('map'); localStorage.setItem('mikrotik_topo_view','map');}} className={`px-2.5 py-1 text-xs font-bold border rounded-lg cursor-pointer transition-colors ${topoView==='map'?'bg-white/[0.18] text-white border-white/[0.26]':'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12] hover:bg-white/[0.12]'}`}>Mapa/Organizar</button>
+              {topoView==='map' && <button onClick={()=>{setTopoPos({}); localStorage.removeItem('mikrotik_topo_pos');}} className="px-2.5 py-1 text-xs font-bold border border-white/[0.12] rounded-lg bg-white/[0.06] hover:bg-white/[0.12] text-[#F3F4F6] cursor-pointer transition-colors">Reset layout</button>}
             </div>
           </div>
-          {topology ? (topoView==='map' ? <TopologyMap root={topology} pos={topoPos} onMove={saveTopoPos} /> : <Tree node={topology} />) : <div className="text-xs text-[#4A4A68]">Sem dados de topologia.</div>}
-          <div className="mt-3 text-[10px] font-mono text-[#4A4A68]">Vizinhos: {neighbors.length} | Dispositivos: {devices.length} | Atualizado: {data?.fetchedAt ? new Date(data.fetchedAt).toLocaleTimeString('pt-BR') : '—'}</div>
+          {topology ? (topoView==='map' ? <TopologyMap root={topology} pos={topoPos} onMove={saveTopoPos} /> : <Tree node={topology} />) : <div className="text-xs text-[#9CA3AF]">Sem dados de topologia.</div>}
+          <div className="mt-3 text-[10px] font-mono text-[#9CA3AF]">Vizinhos: {neighbors.length} | Dispositivos: {devices.length} | Atualizado: {data?.fetchedAt ? new Date(data.fetchedAt).toLocaleTimeString('pt-BR') : '—'}</div>
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Cable className="w-4 h-4 text-[#FF5A36]"/>Portas físicas / topologia</div>
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Cable className="w-4 h-4 text-[#E5E7EB]"/>Portas físicas / topologia</div>
         <Table cols={['Porta','Link','Velocidade','Papel','Dispositivos']} rows={(() => {
           const eth = (data?.ethernet || []) as any[];
           const ifs = (data?.interfaces || []) as any[];
@@ -435,94 +435,94 @@ export const MikroTikTab: React.FC = () => {
             const role = e.name==='ether1' ? 'WAN' : (bp?.role || (ifc?.slave==='true'?'bridge':'—'));
             const on = namesFor(e.name);
             const speed = e.speed ? `${e.speed}${e['full-duplex']==='true'?' FD':''}` : '—';
-            return [e.name, ifc?.running==='true'?<span className="text-[#027A48] font-bold">up</span>:<span className="text-[#B42318] font-bold">down</span>, speed, role, on.length ? on.join(', ') : '—'];
+            return [e.name, ifc?.running==='true'?<span className="text-[#6EE7B7] font-bold">up</span>:<span className="text-[#FCA5A5] font-bold">down</span>, speed, role, on.length ? on.join(', ') : '—'];
           });
           const wlan = ifs.find((i:any)=>i.name==='wlan1');
-          rows.push(['wlan1', wlan?.running==='true'?<span className="text-[#027A48] font-bold">up</span>:<span className="text-[#B42318] font-bold">down</span>, 'wireless', 'bridge', namesFor('wlan1').join(', ') || '—']);
+          rows.push(['wlan1', wlan?.running==='true'?<span className="text-[#6EE7B7] font-bold">up</span>:<span className="text-[#FCA5A5] font-bold">down</span>, 'wireless', 'bridge', namesFor('wlan1').join(', ') || '—']);
           return rows;
         })()} />
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Users className="w-4 h-4 text-[#FF5A36]"/>Inventário de dispositivos</div>
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Users className="w-4 h-4 text-[#E5E7EB]"/>Inventário de dispositivos</div>
         <Table cols={['Nome/Host','IP','MAC','Tipo/Fabricante','Conexão','Sinal','Último visto','Status','Ações']} rows={devices.map((d:any)=>[
-          <div><div className="font-bold flex items-center gap-1"><span className="inline-flex w-5 h-5 items-center justify-center rounded border border-[#1A1A2E] bg-[#FFF7E8]"><DeviceGlyph icon={iconForDevice(d)} /></span>{d.nickname||d.hostname||'—'}</div><div className="text-[#4A4A68]">{d.hostname||''}</div></div>, d.ip||d.last_ip||'—', d.mac, <div><div>{d.device_type||'unknown'}</div><div className="text-[#4A4A68]">{d.vendor||''}</div></div>, `${d.connection||'—'}${d.interface?` (${d.interface})`:''}`, d.signal_dbm?`${d.signal_dbm} dBm`:'—', d.last_seen?new Date(d.last_seen).toLocaleString():'—', <span className={Number(d.online)?'text-[#027A48] font-bold':'text-[#B42318] font-bold'}>{Number(d.online)?'online':'offline'}</span>,
-          <div className="flex gap-1 flex-wrap items-center">
-            <select value={String(d.icon||'auto')} disabled={iconBusy===d.mac+String(d.icon||'auto')} onChange={e=>setDeviceIcon(d.mac,e.target.value)} className="px-1.5 py-1 border border-[#1A1A2E] rounded bg-white text-[11px] font-bold">
-              {DEVICE_ICONS.map(o=><option key={o.id} value={o.id}>{o.label}</option>)}
+          <div><div className="font-bold flex items-center gap-1.5 text-[#F3F4F6]"><span className="inline-flex w-5 h-5 items-center justify-center rounded border border-white/[0.16] bg-white/[0.08] text-[#E5E7EB]"><DeviceGlyph icon={iconForDevice(d)} /></span>{d.nickname||d.hostname||'—'}</div><div className="text-[#9CA3AF]">{d.hostname||''}</div></div>, d.ip||d.last_ip||'—', d.mac, <div><div>{d.device_type||'unknown'}</div><div className="text-[#9CA3AF]">{d.vendor||''}</div></div>, `${d.connection||'—'}${d.interface?` (${d.interface})`:''}`, d.signal_dbm?`${d.signal_dbm} dBm`:'—', d.last_seen?new Date(d.last_seen).toLocaleString():'—', <span className={Number(d.online)?'text-[#6EE7B7] font-bold':'text-[#FCA5A5] font-bold'}>{Number(d.online)?'online':'offline'}</span>,
+          <div className="flex gap-1.5 flex-wrap items-center">
+            <select value={String(d.icon||'auto')} disabled={iconBusy===d.mac+String(d.icon||'auto')} onChange={e=>setDeviceIcon(d.mac,e.target.value)} className="px-2 py-1 border border-white/[0.16] rounded-lg bg-[#1F242C] text-[#F3F4F6] text-[11px] font-bold focus:outline-none focus:ring-1 focus:ring-white/25">
+              {DEVICE_ICONS.map(o=><option key={o.id} value={o.id} className="bg-[#181B20] text-[#F3F4F6]">{o.label}</option>)}
             </select>
-            {Number(d.blocked)?<button disabled={busyMac===d.mac+'unblock'} onClick={()=>act(d.mac,'unblock')} className="px-2 py-1 border border-[#1A1A2E] rounded bg-[#ECFDF3] text-[11px] font-bold">Desbloquear</button>:<button disabled={busyMac===d.mac+'block'} onClick={()=>act(d.mac,'block')} className="px-2 py-1 border border-[#1A1A2E] rounded bg-[#FEE4E2] text-[11px] font-bold">Bloquear</button>}
-            <button disabled={busyMac===d.mac+'static'} onClick={()=>makeStatic(d.mac,d.ip||d.last_ip)} className="px-2 py-1 border border-[#1A1A2E] rounded bg-[#FFF7E8] text-[11px] font-bold">DHCP fixo</button>
+            {Number(d.blocked)?<button disabled={busyMac===d.mac+'unblock'} onClick={()=>act(d.mac,'unblock')} className="px-2.5 py-1 border border-[#22C55E]/35 rounded-lg bg-[#22C55E]/15 hover:bg-[#22C55E]/25 text-[#6EE7B7] text-[11px] font-bold cursor-pointer transition-colors">Desbloquear</button>:<button disabled={busyMac===d.mac+'block'} onClick={()=>act(d.mac,'block')} className="px-2.5 py-1 border border-[#EF4444]/35 rounded-lg bg-[#EF4444]/15 hover:bg-[#EF4444]/25 text-[#FCA5A5] text-[11px] font-bold cursor-pointer transition-colors">Bloquear</button>}
+            <button disabled={busyMac===d.mac+'static'} onClick={()=>makeStatic(d.mac,d.ip||d.last_ip)} className="px-2.5 py-1 border border-white/[0.14] rounded-lg bg-white/[0.07] hover:bg-white/[0.14] text-[#F3F4F6] text-[11px] font-bold cursor-pointer transition-colors">DHCP fixo</button>
           </div>
         ])} />
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Wifi className="w-4 h-4 text-[#FF5A36]"/>Wi-Fi (rádio MikroTik)</div>
+        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Wifi className="w-4 h-4 text-[#E5E7EB]"/>Wi-Fi (rádio MikroTik)</div>
           <Table cols={['IP','MAC','Sinal','TX/RX','Uptime']} rows={wifi.map((w:any)=>[w['last-ip']||'—', w['mac-address'], w['signal-strength']||'—', `${w['tx-rate']||'—'} / ${w['rx-rate']||'—'}`, w.uptime||'—'])} />
         </div>
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><History className="w-4 h-4 text-[#FF5A36]"/>Eventos recentes</div>
+        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><History className="w-4 h-4 text-[#E5E7EB]"/>Eventos recentes</div>
           <Table cols={['Quando','Evento','Dispositivo','Detalhe']} rows={events.slice(0,20).map((e:any)=>[e.ts?new Date(e.ts).toLocaleString():'—', e.event_type, `${e.hostname||''} ${e.ip||''} ${e.mac||''}`.trim(), e.details||'—'])} />
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Activity className="w-4 h-4 text-[#FF5A36]"/>Banda por dispositivo</div>
-        <div className="bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E] space-y-2">
-          <div className="flex justify-between text-[11px] font-mono text-[#4A4A68]"><span>Base: /ip/firewall/connection (orig-rate/repl-rate)</span><span>{bandwidth?.ts?new Date(bandwidth.ts).toLocaleTimeString():'—'}</span></div>
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Banda por dispositivo</div>
+        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-2.5">
+          <div className="flex justify-between text-[11px] font-mono text-[#9CA3AF]"><span>Base: /ip/firewall/connection (orig-rate/repl-rate)</span><span>{bandwidth?.ts?new Date(bandwidth.ts).toLocaleTimeString():'—'}</span></div>
           {(() => {
             const bw = new Map<string,any>((bandwidth?.devices||[]).map((x:any)=>[String(x.ip),x]));
             const rows = devices.map((d:any)=>{ const ip=String(d.ip||d.last_ip||''); const b=bw.get(ip); return { d, ip, rx:Number(b?.rx_bps||0), tx:Number(b?.tx_bps||0), conns:Number(b?.connections||0), total:Number(b?.rx_bps||0)+Number(b?.tx_bps||0) }; }).filter((r:any)=>r.ip).sort((a:any,b:any)=>b.total-a.total);
             const max = Math.max(1, ...rows.map((r:any)=>Math.max(r.rx,r.tx)));
-            if (!rows.length) return <div className="text-xs text-[#4A4A68]">Sem dispositivos com IP conhecido.</div>;
-            return <div className="space-y-2">{rows.map((r:any)=><div key={r.d.mac||r.ip} className="space-y-1"><div className="flex items-center justify-between flex-wrap gap-1 sm:gap-2 text-xs"><span className="font-bold truncate min-w-0">{r.d.nickname||r.d.hostname||r.d.mac}<span className="ml-2 font-normal text-[#4A4A68]">{r.ip}</span></span><span className="font-mono text-[11px] shrink-0">{fmtRate(r.rx)} ↓ · {fmtRate(r.tx)} ↑{r.conns?` · ${r.conns} conn`:''}</span></div><div className="flex gap-1"><div className="flex-1 h-2 rounded bg-[#1A1A2E]/10 overflow-hidden"><div className="h-full bg-[#0BA5EC]" style={{width:`${Math.min(100,(r.rx/max)*100)}%`}}/></div><div className="flex-1 h-2 rounded bg-[#1A1A2E]/10 overflow-hidden"><div className="h-full bg-[#FF5A36]" style={{width:`${Math.min(100,(r.tx/max)*100)}%`}}/></div></div></div>)}</div>;
+            if (!rows.length) return <div className="text-xs text-[#9CA3AF]">Sem dispositivos com IP conhecido.</div>;
+            return <div className="space-y-2">{rows.map((r:any)=><div key={r.d.mac||r.ip} className="space-y-1"><div className="flex items-center justify-between flex-wrap gap-1 sm:gap-2 text-xs"><span className="font-bold truncate min-w-0 text-[#F3F4F6]">{r.d.nickname||r.d.hostname||r.d.mac}<span className="ml-2 font-normal text-[#9CA3AF]">{r.ip}</span></span><span className="font-mono text-[11px] shrink-0 text-[#A1A7B3]">{fmtRate(r.rx)} ↓ · {fmtRate(r.tx)} ↑{r.conns?` · ${r.conns} conn`:''}</span></div><div className="flex gap-1.5"><div className="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden"><div className="h-full bg-[#60A5FA]" style={{width:`${Math.min(100,(r.rx/max)*100)}%`}}/></div><div className="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden"><div className="h-full bg-[#F59E0B]" style={{width:`${Math.min(100,(r.tx/max)*100)}%`}}/></div></div></div>)}</div>;
           })()}
-          <div className="text-[10px] font-mono text-[#4A4A68]">Azul = download, laranja = upload. Taxas instantâneas; pode variar entre amostras.</div>
+          <div className="text-[10px] font-mono text-[#9CA3AF]">Azul = download, laranja = upload. Taxas instantâneas; pode variar entre amostras.</div>
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Activity className="w-4 h-4 text-[#FF5A36]"/>Histórico (snapshots locais)</div>
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Histórico (snapshots locais)</div>
         {(() => {
           const history = snapshots.slice().reverse().map((s:any)=>{ const r=s.resource||{}; const total=Number(r['total-memory']||0); const free=Number(r['free-memory']||0); return { ts:s.ts, cpu:Number(r['cpu-load']||0), ram: total?Math.round(((total-free)/total)*100):0, wifi:(s.wifi||[]).length, leases:(s.leases||[]).length, interfaces:s.interfaces||[] }; });
           const traffic:any[] = []; for(let i=1;i<history.length;i++){ const a=history[i-1], b=history[i]; const dt=(new Date(b.ts).getTime()-new Date(a.ts).getTime())/1000; if(!(dt>0)) continue; const sum=(s:any,k:string)=>(s.interfaces||[]).reduce((acc:number,x:any)=>acc+Number(x[k]||0),0); let drx=sum(b,'rx-byte')-sum(a,'rx-byte'); let dtx=sum(b,'tx-byte')-sum(a,'tx-byte'); if(drx<0) drx=0; if(dtx<0) dtx=0; traffic.push({ ts:b.ts, rx:(drx*8)/dt/1e6, tx:(dtx*8)/dt/1e6 }); }
           const labels = history.map((h:any)=>h.ts); const tLabels = traffic.map((t:any)=>t.ts);
           return <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-            <div className="bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E]"><div className="text-[11px] font-bold mb-1">CPU e RAM (%)</div><LineChart series={[{name:'CPU',color:'#FF5A36',values:history.map((h:any)=>h.cpu)},{name:'RAM',color:'#1A1A2E',values:history.map((h:any)=>h.ram)}]} labels={labels} yMax={100} unit="%" /></div>
-            <div className="bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E]"><div className="text-[11px] font-bold mb-1">Clientes Wi‑Fi e leases DHCP</div><LineChart series={[{name:'Wi‑Fi',color:'#0BA5EC',values:history.map((h:any)=>h.wifi)},{name:'Leases',color:'#12B76A',values:history.map((h:any)=>h.leases)}]} labels={labels} unit="" /></div>
-            <div className="xl:col-span-2 bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E]"><div className="text-[11px] font-bold mb-1">Tráfego total (Mbps, delta entre snapshots)</div><LineChart series={[{name:'Download',color:'#0BA5EC',values:traffic.map((t:any)=>t.rx)},{name:'Upload',color:'#FF5A36',values:traffic.map((t:any)=>t.tx)}]} labels={tLabels} unit="Mbps" /></div>
-            <div className="xl:col-span-2 text-[10px] font-mono text-[#4A4A68]">{history.length} amostras locais (poll 15s, retenção 7 dias). Taxas de tráfego calculadas por delta de bytes das interfaces.</div>
+            <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">CPU e RAM (%)</div><LineChart series={[{name:'CPU',color:'#F59E0B',values:history.map((h:any)=>h.cpu)},{name:'RAM',color:'#E5E7EB',values:history.map((h:any)=>h.ram)}]} labels={labels} yMax={100} unit="%" /></div>
+            <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">Clientes Wi‑Fi e leases DHCP</div><LineChart series={[{name:'Wi‑Fi',color:'#60A5FA',values:history.map((h:any)=>h.wifi)},{name:'Leases',color:'#34D399',values:history.map((h:any)=>h.leases)}]} labels={labels} unit="" /></div>
+            <div className="xl:col-span-2 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">Tráfego total (Mbps, delta entre snapshots)</div><LineChart series={[{name:'Download',color:'#60A5FA',values:traffic.map((t:any)=>t.rx)},{name:'Upload',color:'#F59E0B',values:traffic.map((t:any)=>t.tx)}]} labels={tLabels} unit="Mbps" /></div>
+            <div className="xl:col-span-2 text-[10px] font-mono text-[#9CA3AF]">{history.length} amostras locais (poll 15s, retenção 7 dias). Taxas de tráfego calculadas por delta de bytes das interfaces.</div>
           </div>;
         })()}
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Cable className="w-4 h-4 text-[#FF5A36]"/>Interfaces</div>
-        <Table cols={['Nome','Tipo','Estado','MAC','RX','TX']} rows={interfaces.map((i:any)=>[i.name,i.type,<span className={i.running==='true'?'text-[#027A48] font-bold':'text-[#B42318] font-bold'}>{i.running==='true'?'up':'down'}</span>,i['mac-address']||'—',fmtBytes(i['rx-byte']),fmtBytes(i['tx-byte'])])} />
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Cable className="w-4 h-4 text-[#E5E7EB]"/>Interfaces</div>
+        <Table cols={['Nome','Tipo','Estado','MAC','RX','TX']} rows={interfaces.map((i:any)=>[i.name,i.type,<span className={i.running==='true'?'text-[#6EE7B7] font-bold':'text-[#FCA5A5] font-bold'}>{i.running==='true'?'up':'down'}</span>,i['mac-address']||'—',fmtBytes(i['rx-byte']),fmtBytes(i['tx-byte'])])} />
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Globe className="w-4 h-4 text-[#FF5A36]"/>IPv6 (roteador e divulgação)</div>
-        <div className="bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E] space-y-2 text-xs font-mono">
-          {(()=>{ const addrs=(ipv6.addresses||[]).filter((a:any)=>a.disabled!=='true'); const nd=(ipv6.nd||[]).filter((n:any)=>n.disabled!=='true'); const pools=ipv6.pools||[]; const prefixes=ipv6.ndPrefixes||[]; const settings=ipv6.settings||{}; const global=addrs.filter((a:any)=>!String(a.address||'').toLowerCase().startsWith('fe80:')); const linkLocal=addrs.filter((a:any)=>String(a.address||'').toLowerCase().startsWith('fe80:')); const raOn=nd.length>0; const advertising = raOn && (global.length>0 || pools.length>0 || prefixes.length>0 || String(settings['accept-router-advertisements']||'').includes('yes'));
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>IPv6 (roteador e divulgação)</div>
+        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] space-y-2 text-xs font-mono text-[#D1D5DB]">
+          {(()=>{ const addrs=(ipv6.addresses||[]).filter((a:any)=>a.disabled!=='true'); const nd=(ipv6.nd||[]).filter((n:any)=>n.disabled!=='true'); const pools=ipv6.pools||[]; const prefixes=ipv6.ndPrefixes||[]; const settings=ipv6.settings||{}; const global=addrs.filter((a:any)=>!String(a.address||'').toLowerCase().startsWith('fe80:')); const linkLocal=addrs.filter((a:any)=>String(a.address||'').toLowerCase().startsWith('fe80:')); const raOn=nd.length>0;
           return <>
-            <div><b>IPv6 habilitado:</b> {String(settings['disable-ipv6']||'false')==='true'?'não':'sim'} | <b>Forward:</b> {String(settings.forward||'')} | <b>Accept RA:</b> {String(settings['accept-router-advertisements']||'')}</div>
-            <div><b>Endereços globais:</b> {global.length?global.map((a:any)=>`${a.address} (${a.interface})`).join(', '):'nenhum'}</div>
-            <div><b>Link-local:</b> {linkLocal.length?linkLocal.map((a:any)=>`${a.address} (${a.interface})`).join(', '):'nenhum'}</div>
-            <div><b>ND/RA:</b> {raOn?`ativo em ${nd.map((n:any)=>n.interface).join(', ')}`:'inativo'} {raOn && nd[0]?.['managed-address-configuration']?`| managed=${nd[0]['managed-address-configuration']}`:''} {raOn && nd[0]?.['other-configuration']?`| other=${nd[0]['other-configuration']}`:''}</div>
-            <div><b>Prefixos ND/Pool DHCPv6:</b> {prefixes.length||pools.length ? `${prefixes.length} prefixos, ${pools.length} pools` : 'nenhum (sem prefixo global delegado/anunciado)'}</div>
-            <div className={`font-bold ${global.length||pools.length||prefixes.length ? 'text-[#027A48]' : 'text-[#B54708]'}`}>{global.length||pools.length||prefixes.length ? 'Divulgação IPv6 global parece configurada.' : 'Sem IPv6 global/prefixo delegado: roteador anuncia RA, mas downstream deve ficar só com link-local/sem internet IPv6.'}</div>
+            <div><b className="text-white">IPv6 habilitado:</b> {String(settings['disable-ipv6']||'false')==='true'?'não':'sim'} | <b className="text-white">Forward:</b> {String(settings.forward||'')} | <b className="text-white">Accept RA:</b> {String(settings['accept-router-advertisements']||'')}</div>
+            <div><b className="text-white">Endereços globais:</b> {global.length?global.map((a:any)=>`${a.address} (${a.interface})`).join(', '):'nenhum'}</div>
+            <div><b className="text-white">Link-local:</b> {linkLocal.length?linkLocal.map((a:any)=>`${a.address} (${a.interface})`).join(', '):'nenhum'}</div>
+            <div><b className="text-white">ND/RA:</b> {raOn?`ativo em ${nd.map((n:any)=>n.interface).join(', ')}`:'inativo'} {raOn && nd[0]?.['managed-address-configuration']?`| managed=${nd[0]['managed-address-configuration']}`:''} {raOn && nd[0]?.['other-configuration']?`| other=${nd[0]['other-configuration']}`:''}</div>
+            <div><b className="text-white">Prefixos ND/Pool DHCPv6:</b> {prefixes.length||pools.length ? `${prefixes.length} prefixos, ${pools.length} pools` : 'nenhum (sem prefixo global delegado/anunciado)'}</div>
+            <div className={`font-bold ${global.length||pools.length||prefixes.length ? 'text-[#6EE7B7]' : 'text-[#FDE68A]'}`}>{global.length||pools.length||prefixes.length ? 'Divulgação IPv6 global parece configurada.' : 'Sem IPv6 global/prefixo delegado: roteador anuncia RA, mas downstream deve ficar só com link-local/sem internet IPv6.'}</div>
           </>; })()}
         </div>
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Shield className="w-4 h-4 text-[#FF5A36]"/>Firewall</div><Table cols={['#','Chain','Action','In','Comentário']} rows={firewall.map((f:any,i:number)=>[String(i),f.chain,f.action,f['in-interface']||'—',f.comment||'—'])} /></div>
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Network className="w-4 h-4 text-[#FF5A36]"/>Rotas / NAT</div><Table cols={['Tipo','Destino','Saída/GW','Ativo']} rows={[...routes.map((r:any)=>['route',r['dst-address'],r.gateway||r['immediate-gw']||'—',r.active==='true'?'sim':'não']), ...nat.map((n:any)=>['nat',n.chain,n['out-interface']||n.action||'—',n.disabled==='true'?'não':'sim'])]} /></div>
+        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Shield className="w-4 h-4 text-[#E5E7EB]"/>Firewall</div><Table cols={['#','Chain','Action','In','Comentário']} rows={firewall.map((f:any,i:number)=>[String(i),f.chain,f.action,f['in-interface']||'—',f.comment||'—'])} /></div>
+        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Network className="w-4 h-4 text-[#E5E7EB]"/>Rotas / NAT</div><Table cols={['Tipo','Destino','Saída/GW','Ativo']} rows={[...routes.map((r:any)=>['route',r['dst-address'],r.gateway||r['immediate-gw']||'—',r.active==='true'?'sim':'não']), ...nat.map((n:any)=>['nat',n.chain,n['out-interface']||n.action||'—',n.disabled==='true'?'não':'sim'])]} /></div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><Activity className="w-4 h-4 text-[#FF5A36]"/>Diagnóstico (executado no roteador)</div>
-        <div className="bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E] space-y-3">
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Diagnóstico (executado no roteador)</div>
+        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] space-y-3">
           <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-            <input value={pingTarget} onChange={e=>setPingTarget(e.target.value)} className="min-h-[42px] px-3 py-2 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm w-full sm:w-64" placeholder="IP ou host" />
+            <input value={pingTarget} onChange={e=>setPingTarget(e.target.value)} className="min-h-[42px] px-3 py-2 border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] placeholder-[#9CA3AF]/60 rounded-xl font-mono text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-white/25" placeholder="IP ou host" />
             <div className="flex gap-2 flex-wrap">
-              <button disabled={busyMac==='ping'} onClick={runPing} className="min-h-[40px] px-3 py-2 bg-[#1A1A2E] text-white rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Ping</button>
-              <button disabled={busyMac==='trace'} onClick={runTrace} className="min-h-[40px] px-3 py-2 bg-[#FFF7E8] text-[#1A1A2E] rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Traceroute</button>
+              <button disabled={busyMac==='ping'} onClick={runPing} className="min-h-[40px] px-3.5 py-2 bg-white/[0.16] hover:bg-white/[0.24] text-white rounded-xl font-bold text-sm border border-white/[0.24] disabled:opacity-50 cursor-pointer transition-colors">Ping</button>
+              <button disabled={busyMac==='trace'} onClick={runTrace} className="min-h-[40px] px-3.5 py-2 bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] rounded-xl font-bold text-sm border border-white/[0.14] disabled:opacity-50 cursor-pointer transition-colors">Traceroute</button>
             </div>
           </div>
 
@@ -530,8 +530,8 @@ export const MikroTikTab: React.FC = () => {
             const rs = pingResult.results || [];
             const last = rs[rs.length - 1] || {};
             return (
-              <div className="rounded-lg border-2 border-[#1A1A2E] overflow-hidden">
-                <div className="bg-[#ECFDF3] px-3 py-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono">
+              <div className="rounded-xl border border-white/[0.12] overflow-hidden bg-white/[0.03]">
+                <div className="bg-[#22C55E]/15 text-[#6EE7B7] px-3 py-2 flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-mono border-b border-white/[0.1]">
                   <span><b>Ping {pingResult.target}</b></span>
                   <span>enviados: {last.sent ?? rs.length}</span>
                   <span>recebidos: {last.received ?? rs.filter((r:any)=>r.time).length}</span>
@@ -539,37 +539,37 @@ export const MikroTikTab: React.FC = () => {
                   <span>médio: {last['avg-rtt'] || '—'}</span>
                   <span>mín/máx: {last['min-rtt'] || '—'} / {last['max-rtt'] || '—'}</span>
                 </div>
-                <div className="max-h-40 overflow-auto divide-y divide-[#1A1A2E]/10">
+                <div className="max-h-40 overflow-auto divide-y divide-white/[0.08]">
                   {rs.map((r:any, i:number) => (
-                    <div key={i} className="px-3 py-1 text-[11px] font-mono flex gap-4">
-                      <span className="text-[#4A4A68] w-8">#{r.seq ?? i}</span>
+                    <div key={i} className="px-3 py-1.5 text-[11px] font-mono flex gap-4 text-[#F3F4F6]">
+                      <span className="text-[#9CA3AF] w-8">#{r.seq ?? i}</span>
                       <span className="font-bold">{r.time || 'timeout'}</span>
-                      <span className="text-[#4A4A68]">ttl {r.ttl || '—'}</span>
-                      <span className="text-[#4A4A68]">{r.size ? `${r.size} B` : ''}</span>
+                      <span className="text-[#9CA3AF]">ttl {r.ttl || '—'}</span>
+                      <span className="text-[#9CA3AF]">{r.size ? `${r.size} B` : ''}</span>
                     </div>
                   ))}
                 </div>
               </div>
             );
-          })() : <div className="text-xs font-mono text-[#B42318]">Erro no ping: {pingResult.error}</div>)}
+          })() : <div className="text-xs font-mono text-[#FCA5A5]">Erro no ping: {pingResult.error}</div>)}
 
           {traceResult && (traceResult.ok ? (() => {
             const hops = traceResult.results || [];
             return (
-              <div className="rounded-lg border-2 border-[#1A1A2E] overflow-hidden">
-                <div className="bg-[#FFF7E8] px-3 py-2 text-[11px] font-mono"><b>Traceroute {traceResult.target}</b> · {hops.length} salto(s)</div>
+              <div className="rounded-xl border border-white/[0.12] overflow-hidden bg-white/[0.03]">
+                <div className="bg-white/[0.06] px-3 py-2 text-[11px] font-mono text-[#F3F4F6] border-b border-white/[0.1]"><b>Traceroute {traceResult.target}</b> · {hops.length} salto(s)</div>
                 <div className="max-h-56 overflow-auto">
-                  <table className="w-full min-w-[460px] text-[11px] font-mono">
-                    <thead className="bg-[#FFF7E8]/60"><tr><th className="text-left p-1.5">#</th><th className="text-left p-1.5">Salto</th><th className="text-left p-1.5">Médio</th><th className="text-left p-1.5">Melhor</th><th className="text-left p-1.5">Pior</th><th className="text-left p-1.5">Perda</th></tr></thead>
-                    <tbody>
+                  <table className="w-full min-w-[460px] text-[11px] font-mono text-[#F3F4F6]">
+                    <thead className="bg-white/[0.05] text-[#E5E7EB]"><tr><th className="text-left p-2">#</th><th className="text-left p-2">Salto</th><th className="text-left p-2">Médio</th><th className="text-left p-2">Melhor</th><th className="text-left p-2">Pior</th><th className="text-left p-2">Perda</th></tr></thead>
+                    <tbody className="divide-y divide-white/[0.08]">
                       {hops.map((h:any, i:number) => (
-                        <tr key={i} className="border-t border-[#1A1A2E]/10">
-                          <td className="p-1.5 text-[#4A4A68]">{h.hop ?? (i + 1)}</td>
-                          <td className="p-1.5 font-bold">{h.address || '*'}</td>
-                          <td className="p-1.5">{h.avg ? `${h.avg} ms` : '—'}</td>
-                          <td className="p-1.5">{h.best ? `${h.best} ms` : '—'}</td>
-                          <td className="p-1.5">{h.worst ? `${h.worst} ms` : '—'}</td>
-                          <td className="p-1.5">{h.loss !== undefined ? `${h.loss}%` : '—'}</td>
+                        <tr key={i}>
+                          <td className="p-2 text-[#9CA3AF]">{h.hop ?? (i + 1)}</td>
+                          <td className="p-2 font-bold">{h.address || '*'}</td>
+                          <td className="p-2">{h.avg ? `${h.avg} ms` : '—'}</td>
+                          <td className="p-2">{h.best ? `${h.best} ms` : '—'}</td>
+                          <td className="p-2">{h.worst ? `${h.worst} ms` : '—'}</td>
+                          <td className="p-2">{h.loss !== undefined ? `${h.loss}%` : '—'}</td>
                         </tr>
                       ))}
                     </tbody>
@@ -577,65 +577,65 @@ export const MikroTikTab: React.FC = () => {
                 </div>
               </div>
             );
-          })() : <div className="text-xs font-mono text-[#B42318]">Erro no traceroute: {traceResult.error}</div>)}
+          })() : <div className="text-xs font-mono text-[#FCA5A5]">Erro no traceroute: {traceResult.error}</div>)}
 
           <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-            <input value={dnsName} onChange={e=>setDnsName(e.target.value)} className="min-h-[42px] px-3 py-2 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm w-full sm:w-64" placeholder="nome DNS" />
-            <button disabled={busyMac==='dns'} onClick={runDns} className="min-h-[40px] px-3 py-2 bg-[#FFF7E8] text-[#1A1A2E] rounded-lg font-bold text-sm border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Consultar DNS</button>
-            <span className="text-[11px] font-mono text-[#4A4A68]">usando DNS do roteador: {routerDns || '—'}</span>
+            <input value={dnsName} onChange={e=>setDnsName(e.target.value)} className="min-h-[42px] px-3 py-2 border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] placeholder-[#9CA3AF]/60 rounded-xl font-mono text-sm w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-white/25" placeholder="nome DNS" />
+            <button disabled={busyMac==='dns'} onClick={runDns} className="min-h-[40px] px-3.5 py-2 bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] rounded-xl font-bold text-sm border border-white/[0.14] disabled:opacity-50 cursor-pointer transition-colors">Consultar DNS</button>
+            <span className="text-[11px] font-mono text-[#9CA3AF]">usando DNS do roteador: {routerDns || '—'}</span>
           </div>
           {dnsResult && (dnsResult.ok ? (() => {
             const rs = dnsResult.results || [];
-            if (!rs.length) return <div className="text-xs font-mono text-[#7A2E0E] bg-[#FEF0C7] border border-[#F79009] rounded p-2">Sem resposta do /resolve para <b>{dnsResult.name}</b>. Verifique se o DNS do roteador está acessível e se o domínio existe.</div>;
+            if (!rs.length) return <div className="text-xs font-mono text-[#FDE68A] bg-[#F59E0B]/15 border border-[#F59E0B]/35 rounded-xl p-2.5">Sem resposta do /resolve para <b>{dnsResult.name}</b>. Verifique se o DNS do roteador está acessível e se o domínio existe.</div>;
             return (
-              <div className="rounded-lg border-2 border-[#1A1A2E] overflow-hidden">
-                <div className="bg-[#E0F4FE] px-3 py-2 text-[11px] font-mono"><b>DNS {dnsResult.name}</b> · {rs.length} registro(s)</div>
-                <div className="divide-y divide-[#1A1A2E]/10 max-h-40 overflow-auto">
+              <div className="rounded-xl border border-white/[0.12] overflow-hidden bg-white/[0.03]">
+                <div className="bg-[#38BDF8]/15 text-[#7DD3FC] px-3 py-2 text-[11px] font-mono border-b border-white/[0.1]"><b>DNS {dnsResult.name}</b> · {rs.length} registro(s)</div>
+                <div className="divide-y divide-white/[0.08] max-h-40 overflow-auto">
                   {rs.map((r:any, i:number) => (
-                    <div key={i} className="px-3 py-1 text-[11px] font-mono flex justify-between gap-3">
+                    <div key={i} className="px-3 py-1.5 text-[11px] font-mono flex justify-between gap-3 text-[#F3F4F6]">
                       <span className="font-bold">{r.address || r.value || r.name || Object.values(r).filter(Boolean).join(' ')}</span>
-                      {r.source && <span className="text-[#4A4A68]">{r.source}</span>}
+                      {r.source && <span className="text-[#9CA3AF]">{r.source}</span>}
                     </div>
                   ))}
                 </div>
-                {dnsResult.note && <div className="px-3 py-1 text-[10px] font-mono text-[#4A4A68] border-t border-[#1A1A2E]/10">{dnsResult.note}</div>}
+                {dnsResult.note && <div className="px-3 py-1.5 text-[10px] font-mono text-[#9CA3AF] border-t border-white/[0.1]">{dnsResult.note}</div>}
               </div>
             );
-          })() : <div className="text-xs font-mono text-[#B42318]">Erro no DNS: {dnsResult.error}</div>)}
+          })() : <div className="text-xs font-mono text-[#FCA5A5]">Erro no DNS: {dnsResult.error}</div>)}
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2"><ShieldCheck className="w-4 h-4 text-[#FF5A36]"/>DNS do roteador / bloqueador</div>
-        <div className="bg-white border-2 border-[#1A1A2E] rounded-xl p-3 shadow-[2px_2px_0px_#1A1A2E] space-y-2">
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono">
-            <span>DNS atual: <b>{routerDns || '—'}</b></span>
-            <span>DHCP LAN: <b>{dhcpDns || '—'}</b></span>
-            <span>allow-remote-requests: <b>{String(dnsSettings?.dns?.['allow-remote-requests'] ?? data?.dns?.['allow-remote-requests'] ?? '—')}</b></span>
+      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><ShieldCheck className="w-4 h-4 text-[#E5E7EB]"/>DNS do roteador / bloqueador</div>
+        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] space-y-2.5">
+          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[#D1D5DB]">
+            <span>DNS atual: <b className="text-white">{routerDns || '—'}</b></span>
+            <span>DHCP LAN: <b className="text-white">{dhcpDns || '—'}</b></span>
+            <span>allow-remote-requests: <b className="text-white">{String(dnsSettings?.dns?.['allow-remote-requests'] ?? data?.dns?.['allow-remote-requests'] ?? '—')}</b></span>
           </div>
           {routerDns && !routerDns.split(',').map(s=>s.trim()).includes('192.168.100.23') && (
-            <div className="text-[11px] font-mono text-[#7A2E0E] bg-[#FEF0C7] border border-[#F79009] rounded p-2 flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0"/>O roteador não está usando o AdGuard (192.168.100.23) como DNS.</div>
+            <div className="text-[11px] font-mono text-[#FDE68A] bg-[#F59E0B]/15 border border-[#F59E0B]/35 rounded-xl p-2.5 flex items-center gap-1.5"><Lock className="w-3.5 h-3.5 shrink-0"/>O roteador não está usando o AdGuard (192.168.100.23) como DNS.</div>
           )}
           <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
-            <label className="text-[11px] font-bold">DNS servidores
-              <input value={dnsServersInput} onChange={e=>setDnsServersInput(e.target.value)} className="mt-0.5 min-h-[42px] sm:min-h-0 px-2.5 py-1.5 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm sm:text-xs w-full sm:w-56" placeholder="192.168.100.23" />
+            <label className="text-[11px] font-bold text-[#A1A7B3]">DNS servidores
+              <input value={dnsServersInput} onChange={e=>setDnsServersInput(e.target.value)} className="mt-0.5 min-h-[42px] sm:min-h-0 px-2.5 py-1.5 border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] rounded-xl font-mono text-sm sm:text-xs w-full sm:w-56 focus:outline-none focus:ring-2 focus:ring-white/25" placeholder="192.168.100.23" />
             </label>
-            <label className="text-[11px] font-bold">DNS p/ DHCP LAN
-              <input value={dhcpDnsInput} onChange={e=>setDhcpDnsInput(e.target.value)} className="mt-0.5 min-h-[42px] sm:min-h-0 px-2.5 py-1.5 border-2 border-[#1A1A2E] rounded-lg font-mono text-sm sm:text-xs w-full sm:w-40" placeholder="192.168.88.1" />
+            <label className="text-[11px] font-bold text-[#A1A7B3]">DNS p/ DHCP LAN
+              <input value={dhcpDnsInput} onChange={e=>setDhcpDnsInput(e.target.value)} className="mt-0.5 min-h-[42px] sm:min-h-0 px-2.5 py-1.5 border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] rounded-xl font-mono text-sm sm:text-xs w-full sm:w-40 focus:outline-none focus:ring-2 focus:ring-white/25" placeholder="192.168.88.1" />
             </label>
             <div className="flex gap-1.5 flex-wrap sm:mt-4">
-              <button disabled={busyDns} onClick={()=>applyDns(dnsServersInput.split(',').map(s=>s.trim()).filter(Boolean))} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-[#FF5A36] text-white rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Aplicar</button>
-              <button disabled={busyDns} onClick={()=>applyDns(['192.168.100.23'])} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-[#ECFDF3] rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Usar AdGuard</button>
-              <button disabled={busyDns} onClick={()=>applyDns(['1.1.1.1','8.8.8.8'])} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-[#FFF7E8] rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Públicos</button>
-              <button disabled={busyDns} onClick={loadDnsSettings} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-white rounded-lg font-bold text-xs border-2 border-[#1A1A2E] disabled:opacity-50 cursor-pointer">Recarregar</button>
+              <button disabled={busyDns} onClick={()=>applyDns(dnsServersInput.split(',').map(s=>s.trim()).filter(Boolean))} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-white/[0.16] hover:bg-white/[0.24] text-white rounded-xl font-bold text-xs border border-white/[0.24] disabled:opacity-50 cursor-pointer transition-colors">Aplicar</button>
+              <button disabled={busyDns} onClick={()=>applyDns(['192.168.100.23'])} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-[#22C55E]/15 hover:bg-[#22C55E]/25 text-[#6EE7B7] rounded-xl font-bold text-xs border border-[#22C55E]/35 disabled:opacity-50 cursor-pointer transition-colors">Usar AdGuard</button>
+              <button disabled={busyDns} onClick={()=>applyDns(['1.1.1.1','8.8.8.8'])} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] rounded-xl font-bold text-xs border border-white/[0.14] disabled:opacity-50 cursor-pointer transition-colors">Públicos</button>
+              <button disabled={busyDns} onClick={loadDnsSettings} className="min-h-[40px] sm:min-h-0 px-3 py-1.5 bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] rounded-xl font-bold text-xs border border-white/[0.14] disabled:opacity-50 cursor-pointer transition-colors">Recarregar</button>
             </div>
           </div>
-          {dnsMsg && <div className={`text-[11px] font-mono rounded p-2 border ${dnsMsg.startsWith('Erro')?'text-[#B42318] bg-[#FEE4E2] border-[#F04438]':'text-[#027A48] bg-[#ECFDF3] border-[#12B76A]'}`}>{dnsMsg}</div>}
-          <div className="text-[10px] font-mono text-[#4A4A68]">Aplicar altera /ip/dns (servers + allow-remote-requests) e, se preenchido, o dns-server da rede DHCP LAN. Ação auditada e reversível pelos botões acima.</div>
+          {dnsMsg && <div className={`text-[11px] font-mono rounded-xl p-2.5 border ${dnsMsg.startsWith('Erro')?'text-[#FCA5A5] bg-[#EF4444]/15 border-[#EF4444]/35':'text-[#6EE7B7] bg-[#22C55E]/15 border-[#22C55E]/35'}`}>{dnsMsg}</div>}
+          <div className="text-[10px] font-mono text-[#9CA3AF]">Aplicar altera /ip/dns (servers + allow-remote-requests) e, se preenchido, o dns-server da rede DHCP LAN. Ação auditada e reversível pelos botões acima.</div>
         </div>
       </div>
 
-      <div className="text-xs text-[#4A4A68] border-2 border-[#1A1A2E] rounded-xl p-3.5 bg-[#FFF7E8] shadow-[2px_2px_0px_#1A1A2E]">
-        <span className="font-bold text-[#1A1A2E]">Escopo real:</span> RouterOS 8728. Árvore montada de bridge/ARP/DHCP/Wi‑Fi; DNS do roteador/DHCP configurável para o AdGuard; ping/traceroute/DNS executados no roteador. Bloqueio usa address-list/firewall `NC_BLOCKED` com confirmação. Topologia física completa, banda por app e RSSI de clientes fora do rádio MikroTik exigem probes/SNMP/accounting adicionais. Logs do roteador aparecem na aba Logs (fonte MikroTik).
+      <div className="text-xs text-[#A1A7B3] border border-white/[0.12] rounded-2xl p-3.5 bg-white/[0.045]">
+        <span className="font-bold text-[#F3F4F6]">Escopo real:</span> RouterOS 8728. Árvore montada de bridge/ARP/DHCP/Wi‑Fi; DNS do roteador/DHCP configurável para o AdGuard; ping/traceroute/DNS executados no roteador. Bloqueio usa address-list/firewall `NC_BLOCKED` com confirmação. Topologia física completa, banda por app e RSSI de clientes fora do rádio MikroTik exigem probes/SNMP/accounting adicionais. Logs do roteador aparecem na aba Logs (fonte MikroTik).
       </div>
     </>}
   </div>;

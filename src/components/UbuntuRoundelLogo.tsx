@@ -18,7 +18,7 @@ export const UbuntuRoundelLogo: React.FC<UbuntuRoundelLogoProps> = ({
 }) => {
   return (
     <div 
-      className={`relative rounded-full bg-[#FF5A36] flex items-center justify-center border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] shrink-0 transition-transform ${sizeMap[size]} ${className}`}
+      className={`relative rounded-full bg-white/[0.12] flex items-center justify-center border border-white/[0.22] shadow-[0_6px_16px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.24)] shrink-0 transition-transform ${sizeMap[size]} ${className}`}
       title="Ubuntu Linux Server"
     >
       <svg 

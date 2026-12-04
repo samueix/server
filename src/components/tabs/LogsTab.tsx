@@ -278,23 +278,23 @@ export const LogsTab: React.FC = () => {
   };
 
   return (
-    <div className="space-y-4 font-sans text-[#1A1A2E]">
+    <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Top Banner & Header */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
-          <div className="w-10 h-10 rounded-lg bg-[#FF5A36]/15 border-2 border-[#1A1A2E] flex items-center justify-center text-[#FF5A36] shrink-0">
+          <div className="w-10 h-10 rounded-xl bg-white/[0.1] border border-white/[0.18] flex items-center justify-center text-[#E5E7EB] shrink-0">
             <ScrollText className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-base font-black text-[#1A1A2E] font-title">Logs de Sistema em Tempo Real</h2>
-              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#D1FADF] border border-[#12B76A] text-[#12B76A]">
-                <span className="w-2 h-2 rounded-full bg-[#12B76A]" />
+              <h2 className="text-base font-black text-white font-title">Logs de Sistema em Tempo Real</h2>
+              <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7]">
+                <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 Root / Administrador
               </span>
             </div>
-            <p className="text-xs text-[#4A4A68] font-medium mt-1">
-              Visualização contínua das últimas {lineCount} linhas de <code className="text-[#1A1A2E] bg-[#FFF7E8] px-1.5 py-0.5 rounded border border-[#1A1A2E] font-mono font-bold">/var/log/syslog</code>, daemons do Ubuntu e serviços systemd.
+            <p className="text-xs text-[#A1A7B3] font-medium mt-1">
+              Visualização contínua das últimas {lineCount} linhas de <code className="text-white bg-white/[0.08] px-1.5 py-0.5 rounded border border-white/[0.14] font-mono font-bold">/var/log/syslog</code>, daemons do Ubuntu e serviços systemd.
             </p>
           </div>
         </div>
@@ -303,11 +303,11 @@ export const LogsTab: React.FC = () => {
         <div className="flex flex-wrap items-center gap-2 self-stretch sm:self-auto justify-between sm:justify-end">
           <div className="flex items-center gap-2 flex-wrap">
             {Boolean(errorMessage) && (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">
+              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35">
                 Dado em cache / desatualizado
               </span>
             )}
-            <span className="text-[#FF5A36] font-bold font-mono text-[11px] bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]/20" aria-live="polite">
+            <span className="text-[#D1D5DB] font-bold font-mono text-[11px] bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/[0.12]" aria-live="polite">
               Atualizado há {secondsAgo}s
             </span>
           </div>
@@ -316,10 +316,10 @@ export const LogsTab: React.FC = () => {
             {/* Streaming Toggle */}
             <button
               onClick={() => setIsStreaming(!isStreaming)}
-              className={`flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none ${
+              className={`flex items-center gap-2 px-3 py-2 min-h-[40px] rounded-xl text-xs font-mono font-bold transition-colors border cursor-pointer ${
                 isStreaming
-                  ? 'bg-[#12B76A] text-white'
-                  : 'bg-[#FFF7E8] text-[#4A4A68] hover:text-[#1A1A2E]'
+                  ? 'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/35'
+                  : 'bg-white/[0.06] text-[#A1A7B3] hover:text-white border-white/[0.12]'
               }`}
               title={isStreaming ? 'Pausar streaming ao vivo' : 'Iniciar streaming ao vivo'}
             >
@@ -330,7 +330,7 @@ export const LogsTab: React.FC = () => {
                 </>
               ) : (
                 <>
-                  <Play className="w-3.5 h-3.5 text-[#1A1A2E]" />
+                  <Play className="w-3.5 h-3.5 text-white" />
                   <span>Streaming Pausado</span>
                 </>
               )}
@@ -340,7 +340,7 @@ export const LogsTab: React.FC = () => {
             <button
               onClick={() => loadLogs(true)}
               disabled={isRefreshing}
-              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] bg-[#FF5A36] hover:bg-[#e04826] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg text-xs font-mono font-bold text-white transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none disabled:opacity-50"
+              className="flex items-center gap-1.5 px-3 py-2 min-h-[40px] bg-white/[0.16] hover:bg-white/[0.24] border border-white/[0.24] rounded-xl text-xs font-mono font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
               title="Atualizar logs agora"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -360,23 +360,23 @@ export const LogsTab: React.FC = () => {
             <button
               key={src.id}
               onClick={() => setSelectedSource(src.id)}
-              className={`p-3.5 rounded-xl border-2 border-[#1A1A2E] text-left transition shadow-[2px_2px_0px_#1A1A2E] flex flex-col justify-between ${
+              className={`p-3.5 rounded-2xl border text-left transition-colors flex flex-col justify-between cursor-pointer ${
                 isSelected
-                  ? 'bg-[#FF5A36] text-white'
-                  : 'bg-white hover:bg-[#FFF7E8] text-[#1A1A2E]'
+                  ? 'bg-white/[0.16] text-white border-white/[0.28] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
+                  : 'bg-[#181B20]/72 hover:bg-white/[0.08] text-[#D1D5DB] border-white/[0.12]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
-                <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#717188]'}`} />
+                <Icon className={`w-4 h-4 ${isSelected ? 'text-white' : 'text-[#9CA3AF]'}`} />
                 {isSelected && (
-                  <span className="w-2 h-2 rounded-full bg-white shadow-sm" />
+                  <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 )}
               </div>
               <div>
-                <div className={`text-xs font-black font-mono truncate ${isSelected ? 'text-white' : 'text-[#1A1A2E]'}`}>
+                <div className={`text-xs font-black font-mono truncate ${isSelected ? 'text-white' : 'text-[#F3F4F6]'}`}>
                   {src.label}
                 </div>
-                <div className={`text-[10px] mt-0.5 truncate font-medium ${isSelected ? 'text-white/80' : 'text-[#717188]'}`}>
+                <div className={`text-[10px] mt-0.5 truncate font-medium ${isSelected ? 'text-[#E5E7EB]' : 'text-[#9CA3AF]'}`}>
                   {src.sublabel}
                 </div>
               </div>
@@ -386,21 +386,21 @@ export const LogsTab: React.FC = () => {
       </div>
 
       {/* Stats and Filter Bar */}
-      <div className="bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] rounded-xl p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         {/* Search Input */}
         <div className="relative flex-1 max-w-none md:max-w-md">
-          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#717188]" />
+          <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Pesquisar mensagens, processos, PIDs, erros..."
-            className="w-full pl-9 pr-8 py-2 min-h-[42px] sm:min-h-0 bg-[#FFF7E8] border-2 border-[#1A1A2E] rounded-lg text-[#1A1A2E] placeholder-[#717188] text-sm sm:text-xs font-bold focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono transition shadow-[2px_2px_0px_#1A1A2E]"
+            className="w-full pl-9 pr-8 py-2 min-h-[42px] sm:min-h-0 bg-white/[0.06] border border-white/[0.14] rounded-xl text-[#F3F4F6] placeholder-[#9CA3AF]/70 text-sm sm:text-xs font-bold focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
           />
           {searchTerm && (
             <button
               onClick={() => setSearchTerm('')}
-              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#717188] hover:text-[#1A1A2E] text-sm font-bold px-1.5 py-1"
+              className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white text-sm font-bold px-1.5 py-1 cursor-pointer"
             >
               ×
             </button>
@@ -411,20 +411,20 @@ export const LogsTab: React.FC = () => {
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 md:pb-0">
           <button
             onClick={() => setLevelFilter('all')}
-            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-xl text-xs font-mono font-bold transition-colors border cursor-pointer ${
               levelFilter === 'all'
-                ? 'bg-[#1A1A2E] text-white'
-                : 'bg-[#FFF7E8] text-[#4A4A68] hover:text-[#1A1A2E]'
+                ? 'bg-white/[0.18] text-white border-white/[0.28]'
+                : 'bg-white/[0.06] text-[#A1A7B3] hover:text-white border-white/[0.12]'
             }`}
           >
             Todos ({stats.total})
           </button>
           <button
             onClick={() => setLevelFilter('error')}
-            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-xl text-xs font-mono font-bold flex items-center gap-1 transition-colors border cursor-pointer ${
               levelFilter === 'error'
-                ? 'bg-[#F04438] text-white'
-                : 'bg-[#FEE4E2] text-[#F04438] hover:bg-[#FECDCA]'
+                ? 'bg-[#EF4444]/85 text-white border-[#EF4444]'
+                : 'bg-[#EF4444]/15 text-[#FCA5A5] hover:bg-[#EF4444]/25 border-[#EF4444]/35'
             }`}
           >
             <AlertCircle className="w-3.5 h-3.5" />
@@ -432,10 +432,10 @@ export const LogsTab: React.FC = () => {
           </button>
           <button
             onClick={() => setLevelFilter('warn')}
-            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-xl text-xs font-mono font-bold flex items-center gap-1 transition-colors border cursor-pointer ${
               levelFilter === 'warn'
-                ? 'bg-[#F79009] text-white'
-                : 'bg-[#FEF0C7] text-[#B54708] hover:bg-[#FEDF89]'
+                ? 'bg-[#F59E0B]/85 text-white border-[#F59E0B]'
+                : 'bg-[#F59E0B]/15 text-[#FDE68A] hover:bg-[#F59E0B]/25 border-[#F59E0B]/35'
             }`}
           >
             <AlertTriangle className="w-3.5 h-3.5" />
@@ -443,10 +443,10 @@ export const LogsTab: React.FC = () => {
           </button>
           <button
             onClick={() => setLevelFilter('info')}
-            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-lg text-xs font-mono font-bold flex items-center gap-1 transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+            className={`px-3 py-1.5 min-h-[36px] shrink-0 whitespace-nowrap rounded-xl text-xs font-mono font-bold flex items-center gap-1 transition-colors border cursor-pointer ${
               levelFilter === 'info'
-                ? 'bg-[#00A6FB] text-white'
-                : 'bg-[#E0F2FE] text-[#026AA2] hover:bg-[#B9E6FE]'
+                ? 'bg-[#38BDF8]/80 text-white border-[#38BDF8]'
+                : 'bg-[#38BDF8]/15 text-[#7DD3FC] hover:bg-[#38BDF8]/25 border-[#38BDF8]/35'
             }`}
           >
             <Info className="w-3.5 h-3.5" />
@@ -456,16 +456,16 @@ export const LogsTab: React.FC = () => {
 
         {/* Line Count Selector & Speed Selector */}
         <div className="flex items-center gap-2 flex-wrap">
-          <div className="flex items-center gap-1 bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg px-2 py-1">
-            <span className="text-[11px] text-[#4A4A68] font-bold font-sans">Linhas:</span>
+          <div className="flex items-center gap-1 bg-white/[0.045] border border-white/[0.12] rounded-xl px-2 py-1">
+            <span className="text-[11px] text-[#9CA3AF] font-bold font-sans">Linhas:</span>
             {[50, 100, 200].map((num) => (
               <button
                 key={num}
                 onClick={() => setLineCount(num)}
-                className={`px-2 py-1 rounded text-[11px] font-mono font-bold transition min-h-[30px] ${
+                className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-colors min-h-[30px] cursor-pointer ${
                   lineCount === num
-                    ? 'bg-[#1A1A2E] text-white'
-                    : 'text-[#4A4A68] hover:text-[#1A1A2E]'
+                    ? 'bg-white/[0.18] text-white'
+                    : 'text-[#A1A7B3] hover:text-white'
                 }`}
               >
                 {num}
@@ -473,8 +473,8 @@ export const LogsTab: React.FC = () => {
             ))}
           </div>
 
-          <div className="flex items-center gap-1 bg-[#FFF7E8] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-lg px-2 py-1">
-            <span className="text-[11px] text-[#4A4A68] font-bold font-sans">Taxa:</span>
+          <div className="flex items-center gap-1 bg-white/[0.045] border border-white/[0.12] rounded-xl px-2 py-1">
+            <span className="text-[11px] text-[#9CA3AF] font-bold font-sans">Taxa:</span>
             {[1000, 2000, 5000].map((ms) => (
               <button
                 key={ms}
@@ -482,10 +482,10 @@ export const LogsTab: React.FC = () => {
                   setStreamInterval(ms);
                   setIsStreaming(true);
                 }}
-                className={`px-2 py-1 rounded text-[11px] font-mono font-bold transition min-h-[30px] ${
+                className={`px-2 py-1 rounded-lg text-[11px] font-mono font-bold transition-colors min-h-[30px] cursor-pointer ${
                   streamInterval === ms && isStreaming
-                    ? 'bg-[#00A6FB] text-white'
-                    : 'text-[#4A4A68] hover:text-[#1A1A2E]'
+                    ? 'bg-[#38BDF8]/25 text-[#7DD3FC] border border-[#38BDF8]/35'
+                    : 'text-[#A1A7B3] hover:text-white'
                 }`}
               >
                 {ms / 1000}s
@@ -496,21 +496,21 @@ export const LogsTab: React.FC = () => {
       </div>
 
       {/* Terminal Console View */}
-      <div className="bg-white border-2 border-[#1A1A2E] rounded-xl overflow-hidden shadow-[4px_4px_0px_#1A1A2E]">
+      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
         {/* Terminal Header */}
-        <div className="bg-[#FFF7E8] border-b-2 border-[#1A1A2E] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
+        <div className="bg-white/[0.04] border-b border-white/[0.1] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
             <div className="flex items-center gap-1.5 shrink-0">
-              <div className="w-3 h-3 rounded-full bg-[#F04438] border border-[#1A1A2E]" />
-              <div className="w-3 h-3 rounded-full bg-[#FFC857] border border-[#1A1A2E]" />
-              <div className="w-3 h-3 rounded-full bg-[#12B76A] border border-[#1A1A2E]" />
+              <div className="w-3 h-3 rounded-full bg-[#EF4444]/85" />
+              <div className="w-3 h-3 rounded-full bg-[#F59E0B]/85" />
+              <div className="w-3 h-3 rounded-full bg-[#22C55E]/85" />
             </div>
-            <span className="text-[#1A1A2E] text-xs ml-1 sm:ml-2 font-bold hidden sm:inline">|</span>
-            <div className="flex items-center gap-2 text-xs font-mono font-bold text-[#1A1A2E] min-w-0">
-              <Terminal className="w-3.5 h-3.5 text-[#FF5A36] shrink-0" />
+            <span className="text-white/20 text-xs ml-1 sm:ml-2 font-bold hidden sm:inline">|</span>
+            <div className="flex items-center gap-2 text-xs font-mono font-bold text-white min-w-0">
+              <Terminal className="w-3.5 h-3.5 text-[#E5E7EB] shrink-0" />
               <span className="truncate">{logsData?.source_path || selectedSource}</span>
               {logsData?.file_exists && (
-                <span className="text-[10px] text-[#12B76A] bg-[#D1FADF] px-1.5 py-0.5 rounded border border-[#12B76A] shrink-0">
+                <span className="text-[10px] text-[#6EE7B7] bg-[#22C55E]/15 px-2 py-0.5 rounded-full border border-[#22C55E]/35 shrink-0">
                   arquivo nativo
                 </span>
               )}
@@ -522,10 +522,10 @@ export const LogsTab: React.FC = () => {
             {/* Auto-scroll toggle */}
             <button
               onClick={() => setAutoScroll(!autoScroll)}
-              className={`flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-md text-[11px] font-mono font-bold transition border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] ${
+              className={`flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] rounded-xl text-[11px] font-mono font-bold transition-colors border cursor-pointer ${
                 autoScroll
-                  ? 'bg-[#00A6FB] text-white'
-                  : 'bg-white text-[#4A4A68] hover:text-[#1A1A2E]'
+                  ? 'bg-[#38BDF8]/25 text-[#7DD3FC] border-[#38BDF8]/40'
+                  : 'bg-white/[0.06] text-[#A1A7B3] hover:text-white border-white/[0.12]'
               }`}
               title="Rolar automaticamente para novas linhas"
             >
@@ -536,17 +536,17 @@ export const LogsTab: React.FC = () => {
             {/* Copy button */}
             <button
               onClick={handleCopyLogs}
-              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-[11px] font-mono font-bold text-[#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-[11px] font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer"
               title="Copiar logs exibidos"
             >
               {copied ? (
                 <>
-                  <Check className="w-3.5 h-3.5 text-[#12B76A]" />
-                  <span className="text-[#12B76A]">Copiado!</span>
+                  <Check className="w-3.5 h-3.5 text-[#6EE7B7]" />
+                  <span className="text-[#6EE7B7]">Copiado!</span>
                 </>
               ) : (
                 <>
-                  <Copy className="w-3.5 h-3.5 text-[#1A1A2E]" />
+                  <Copy className="w-3.5 h-3.5 text-[#E5E7EB]" />
                   <span className="hidden sm:inline">Copiar</span>
                 </>
               )}
@@ -555,17 +555,17 @@ export const LogsTab: React.FC = () => {
             {/* Download button */}
             <button
               onClick={handleDownloadLog}
-              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] bg-white hover:bg-[#FFEECB] border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] rounded-md text-[11px] font-mono font-bold text-[#1A1A2E] transition active:translate-x-[1px] active:translate-y-[1px] active:shadow-none"
+              className="flex items-center gap-1 px-2.5 py-1.5 min-h-[34px] bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-[11px] font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer"
               title="Baixar arquivo de log (.log)"
             >
-              <Download className="w-3.5 h-3.5 text-[#1A1A2E]" />
+              <Download className="w-3.5 h-3.5 text-[#E5E7EB]" />
               <span className="hidden sm:inline">Baixar</span>
             </button>
 
             {/* Clear View button */}
             <button
               onClick={handleClearView}
-              className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center hover:bg-[#FEE4E2] text-[#F04438] border-2 border-[#1A1A2E] rounded-md transition"
+              className="p-1.5 min-w-[34px] min-h-[34px] flex items-center justify-center bg-[#EF4444]/15 hover:bg-[#EF4444]/25 text-[#FCA5A5] border border-[#EF4444]/35 rounded-xl transition-colors cursor-pointer"
               title="Limpar tela"
             >
               <Trash2 className="w-3.5 h-3.5" />
@@ -575,14 +575,14 @@ export const LogsTab: React.FC = () => {
 
         {/* Error Notification */}
         {errorMessage && (
-          <div className="p-3 bg-[#FEF3F2] border-b-2 border-[#F04438] text-[#F04438] text-xs flex flex-wrap items-center justify-between gap-2 font-bold">
+          <div className="p-3 bg-[#EF4444]/15 border-b border-[#EF4444]/35 text-[#FCA5A5] text-xs flex flex-wrap items-center justify-between gap-2 font-bold">
             <div className="flex items-center gap-2">
-              <AlertCircle className="w-4 h-4 text-[#F04438] shrink-0" />
+              <AlertCircle className="w-4 h-4 text-[#FCA5A5] shrink-0" />
               <span>{errorMessage}</span>
             </div>
             <button
               onClick={() => loadLogs(true)}
-              className="text-xs text-[#F04438] underline hover:text-[#B42318] shrink-0"
+              className="text-xs text-[#FCA5A5] underline hover:text-white shrink-0 cursor-pointer"
             >
               Tentar novamente
             </button>
@@ -590,26 +590,26 @@ export const LogsTab: React.FC = () => {
         )}
 
         {/* Terminal Body */}
-        <div ref={terminalContainerRef} className="p-3 sm:p-4 overflow-y-auto overflow-x-auto max-h-[60vh] sm:max-h-[560px] min-h-[280px] sm:min-h-[380px] font-mono text-xs leading-relaxed selection:bg-[#FFEECB] bg-white text-[#1A1A2E]">
+        <div ref={terminalContainerRef} className="p-3 sm:p-4 overflow-y-auto overflow-x-auto max-h-[60vh] sm:max-h-[560px] min-h-[280px] sm:min-h-[380px] font-mono text-xs leading-relaxed selection:bg-white/25 bg-[#0D0F13]/92 text-[#E5E7EB]">
           {isLoading && !logsData ? (
-            <div className="flex flex-col items-center justify-center py-20 text-[#717188] gap-3">
-              <RefreshCw className="w-6 h-6 animate-spin text-[#FF5A36]" />
+            <div className="flex flex-col items-center justify-center py-20 text-[#9CA3AF] gap-3">
+              <RefreshCw className="w-6 h-6 animate-spin text-[#E5E7EB]" />
               <span className="font-bold">Conectando ao daemon de logs do Ubuntu ({selectedSource})...</span>
             </div>
           ) : filteredLogs.length === 0 ? (
-            <div className="flex flex-col items-center justify-center py-20 text-[#717188] gap-2 px-4 text-center">
-              <SlidersHorizontal className="w-6 h-6 text-[#717188]" />
-              <span className="text-[#1A1A2E] font-black font-title">Nenhum registro encontrado</span>
+            <div className="flex flex-col items-center justify-center py-20 text-[#9CA3AF] gap-2 px-4 text-center">
+              <SlidersHorizontal className="w-6 h-6 text-[#9CA3AF]" />
+              <span className="text-white font-black font-title">Nenhum registro encontrado</span>
               {searchTerm ? (
-                <span className="text-xs text-[#717188]">
+                <span className="text-xs text-[#9CA3AF]">
                   Nenhuma linha corresponde ao termo de busca "{searchTerm}".
                 </span>
               ) : (
                 <>
-                  <span className="text-xs text-[#717188] font-mono">
+                  <span className="text-xs text-[#9CA3AF] font-mono">
                     Fonte: {logsData?.source_path || selectedSource} {logsData?.file_exists ? '(disponível)' : '(fallback/journal)'}
                   </span>
-                  <span className="text-xs text-[#4A4A68] max-w-xl">
+                  <span className="text-xs text-[#A1A7B3] max-w-xl">
                     {selectedSource === 'adguard'
                       ? 'Sem linhas recentes retornadas do AdGuard Home. Verifique se o serviço está ativo e gerando logs (journalctl -u AdGuardHome.service) ou se o arquivo de log existe.'
                       : 'A fonte não retornou linhas no momento. Tente atualizar, aumentar o número de linhas ou verificar o serviço.'}
@@ -627,31 +627,31 @@ export const LogsTab: React.FC = () => {
                 return (
                   <div
                     key={entry.id || idx}
-                    className={`group flex items-start gap-3 py-1 px-2.5 rounded-md transition-colors ${
+                    className={`group flex items-start gap-3 py-1 px-2.5 rounded-lg transition-colors ${
                       isError
-                        ? 'bg-[#FEF3F2] border-l-4 border-[#F04438] text-[#B42318]'
+                        ? 'bg-[#EF4444]/15 border-l-4 border-[#EF4444] text-[#FCA5A5]'
                         : isWarn
-                        ? 'bg-[#FEF0C7] border-l-4 border-[#F79009] text-[#B54708]'
-                        : 'hover:bg-[#FFF7E8] text-[#1A1A2E]'
+                        ? 'bg-[#F59E0B]/15 border-l-4 border-[#F59E0B] text-[#FDE68A]'
+                        : 'hover:bg-white/[0.045] text-[#E5E7EB]'
                     }`}
                   >
                     {/* Line Number */}
-                    <span className="w-8 shrink-0 text-right select-none text-[11px] text-[#717188] group-hover:text-[#1A1A2E] font-mono font-bold">
+                    <span className="w-8 shrink-0 text-right select-none text-[11px] text-[#6B7280] group-hover:text-[#D1D5DB] font-mono font-bold">
                       {lineNum}
                     </span>
 
                     {/* Timestamp */}
                     {entry.timestamp && (
-                      <span className="text-[#717188] font-bold shrink-0 select-none text-[11px]">
+                      <span className="text-[#9CA3AF] font-bold shrink-0 select-none text-[11px]">
                         {entry.timestamp}
                       </span>
                     )}
 
                     {/* Host & Process if parsed */}
                     {entry.process && (
-                      <span className="text-[#00A6FB] font-bold shrink-0 select-none text-[11px]">
+                      <span className="text-[#7DD3FC] font-bold shrink-0 select-none text-[11px]">
                         {entry.process}
-                        {entry.pid && <span className="text-[#FF5A36] font-normal">[{entry.pid}]</span>}:
+                        {entry.pid && <span className="text-[#A1A7B3] font-normal">[{entry.pid}]</span>}:
                       </span>
                     )}
 
@@ -668,20 +668,20 @@ export const LogsTab: React.FC = () => {
         </div>
 
         {/* Terminal Footer */}
-        <div className="bg-[#FFF7E8] border-t-2 border-[#1A1A2E] px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#4A4A68] font-mono font-bold gap-2">
+        <div className="bg-white/[0.04] border-t border-white/[0.1] px-4 py-2.5 flex flex-col sm:flex-row items-center justify-between text-[11px] text-[#A1A7B3] font-mono font-bold gap-2">
           <div className="flex items-center gap-3">
-            <span>Total retornado: <strong className="text-[#1A1A2E]">{filteredLogs.length}</strong> de {logsData?.total_lines || 0}</span>
+            <span>Total retornado: <strong className="text-white">{filteredLogs.length}</strong> de {logsData?.total_lines || 0}</span>
             <span>•</span>
-            <span>Última leitura: <span className="text-[#1A1A2E]">{logsData?.last_updated || '--:--:--'}</span></span>
+            <span>Última leitura: <span className="text-white">{logsData?.last_updated || '--:--:--'}</span></span>
           </div>
 
-          <div className="flex items-center gap-3 text-[#4A4A68]">
+          <div className="flex items-center gap-3 text-[#A1A7B3]">
             <span className="flex items-center gap-1.5">
-              <span className={`w-2 h-2 rounded-full ${isStreaming ? 'bg-[#12B76A]' : 'bg-[#717188]'}`} />
+              <span className={`w-2 h-2 rounded-full ${isStreaming ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`} />
               {isStreaming ? `Tempo real (${streamInterval / 1000}s)` : 'Pausado'}
             </span>
             <span>•</span>
-            <span className="text-[#1A1A2E]">Servidor Linux</span>
+            <span className="text-white">Servidor Linux</span>
           </div>
         </div>
       </div>

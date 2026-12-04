@@ -378,103 +378,103 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   }, [enrichedServices, filter, search]);
 
   return (
-    <div className="space-y-4 font-sans text-[#1A1A2E]">
+    <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Faixa de status no topo */}
-      <div className="rounded-xl bg-[#1A1A2E] border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] gap-[2px] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
-        <div className="p-3.5 sm:p-4 bg-white">
-          <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Total de serviços</span>
-          <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{counts.total}</div>
-          <span className="text-[11px] text-[#717188] block">Monitorados</span>
+      <div className="rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] gap-px grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
+        <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
+          <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Total de serviços</span>
+          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{counts.total}</div>
+          <span className="text-[11px] text-[#9CA3AF] block">Monitorados</span>
         </div>
 
-        <div className="p-3.5 sm:p-4 bg-[#ECFDF3]">
-          <span className="text-[#12B76A] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
-            <span className="w-2 h-2 rounded-full bg-[#12B76A]" />
+        <div className="p-3.5 sm:p-4 bg-[#22C55E]/[0.08]">
+          <span className="text-[#6EE7B7] text-xs font-bold uppercase tracking-wider flex items-center gap-1.5">
+            <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
             Ativos
           </span>
-          <div className="text-2xl font-black text-[#12B76A] mt-0.5 font-mono tabular-nums">{counts.active}</div>
-          <span className="text-[11px] text-[#12B76A]/80 font-medium block">Online no sistema</span>
+          <div className="text-2xl font-black text-[#6EE7B7] mt-0.5 font-mono tabular-nums">{counts.active}</div>
+          <span className="text-[11px] text-[#6EE7B7]/80 font-medium block">Online no sistema</span>
         </div>
 
-        <div className="p-3.5 sm:p-4 bg-white">
-          <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Parados</span>
-          <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{counts.stopped}</div>
-          <span className="text-[11px] text-[#717188] block">Offline / inativos</span>
+        <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
+          <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Parados</span>
+          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{counts.stopped}</div>
+          <span className="text-[11px] text-[#9CA3AF] block">Offline / inativos</span>
         </div>
 
-        <div className="p-3.5 sm:p-4 bg-white">
-          <span className="text-[#4A4A68] text-xs font-bold uppercase tracking-wider block">Habilitados no boot</span>
-          <div className="text-2xl font-black text-[#1A1A2E] mt-0.5 font-mono tabular-nums">{counts.enabled}</div>
-          <span className="text-[11px] text-[#717188] block">Iniciam com o sistema</span>
+        <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
+          <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Habilitados no boot</span>
+          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{counts.enabled}</div>
+          <span className="text-[11px] text-[#9CA3AF] block">Iniciam com o sistema</span>
         </div>
       </div>
 
       {/* Roteador MikroTik (fonte externa) */}
-      <div className="p-3.5 sm:p-4 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E]">
+      <div className="p-3.5 sm:p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
-            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${router ? 'bg-[#12B76A]' : 'bg-[#F04438]'}`} />
-            <span className="font-black font-title text-sm">MikroTik RouterOS</span>
-            <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-[#FFF7E8] border border-[#1A1A2E]">{router?.identity?.name || 'roteador'}</span>
-            {router?.resource?.['board-name'] && <span className="text-[11px] font-mono text-[#4A4A68]">{router.resource['board-name']} · {router.resource.version}</span>}
+            <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${router ? 'bg-[#22C55E]' : 'bg-[#EF4444]'}`} />
+            <span className="font-black font-title text-sm text-white">MikroTik RouterOS</span>
+            <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[#E5E7EB]">{router?.identity?.name || 'roteador'}</span>
+            {router?.resource?.['board-name'] && <span className="text-[11px] font-mono text-[#A1A7B3]">{router.resource['board-name']} · {router.resource.version}</span>}
           </div>
-          <span className={`text-[11px] font-mono font-bold ${router ? 'text-[#027A48]' : 'text-[#B42318]'}`}>{router ? 'online via API 8728' : 'offline'}</span>
+          <span className={`text-[11px] font-mono font-bold ${router ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>{router ? 'online via API 8728' : 'offline'}</span>
         </div>
         {router ? (
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3 text-xs font-mono">
-            <div className="bg-[#FFF7E8] border border-[#1A1A2E] rounded-lg p-2"><div className="text-[10px] uppercase text-[#4A4A68] font-bold">Uptime</div><div className="font-black">{router.resource?.uptime || '—'}</div></div>
-            <div className="bg-[#FFF7E8] border border-[#1A1A2E] rounded-lg p-2"><div className="text-[10px] uppercase text-[#4A4A68] font-bold">CPU</div><div className="font-black">{router.resource?.['cpu-load'] || 0}%</div></div>
-            <div className="bg-[#FFF7E8] border border-[#1A1A2E] rounded-lg p-2"><div className="text-[10px] uppercase text-[#4A4A68] font-bold">RAM</div><div className="font-black">{(()=>{const t=Number(router.resource?.['total-memory']||0),f=Number(router.resource?.['free-memory']||0);return t?Math.round(((t-f)/t)*100):0;})()}%</div></div>
-            <div className="bg-[#FFF7E8] border border-[#1A1A2E] rounded-lg p-2"><div className="text-[10px] uppercase text-[#4A4A68] font-bold">Dispositivos</div><div className="font-black">{Array.isArray(router.devices) ? router.devices.length : 0}</div></div>
-            <div className="bg-[#FFF7E8] border border-[#1A1A2E] rounded-lg p-2"><div className="text-[10px] uppercase text-[#4A4A68] font-bold">DNS</div><div className="font-black truncate" title={router.dns?.servers || ''}>{router.dns?.servers || '—'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">Uptime</div><div className="font-black text-white">{router.resource?.uptime || '—'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">CPU</div><div className="font-black text-white">{router.resource?.['cpu-load'] || 0}%</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">RAM</div><div className="font-black text-white">{(()=>{const t=Number(router.resource?.['total-memory']||0),f=Number(router.resource?.['free-memory']||0);return t?Math.round(((t-f)/t)*100):0;})()}%</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">Dispositivos</div><div className="font-black text-white">{Array.isArray(router.devices) ? router.devices.length : 0}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">DNS</div><div className="font-black text-white truncate" title={router.dns?.servers || ''}>{router.dns?.servers || '—'}</div></div>
           </div>
         ) : (
-          <div className="mt-2 text-xs font-mono text-[#B42318]">{routerError || 'Sem resposta do roteador.'}</div>
+          <div className="mt-2 text-xs font-mono text-[#FCA5A5]">{routerError || 'Sem resposta do roteador.'}</div>
         )}
       </div>
 
       {/* 2. Barra de busca e filtros */}
-      <div className="p-3.5 rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-3.5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative w-full md:w-80">
-          <Search className="w-4 h-4 text-[#717188] absolute left-3 top-1/2 -translate-y-1/2" />
+          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             placeholder="Buscar por nome, porta ou descrição..."
             value={search}
             onChange={(e) => setSearch(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 rounded-lg bg-[#FFF7E8] border-2 border-[#1A1A2E] text-sm sm:text-xs text-[#1A1A2E] font-bold placeholder-[#717188] focus:outline-none focus:ring-2 focus:ring-[#FF5A36] font-mono shadow-[2px_2px_0px_#1A1A2E]"
+            className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-white/[0.06] border border-white/[0.14] text-sm sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/70 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
           />
         </div>
 
         <div className="flex items-center gap-2 flex-wrap w-full md:w-auto justify-between md:justify-end text-xs font-mono">
-          <div className="flex items-center gap-1 bg-[#FFF7E8] p-1 rounded-lg border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] overflow-x-auto max-w-full">
+          <div className="flex items-center gap-1 bg-white/[0.045] p-1 rounded-xl border border-white/[0.12] overflow-x-auto max-w-full">
             <button
               onClick={() => setFilter('all')}
-              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'all' ? 'bg-[#1A1A2E] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-lg transition-colors font-bold shrink-0 whitespace-nowrap cursor-pointer ${filter === 'all' ? 'bg-white/[0.18] text-white' : 'text-[#A1A7B3] hover:text-white'}`}
             >
               Todos
             </button>
             <button
               onClick={() => setFilter('active')}
-              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'active' ? 'bg-[#12B76A] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#12B76A]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-lg transition-colors font-bold shrink-0 whitespace-nowrap cursor-pointer ${filter === 'active' ? 'bg-[#22C55E]/25 text-[#6EE7B7] border border-[#22C55E]/35' : 'text-[#A1A7B3] hover:text-[#6EE7B7]'}`}
             >
               Ativos
             </button>
             <button
               onClick={() => setFilter('stopped')}
-              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'stopped' ? 'bg-[#F04438] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#F04438]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-lg transition-colors font-bold shrink-0 whitespace-nowrap cursor-pointer ${filter === 'stopped' ? 'bg-[#EF4444]/25 text-[#FCA5A5] border border-[#EF4444]/35' : 'text-[#A1A7B3] hover:text-[#FCA5A5]'}`}
             >
               Parados
             </button>
             <button
               onClick={() => setFilter('enabled')}
-              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'enabled' ? 'bg-[#00A6FB] text-[#1A1A2E] shadow-sm' : 'text-[#4A4A68] hover:text-[#00A6FB]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-lg transition-colors font-bold shrink-0 whitespace-nowrap cursor-pointer ${filter === 'enabled' ? 'bg-[#38BDF8]/25 text-[#7DD3FC] border border-[#38BDF8]/35' : 'text-[#A1A7B3] hover:text-[#7DD3FC]'}`}
             >
               Habilitados
             </button>
             <button
               onClick={() => setFilter('disabled')}
-              className={`px-3 py-1.5 sm:py-1 rounded-md transition font-bold shrink-0 whitespace-nowrap ${filter === 'disabled' ? 'bg-[#717188] text-white shadow-sm' : 'text-[#4A4A68] hover:text-[#1A1A2E]'}`}
+              className={`px-3 py-1.5 sm:py-1 rounded-lg transition-colors font-bold shrink-0 whitespace-nowrap cursor-pointer ${filter === 'disabled' ? 'bg-white/[0.15] text-white' : 'text-[#A1A7B3] hover:text-white'}`}
             >
               Desabilitados
             </button>
@@ -482,11 +482,11 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
           <div className="flex items-center gap-2 flex-wrap">
             {isStale && (
-              <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">
+              <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35">
                 Dado em cache / desatualizado
               </span>
             )}
-            <span className="text-[#FF5A36] font-bold font-mono text-[11px] bg-[#FFF7E8] px-2 py-0.5 rounded border border-[#1A1A2E]/20" aria-live="polite">
+            <span className="text-[#D1D5DB] font-bold font-mono text-[11px] bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/[0.12]" aria-live="polite">
               Atualizado há {secondsAgo}s
             </span>
           </div>
@@ -497,7 +497,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
               fetchServices();
             }}
             disabled={isRefreshing}
-            className="px-3.5 py-2 min-h-[40px] rounded-lg bg-[#FF5A36] text-[#1A1A2E] font-black text-xs font-mono flex items-center gap-1.5 border-2 border-[#1A1A2E] shadow-[2px_2px_0px_#1A1A2E] hover:bg-[#e04826] active:translate-x-[1px] active:translate-y-[1px] active:shadow-none transition disabled:opacity-50"
+            className="px-3.5 py-2 min-h-[40px] rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white font-bold text-xs font-mono flex items-center gap-1.5 border border-white/[0.24] transition-colors disabled:opacity-50 cursor-pointer"
             title="Atualizar status dos serviços"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -507,9 +507,9 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
       </div>
 
       {/* 3. Lista Densa de Serviços com Divisores de 1px */}
-      <div className="rounded-xl bg-white border-2 border-[#1A1A2E] shadow-[4px_4px_0px_#1A1A2E] divide-y divide-[#E2DFD8] overflow-hidden">
+      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] divide-y divide-white/[0.08] overflow-hidden">
         {filteredList.length === 0 ? (
-          <div className="p-10 text-center text-sm font-bold text-[#717188]">
+          <div className="p-10 text-center text-sm font-bold text-[#9CA3AF]">
             Nenhum serviço corresponde aos filtros selecionados.
           </div>
         ) : (
@@ -520,89 +520,89 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             return (
               <div 
                 key={idx}
-                className="p-3.5 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-[#FFF7E8]/60 transition-colors"
+                className="p-3.5 sm:px-5 flex flex-col md:flex-row md:items-center justify-between gap-3 hover:bg-white/[0.04] transition-colors"
               >
                 <div className="flex items-start gap-3 min-w-0 flex-1">
-                  <div className={`w-8 h-8 rounded-lg border-2 border-[#1A1A2E] flex items-center justify-center shrink-0 mt-0.5 ${
-                    svc.isExternal ? 'bg-[#E0F2FE]' : isOnline ? 'bg-[#ECFDF3]' : 'bg-[#FFF7E8]'
+                  <div className={`w-8 h-8 rounded-xl border flex items-center justify-center shrink-0 mt-0.5 ${
+                    svc.isExternal ? 'bg-[#38BDF8]/15 border-[#38BDF8]/30' : isOnline ? 'bg-[#22C55E]/15 border-[#22C55E]/30' : 'bg-white/[0.06] border-white/[0.12]'
                   }`}>
                     {svc.isExternal ? (
-                      <Globe className="w-4 h-4 text-[#00A6FB]" />
+                      <Globe className="w-4 h-4 text-[#7DD3FC]" />
                     ) : (
-                      <ShieldCheck className={`w-4 h-4 ${isOnline ? 'text-[#12B76A]' : 'text-[#717188]'}`} />
+                      <ShieldCheck className={`w-4 h-4 ${isOnline ? 'text-[#6EE7B7]' : 'text-[#9CA3AF]'}`} />
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-black text-[#1A1A2E] font-mono">{svc.nome}</span>
+                      <span className="text-sm font-black text-white font-mono">{svc.nome}</span>
                       {svc.isExternal && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#E0F2FE] text-[#00A6FB] border border-[#00A6FB]">Nuvem</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#7DD3FC] border border-[#38BDF8]/30">Nuvem</span>
                       )}
                       {svc.isFuture && (
-                        <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-[#FEF0C7] text-[#B54708] border border-[#F79009]">Planejado</span>
+                        <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/30">Planejado</span>
                       )}
                     </div>
-                    <p className="text-xs text-[#4A4A68] truncate mt-0.5 font-medium">{svc.desc}</p>
+                    <p className="text-xs text-[#A1A7B3] truncate mt-0.5 font-medium">{svc.desc}</p>
                   </div>
                 </div>
 
                 <div className="flex items-center flex-wrap gap-3 sm:gap-4 text-xs font-mono shrink-0 justify-between md:justify-end">
                   <div className="text-left sm:text-right">
-                    <span className="text-[11px] text-[#717188] font-sans font-bold block">Porta</span>
-                    <span className="text-[#1A1A2E] font-bold tabular-nums">{svc.port || 'Nenhum'}</span>
+                    <span className="text-[11px] text-[#9CA3AF] font-sans font-bold block">Porta</span>
+                    <span className="text-[#F3F4F6] font-bold tabular-nums">{svc.port || 'Nenhum'}</span>
                   </div>
 
                   <div className="text-right hidden sm:block">
-                    <span className="text-[11px] text-[#717188] font-sans font-bold block">Boot</span>
-                    <span className={`font-bold ${svc.isExternal ? 'text-[#00A6FB]' : svc.habilitado_boot ? 'text-[#12B76A]' : 'text-[#717188]'}`}>
+                    <span className="text-[11px] text-[#9CA3AF] font-sans font-bold block">Boot</span>
+                    <span className={`font-bold ${svc.isExternal ? 'text-[#7DD3FC]' : svc.habilitado_boot ? 'text-[#6EE7B7]' : 'text-[#9CA3AF]'}`}>
                       {svc.isExternal ? 'Externo' : svc.habilitado_boot ? 'Habilitado' : 'Manual'}
                     </span>
                   </div>
 
                   <div className="text-right hidden sm:block">
-                    <span className="text-[11px] text-[#717188] font-sans font-bold block">Processo</span>
-                    <span className="text-[#1A1A2E] font-bold tabular-nums">{svc.isExternal ? 'Cloud' : svc.pid ? `PID ${svc.pid}` : 'systemd'}</span>
+                    <span className="text-[11px] text-[#9CA3AF] font-sans font-bold block">Processo</span>
+                    <span className="text-[#F3F4F6] font-bold tabular-nums">{svc.isExternal ? 'Cloud' : svc.pid ? `PID ${svc.pid}` : 'systemd'}</span>
                   </div>
 
-                  <div className="pl-0 sm:pl-3 border-l-0 sm:border-l-2 border-[#1A1A2E] min-w-0 sm:min-w-[90px] text-left sm:text-right">
+                  <div className="pl-0 sm:pl-3 border-l-0 sm:border-l border-white/[0.12] min-w-0 sm:min-w-[90px] text-left sm:text-right">
                     <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-xs font-bold border ${
                       svc.isExternal
-                        ? 'bg-[#E0F2FE] text-[#00A6FB] border-[#00A6FB]'
+                        ? 'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35'
                         : svc.isFuture
-                        ? 'bg-[#FEF0C7] text-[#B54708] border-[#F79009]'
+                        ? 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35'
                         : isOnline
-                        ? 'bg-[#D1FADF] text-[#12B76A] border-[#12B76A]'
+                        ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35'
                         : isErro
-                        ? 'bg-[#FEE4E2] text-[#F04438] border-[#F04438]'
-                        : 'bg-[#F2F4F7] text-[#4A4A68] border-[#D0D5DD]'
+                        ? 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'
+                        : 'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12]'
                     }`}>
                       <span className={`w-1.5 h-1.5 rounded-full ${
-                        svc.isExternal ? 'bg-[#00A6FB]' : isOnline ? 'bg-[#12B76A]' : isErro ? 'bg-[#F04438]' : 'bg-[#98A2B3]'
+                        svc.isExternal ? 'bg-[#38BDF8]' : isOnline ? 'bg-[#22C55E]' : isErro ? 'bg-[#EF4444]' : 'bg-[#9CA3AF]'
                       }`} />
                       {svc.isExternal ? 'Cloud API' : svc.isFuture ? 'Planejado' : isOnline ? 'Online' : isErro ? 'Erro' : 'Offline'}
                     </span>
                   </div>
 
                   {!svc.isExternal && (
-                    <div className="flex items-center gap-1.5 pl-0 sm:pl-2 border-l-0 sm:border-l border-[#1A1A2E]/20">
+                    <div className="flex items-center gap-1.5 pl-0 sm:pl-2 border-l-0 sm:border-l border-white/[0.1]">
                       <button
                         type="button"
                         onClick={() => handleCopyCommand(svc.nome, 'status', (svc as any).canonicalUnit)}
-                        className="px-2.5 py-1.5 rounded bg-[#FFF7E8] hover:bg-[#FFC857]/50 border border-[#1A1A2E] text-[10px] font-mono font-bold flex items-center gap-1 shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-[0.5px] min-h-[32px]"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.14] text-[10px] font-mono font-bold text-[#E5E7EB] flex items-center gap-1 transition-colors min-h-[32px] cursor-pointer"
                         title={`Copiar: sudo systemctl status ${(svc as any).canonicalUnit || svc.nome}`}
                         aria-label={`Copiar comando systemctl status para ${svc.nome}`}
                       >
-                        {copiedId === `${svc.nome}-status` ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3 text-[#4A4A68]" />}
+                        {copiedId === `${svc.nome}-status` ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3 text-[#A1A7B3]" />}
                         <span>status</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => handleCopyCommand(svc.nome, 'restart', (svc as any).canonicalUnit)}
-                        className="px-2.5 py-1.5 rounded bg-[#FFF7E8] hover:bg-[#FFC857]/50 border border-[#1A1A2E] text-[10px] font-mono font-bold flex items-center gap-1 shadow-[1px_1px_0px_#1A1A2E] transition active:translate-x-[0.5px] min-h-[32px]"
+                        className="px-2.5 py-1.5 rounded-lg bg-white/[0.06] hover:bg-white/[0.14] border border-white/[0.14] text-[10px] font-mono font-bold text-[#E5E7EB] flex items-center gap-1 transition-colors min-h-[32px] cursor-pointer"
                         title={`Copiar: sudo systemctl restart ${(svc as any).canonicalUnit || svc.nome}`}
                         aria-label={`Copiar comando systemctl restart para ${svc.nome}`}
                       >
-                        {copiedId === `${svc.nome}-restart` ? <Check className="w-3 h-3 text-[#12B76A]" /> : <Copy className="w-3 h-3 text-[#4A4A68]" />}
+                        {copiedId === `${svc.nome}-restart` ? <Check className="w-3 h-3 text-[#6EE7B7]" /> : <Copy className="w-3 h-3 text-[#A1A7B3]" />}
                         <span>restart</span>
                       </button>
                     </div>
