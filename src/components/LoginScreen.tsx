@@ -298,7 +298,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
                     autoComplete="username"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="w-full min-h-[44px] sm:min-h-0 pl-9 pr-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-sm sm:text-xs font-mono focus:outline-none focus:bg-white/[0.1] focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)] transition-colors"
+                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-base sm:text-xs font-mono focus:outline-none focus:bg-white/[0.1] focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)] transition-colors"
                   />
                 </div>
               </div>
@@ -320,12 +320,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
                     required
                     autoComplete="current-password"
                     aria-describedby={capsLockOn ? 'capslock-hint' : undefined}
-                    className="w-full min-h-[44px] sm:min-h-0 pl-9 pr-11 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-sm sm:text-xs font-mono focus:outline-none focus:bg-white/[0.1] focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)] transition-colors"
+                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-12 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-base sm:text-xs font-mono focus:outline-none focus:bg-white/[0.1] focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)] transition-colors"
                   />
                   <button
                     type="button"
                     onClick={() => setShowPassword((p) => !p)}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 w-9 h-9 flex items-center justify-center text-[#9CA3AF] hover:text-white transition-colors rounded"
+                    className="absolute right-1 top-1/2 -translate-y-1/2 min-w-[40px] min-h-[40px] sm:w-9 sm:h-9 flex items-center justify-center text-[#9CA3AF] hover:text-white transition-colors rounded-lg"
                     aria-label={showPassword ? 'Ocultar senha' : 'Mostrar senha'}
                     aria-pressed={showPassword}
                     title={showPassword ? 'Ocultar senha' : 'Mostrar senha'}

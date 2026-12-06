@@ -573,7 +573,7 @@ export const FilesTab: React.FC = () => {
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               placeholder="Buscar arquivos..."
-              className="w-full pl-9 pr-3 py-1.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[40px] sm:min-h-0 font-mono font-bold text-[#F3F4F6] placeholder-[#9CA3AF]/70 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full pl-9 pr-3 py-1.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-[#F3F4F6] placeholder-[#9CA3AF]/70 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
             {searchTerm && (
               <button
@@ -588,14 +588,14 @@ export const FilesTab: React.FC = () => {
           <div className="flex items-center border border-white/[0.14] rounded-xl overflow-hidden bg-white/[0.04] shrink-0">
             <button
               onClick={() => setViewMode('grid')}
-              className={`min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors cursor-pointer ${viewMode === 'grid' ? 'bg-white/[0.18] text-white' : 'bg-transparent text-[#A1A7B3] hover:bg-white/[0.08] hover:text-white'}`}
+              className={`min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center transition-colors cursor-pointer glass-press ${viewMode === 'grid' ? 'bg-white/[0.18] text-white' : 'bg-transparent text-[#A1A7B3] hover:bg-white/[0.08] hover:text-white'}`}
               title="Visualização em Grade (Cards)"
             >
               <LayoutGrid className="w-4 h-4" />
             </button>
             <button
               onClick={() => setViewMode('list')}
-              className={`min-h-[40px] min-w-[40px] flex items-center justify-center transition-colors border-l border-white/[0.12] cursor-pointer ${viewMode === 'list' ? 'bg-white/[0.18] text-white' : 'bg-transparent text-[#A1A7B3] hover:bg-white/[0.08] hover:text-white'}`}
+              className={`min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] flex items-center justify-center transition-colors border-l border-white/[0.12] cursor-pointer glass-press ${viewMode === 'list' ? 'bg-white/[0.18] text-white' : 'bg-transparent text-[#A1A7B3] hover:bg-white/[0.08] hover:text-white'}`}
               title="Visualização em Lista detalhada"
             >
               <List className="w-4 h-4" />
@@ -722,8 +722,9 @@ export const FilesTab: React.FC = () => {
 
       {/* Modal de Visualização de Arquivo (Somente Leitura) */}
       {selectedFile && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-4">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl w-full max-w-4xl max-h-[92vh] sm:max-h-[85vh] flex flex-col overflow-hidden animate-in fade-in duration-150">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
+          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl w-full max-w-4xl max-h-[90dvh] sm:max-h-[85vh] flex flex-col overflow-hidden glass-modal-enter">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 shrink-0" aria-hidden="true" />
             {/* Modal Header */}
             <div className="p-3 sm:p-4 bg-white/[0.04] border-b border-white/[0.1] flex items-center justify-between flex-wrap gap-2">
               <div className="flex items-center gap-2.5 min-w-0 flex-1">
@@ -797,7 +798,7 @@ export const FilesTab: React.FC = () => {
                     setFileContent(null);
                     setIsEditing(false);
                   }}
-                  className="min-w-[36px] min-h-[36px] flex items-center justify-center bg-white/[0.08] hover:bg-[#EF4444]/20 border border-white/[0.14] hover:border-[#EF4444]/40 rounded-xl text-[#F3F4F6] transition-colors cursor-pointer"
+                  className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center bg-white/[0.08] hover:bg-[#EF4444]/20 border border-white/[0.14] hover:border-[#EF4444]/40 rounded-xl text-[#F3F4F6] transition-colors cursor-pointer glass-press"
                   title="Fechar visualizador"
                 >
                   <X className="w-4 h-4" />
@@ -900,7 +901,7 @@ export const FilesTab: React.FC = () => {
                   <textarea
                     value={editedText}
                     onChange={(e) => setEditedText(e.target.value)}
-                    className="w-full h-80 min-h-[300px] p-3 bg-white/[0.04] border border-white/[0.14] rounded-xl text-[#F3F4F6] font-mono text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-white/25 resize-y selection:bg-white/25"
+                    className="w-full h-80 min-h-[300px] p-3 bg-white/[0.04] border border-white/[0.14] rounded-xl text-[#F3F4F6] font-mono text-base sm:text-xs leading-relaxed focus:outline-none focus:ring-2 focus:ring-white/25 resize-y selection:bg-white/25"
                     placeholder="Conteúdo do arquivo..."
                   />
                 </div>
@@ -919,7 +920,7 @@ export const FilesTab: React.FC = () => {
             </div>
 
             {/* Modal Footer */}
-            <div className="p-3 bg-white/[0.04] border-t border-white/[0.1] flex items-center justify-between flex-wrap gap-1.5 text-[11px] font-mono font-bold text-[#A1A7B3]">
+            <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] sm:pb-3 bg-white/[0.04] border-t border-white/[0.1] flex items-center justify-between flex-wrap gap-1.5 text-[11px] font-mono font-bold text-[#A1A7B3]">
               <span>Tamanho: {selectedFile.sizeFormatted}</span>
               <span>Modificado em: {new Date(selectedFile.mtime).toLocaleString('pt-BR')}</span>
             </div>
@@ -929,8 +930,9 @@ export const FilesTab: React.FC = () => {
 
       {/* Modal de Criação de Novo Arquivo (Bloco de Notas) */}
       {isCreatingModalOpen && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-4">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl w-full max-w-xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in duration-150">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
+          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[90dvh] flex flex-col overflow-hidden glass-modal-enter">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 shrink-0" aria-hidden="true" />
             <div className="p-3 sm:p-4 bg-white/[0.04] border-b border-white/[0.1] flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <FilePlus className="w-5 h-5 text-[#E5E7EB] shrink-0" />
@@ -940,13 +942,13 @@ export const FilesTab: React.FC = () => {
               </div>
               <button
                 onClick={() => setIsCreatingModalOpen(false)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center bg-white/[0.06] hover:bg-[#EF4444]/20 rounded-xl border border-white/[0.12] hover:border-[#EF4444]/40 shrink-0 transition-colors cursor-pointer"
+                className="min-w-[40px] min-h-[40px] sm:min-w-[36px] sm:min-h-[36px] flex items-center justify-center bg-white/[0.06] hover:bg-[#EF4444]/20 rounded-xl border border-white/[0.12] hover:border-[#EF4444]/40 shrink-0 transition-colors cursor-pointer glass-press"
               >
                 <X className="w-4 h-4 text-[#F3F4F6]" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateNewFile} className="p-3.5 sm:p-5 space-y-4 overflow-y-auto">
+            <form onSubmit={handleCreateNewFile} className="p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 space-y-4 overflow-y-auto">
               {createError && (
                 <div className="p-3 bg-[#EF4444]/15 border border-[#EF4444]/35 rounded-xl text-[#FCA5A5] text-xs font-bold">
                   {createError}
@@ -983,7 +985,7 @@ export const FilesTab: React.FC = () => {
                   value={targetCreateDir}
                   onChange={(e) => setTargetCreateDir(e.target.value)}
                   placeholder="/home/samuel"
-                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-white placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-white placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
                 />
               </div>
 
@@ -997,7 +999,7 @@ export const FilesTab: React.FC = () => {
                   value={newFileName}
                   onChange={(e) => setNewFileName(e.target.value)}
                   placeholder="anotacoes.txt"
-                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-white placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-white placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
                 />
               </div>
 
@@ -1010,22 +1012,22 @@ export const FilesTab: React.FC = () => {
                   value={newFileContent}
                   onChange={(e) => setNewFileContent(e.target.value)}
                   placeholder="Escreva suas anotações ou script aqui..."
-                  className="w-full p-3 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 resize-y"
+                  className="w-full p-3 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 resize-y"
                 />
               </div>
 
-              <div className="flex items-center justify-end flex-wrap gap-2 pt-3 border-t border-white/[0.1]">
+              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-white/[0.1]">
                 <button
                   type="button"
                   onClick={() => setIsCreatingModalOpen(false)}
-                  className="px-4 py-2 min-h-[40px] bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer"
+                  className="px-4 py-2 min-h-[44px] sm:min-h-[38px] bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer glass-press"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
                   disabled={creatingFile}
-                  className="flex items-center gap-1.5 px-4 py-2 min-h-[40px] bg-white/[0.18] hover:bg-white/[0.26] text-white border border-white/[0.26] rounded-xl text-xs font-mono font-bold transition-colors disabled:opacity-50 cursor-pointer"
+                  className="flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-[38px] bg-white/[0.18] hover:bg-white/[0.26] text-white border border-white/[0.26] rounded-xl text-xs font-mono font-bold transition-colors disabled:opacity-50 cursor-pointer glass-press"
                 >
                   <Save className={`w-3.5 h-3.5 ${creatingFile ? 'animate-spin' : ''}`} />
                   <span>{creatingFile ? 'Criando...' : 'Criar Arquivo'}</span>

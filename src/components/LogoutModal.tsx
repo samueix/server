@@ -20,8 +20,11 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
   if (!isOpen) return null;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-sm select-none">
-      <div className="w-full max-w-md rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] p-4 sm:p-6 max-h-[92vh] overflow-y-auto text-[#F3F4F6] relative">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm select-none glass-backdrop-enter">
+      <div className="w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto overscroll-contain text-[#F3F4F6] relative glass-modal-enter">
+        <div className="sm:hidden flex justify-center pb-2.5">
+          <span className="w-10 h-1 rounded-full bg-white/25" />
+        </div>
         <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.1]">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-[#EF4444]/18 border border-[#EF4444]/35 flex items-center justify-center text-[#FCA5A5] shrink-0">
@@ -34,7 +37,7 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1 rounded-xl border border-white/[0.14] text-[#F3F4F6] hover:bg-white/[0.12] transition-colors shrink-0"
+            className="min-w-[40px] min-h-[40px] flex items-center justify-center p-1 rounded-xl border border-white/[0.14] text-[#F3F4F6] hover:bg-white/[0.12] glass-press shrink-0"
             aria-label="Fechar"
           >
             <X className="w-4 h-4" />
@@ -64,18 +67,18 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
           </div>
         </div>
 
-        <div className="flex items-center justify-end flex-wrap gap-2.5 pt-3 border-t border-white/[0.1]">
+        <div className="grid grid-cols-2 sm:flex items-center justify-end gap-2.5 pt-3 border-t border-white/[0.1]">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold transition-colors border border-white/[0.14]"
+            className="min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold glass-press border border-white/[0.14] flex items-center justify-center"
           >
             Cancelar
           </button>
           <button
             type="button"
             onClick={onConfirmLogout}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-[#EF4444]/85 hover:bg-[#EF4444] text-white text-xs font-bold transition-colors border border-[#EF4444]/50 flex items-center gap-1.5"
+            className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-[#EF4444]/85 hover:bg-[#EF4444] text-white text-xs font-bold glass-press border border-[#EF4444]/50 flex items-center justify-center gap-1.5"
           >
             <LogOut className="w-3.5 h-3.5" />
             <span>Confirmar e deslogar</span>

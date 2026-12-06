@@ -525,13 +525,13 @@ export const CommandsTab: React.FC = () => {
                 disabled={isExecuting}
                 rows={1}
                 placeholder="Digite ou cole comandos bash (ex: uptime, df -h ou cole um bloco de comandos completo)..."
-                className="flex-1 min-w-0 min-h-[42px] bg-[#0D0F13] px-3 py-2 border border-white/[0.14] rounded-xl text-[#F1F5F9] text-sm md:text-[14px] font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 placeholder-[#6B7280] resize-none overflow-y-auto leading-relaxed"
+                className="flex-1 min-w-0 min-h-[44px] sm:min-h-[42px] bg-[#0D0F13] px-3 py-2 border border-white/[0.14] rounded-xl text-[#F1F5F9] text-base sm:text-[14px] font-mono font-bold focus:outline-none focus-visible:ring-2 focus-visible:ring-white/30 placeholder-[#6B7280] resize-none overflow-y-auto leading-relaxed"
               />
 
               <button
                 onClick={() => setAnatomyCommand(commandInput)}
                 disabled={!commandInput.trim()}
-                className="min-h-[42px] min-w-[42px] flex items-center justify-center p-2.5 bg-white/[0.08] hover:bg-white/[0.16] disabled:opacity-30 text-[#F1F5F9] border border-white/[0.14] rounded-xl transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-white/30 mt-0.5 cursor-pointer"
+                className="min-h-[44px] min-w-[44px] sm:min-h-[42px] sm:min-w-[42px] flex items-center justify-center p-2.5 bg-white/[0.08] hover:bg-white/[0.16] disabled:opacity-30 text-[#F1F5F9] border border-white/[0.14] rounded-xl transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-white/30 mt-0.5 cursor-pointer glass-press"
                 title="Aprender sobre o comando antes de rodar"
               >
                 <BookOpen className="w-4 h-4 text-[#7DD3FC]" />
@@ -540,7 +540,7 @@ export const CommandsTab: React.FC = () => {
               <button
                 onClick={() => requestExecution()}
                 disabled={isExecuting || !commandInput.trim()}
-                className="min-h-[42px] flex items-center gap-1.5 px-4 py-2.5 bg-white/[0.18] hover:bg-white/[0.26] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs md:text-sm font-mono font-black rounded-xl border border-white/[0.26] transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-white/30 mt-0.5 cursor-pointer"
+                className="min-h-[44px] sm:min-h-[42px] flex items-center gap-1.5 px-4 py-2.5 bg-white/[0.18] hover:bg-white/[0.26] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs md:text-sm font-mono font-black rounded-xl border border-white/[0.26] transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-white/30 mt-0.5 cursor-pointer glass-press"
               >
                 {isExecuting ? (
                   <span className="flex items-center gap-1.5">
@@ -643,8 +643,9 @@ export const CommandsTab: React.FC = () => {
 
       {/* MODAL DE CONFIRMAÇÃO EM DUAS ETAPAS */}
       {confirmStage !== null && pendingCommand && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl max-w-lg w-full max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-4 font-sans text-[#F3F4F6]">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
+          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 font-sans text-[#F3F4F6] glass-modal-enter">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto -mt-1 mb-1" aria-hidden="true" />
             
             {/* Header da Confirmação */}
             <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.1]">
@@ -712,10 +713,10 @@ export const CommandsTab: React.FC = () => {
             )}
 
             {/* Ações */}
-            <div className="flex items-center justify-end flex-wrap gap-2.5 pt-3 border-t border-white/[0.1]">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-white/[0.1]">
               <button
                 onClick={handleCancelExecution}
-                className="min-h-[40px] px-4 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white/30"
+                className="min-h-[44px] sm:min-h-[40px] px-4 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white/30 glass-press"
               >
                 Cancelar
               </button>
@@ -723,7 +724,7 @@ export const CommandsTab: React.FC = () => {
               {confirmStage === 1 ? (
                 <button
                   onClick={handleProceedToStage2}
-                  className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-[#F59E0B]/20 hover:bg-[#F59E0B]/30 border border-[#F59E0B]/40 rounded-xl text-xs font-mono font-black text-[#FDE68A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#F59E0B]"
+                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#F59E0B]/20 hover:bg-[#F59E0B]/30 border border-[#F59E0B]/40 rounded-xl text-xs font-mono font-black text-[#FDE68A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#F59E0B] glass-press"
                 >
                   <span>Avançar para Etapa 2</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -731,7 +732,7 @@ export const CommandsTab: React.FC = () => {
               ) : (
                 <button
                   onClick={handleConfirmedExecution}
-                  className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white border border-[#EF4444]/50 rounded-xl text-xs font-mono font-black transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#EF4444]"
+                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white border border-[#EF4444]/50 rounded-xl text-xs font-mono font-black transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#EF4444] glass-press"
                 >
                   <Play className="w-3.5 h-3.5 fill-white" />
                   <span>Sim, Executar Definitivamente</span>

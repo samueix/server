@@ -95,10 +95,14 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-sm select-none">
-      <div className="w-full max-w-lg rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh] font-sans relative text-[#F3F4F6]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm select-none glass-backdrop-enter">
+      <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden flex flex-col max-h-[90dvh] font-sans relative text-[#F3F4F6] glass-modal-enter">
+        <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0 bg-white/[0.04]">
+          <span className="w-10 h-1 rounded-full bg-white/25" />
+        </div>
+
         {/* Header */}
-        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3.5 sm:py-4 border-b border-white/[0.1] bg-white/[0.04]">
+        <div className="flex items-center justify-between gap-2 px-4 sm:px-6 py-3 sm:py-4 border-b border-white/[0.1] bg-white/[0.04] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-9 h-9 rounded-xl bg-white/[0.1] border border-white/[0.16] flex items-center justify-center text-[#E5E7EB] shrink-0">
               <Server className="w-4 h-4" />
@@ -114,7 +118,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           </div>
           <button
             onClick={onClose}
-            className="min-w-[38px] min-h-[38px] rounded-xl border border-white/[0.14] bg-white/[0.08] flex items-center justify-center text-[#F3F4F6] hover:bg-white/[0.16] transition-colors shrink-0"
+            className="min-w-[40px] min-h-[40px] rounded-xl border border-white/[0.14] bg-white/[0.08] flex items-center justify-center text-[#F3F4F6] hover:bg-white/[0.16] glass-press shrink-0"
             aria-label="Fechar"
           >
             <X className="w-4 h-4" />
@@ -122,7 +126,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
         </div>
 
         {/* Body */}
-        <div className="p-4 sm:p-6 space-y-4 overflow-y-auto text-xs">
+        <div className="p-4 sm:p-6 space-y-4 overflow-y-auto overscroll-contain text-xs">
           <div className="p-3.5 rounded-xl bg-white/[0.05] border border-white/[0.1] text-[#F3F4F6]">
             <div className="flex items-center gap-2 text-[#F3F4F6] font-bold mb-1">
               <Shield className="w-4 h-4 text-[#D1D5DB]" />
@@ -137,9 +141,9 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
             <button
               onClick={handleTestConnection}
               disabled={testStatus === 'testing'}
-              className="w-full py-2.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.15] text-[#F3F4F6] text-xs font-bold flex items-center justify-center gap-2 transition-colors disabled:opacity-50"
+              className="w-full min-h-[44px] sm:min-h-[40px] py-2.5 px-3 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.15] text-[#F3F4F6] text-xs font-bold flex items-center justify-center gap-2 glass-press disabled:opacity-50"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#E5E7EB] ${testStatus === 'testing' ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 text-[#E5E7EB] shrink-0 ${testStatus === 'testing' ? 'animate-spin' : ''}`} />
               <span>{testStatus === 'testing' ? 'Testando proxies...' : 'Testar conexão dos proxies (/api e /adguard-api)'}</span>
             </button>
 
@@ -161,82 +165,88 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
           <div className="border-t border-white/[0.1] pt-4 space-y-3">
             <span className="text-xs font-bold font-title text-[#F3F4F6] block">Limiares de alerta</span>
 
-              <div className="space-y-1">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div className="space-y-1.5">
                 <label className="text-[#A1A7B3] text-xs font-bold block font-sans">
                   Alerta de CPU (%) (1 a 100)
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   max="100"
                   value={cpuThreshold}
                   onChange={(e) => setCpuThreshold(Math.min(100, Math.max(1, Number(e.target.value))))}
-                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
+                  className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-[#A1A7B3] text-xs font-bold block font-sans">
                   Alerta de RAM (%) (1 a 100)
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="1"
                   max="100"
                   value={ramThreshold}
                   onChange={(e) => setRamThreshold(Math.min(100, Math.max(1, Number(e.target.value))))}
-                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
+                  className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-[#A1A7B3] text-xs font-bold block font-sans">
                   Alerta de temperatura (°C) (30 a 110)
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="30"
                   max="110"
                   value={tempThreshold}
                   onChange={(e) => setTempThreshold(Math.min(110, Math.max(30, Number(e.target.value))))}
-                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
+                  className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
                 />
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-1.5">
                 <label className="text-[#A1A7B3] text-xs font-bold block font-sans">
                   Intervalo de atualização (2 a 30 segundos)
                 </label>
                 <input
                   type="number"
+                  inputMode="numeric"
                   min="2"
                   max="30"
                   value={refreshInterval}
                   onChange={(e) => setRefreshInterval(Math.min(30, Math.max(2, Number(e.target.value))))}
-                  className="w-full min-h-[42px] sm:min-h-0 px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
+                  className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)]"
                 />
               </div>
             </div>
           </div>
+        </div>
 
         {/* Footer */}
-        <div className="flex items-center justify-between flex-wrap gap-3 px-4 sm:px-6 py-3.5 sm:py-4 border-t border-white/[0.1] bg-white/[0.04]">
+        <div className="flex flex-col-reverse sm:flex-row sm:items-center sm:justify-between gap-2.5 px-4 sm:px-6 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:py-4 border-t border-white/[0.1] bg-white/[0.04] shrink-0">
           <button
             onClick={handleResetDefault}
-            className="text-xs text-[#A1A7B3] hover:text-white underline font-semibold transition-colors font-mono py-1"
+            className="min-h-[38px] text-xs text-[#A1A7B3] hover:text-white underline font-semibold transition-colors font-mono py-1 text-center sm:text-left"
           >
             Restaurar padrões
           </button>
-          <div className="flex items-center gap-2.5 flex-wrap ml-auto">
+          <div className="grid grid-cols-2 sm:flex items-center gap-2.5 w-full sm:w-auto sm:ml-auto">
             <button
               onClick={onClose}
-              className="min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-[#F3F4F6] bg-white/[0.08] hover:bg-white/[0.14] transition-colors border border-white/[0.14]"
+              className="min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl text-xs font-bold text-[#F3F4F6] bg-white/[0.08] hover:bg-white/[0.14] glass-press border border-white/[0.14] justify-center flex items-center"
             >
               Cancelar
             </button>
             <button
               onClick={handleSave}
-              className="min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.18] hover:bg-white/[0.26] text-white transition-colors border border-white/[0.28] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center gap-1.5"
+              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl text-xs font-bold bg-white/[0.18] hover:bg-white/[0.26] text-white glass-press border border-white/[0.28] shadow-[inset_0_1px_0_rgba(255,255,255,0.28)] flex items-center justify-center gap-1.5"
             >
               <Save className="w-3.5 h-3.5" />
               <span>Salvar alterações</span>

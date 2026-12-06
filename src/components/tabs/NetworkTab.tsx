@@ -770,9 +770,9 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-2.5">
           <div className="text-xs font-bold text-white">Conectar/alterar rede Wi-Fi (salva no netplan e aplica)</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <input value={wifiSsid} onChange={e=>setWifiSsid(e.target.value)} placeholder="SSID (nome da rede)" className="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono focus:outline-none focus:ring-2 focus:ring-white/25" />
-            <input value={wifiPass} onChange={e=>setWifiPass(e.target.value)} placeholder="Senha Wi-Fi" type="password" className="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono focus:outline-none focus:ring-2 focus:ring-white/25" />
-            <button onClick={handleWifiConnect} disabled={wifiBusy} className="px-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white font-bold text-xs border border-white/[0.24] disabled:opacity-50 cursor-pointer transition-colors">{wifiBusy ? 'Aplicando...' : 'Salvar e conectar'}</button>
+            <input value={wifiSsid} onChange={e=>setWifiSsid(e.target.value)} placeholder="SSID (nome da rede)" className="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono focus:outline-none focus:ring-2 focus:ring-white/25" />
+            <input value={wifiPass} onChange={e=>setWifiPass(e.target.value)} placeholder="Senha Wi-Fi" type="password" className="px-3 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono focus:outline-none focus:ring-2 focus:ring-white/25" />
+            <button onClick={handleWifiConnect} disabled={wifiBusy} className="px-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white font-bold text-xs border border-white/[0.24] disabled:opacity-50 cursor-pointer transition-colors glass-press">{wifiBusy ? 'Aplicando...' : 'Salvar e conectar'}</button>
           </div>
           {wifiConfirmOpen && (
             <div className="p-3 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/35 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
@@ -780,8 +780,8 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                 Aplicar Wi-Fi <b>"{wifiSsid}"</b> via netplan? Se você estiver acessando pelo Wi-Fi, a conexão pode cair brevemente.
               </span>
               <div className="flex items-center gap-2 shrink-0 flex-wrap">
-                <button type="button" onClick={() => setWifiConfirmOpen(false)} className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.16] text-[#F3F4F6] font-bold cursor-pointer transition-colors">Cancelar</button>
-                <button type="button" onClick={executeWifiConnect} className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/[0.2] hover:bg-white/[0.28] text-white border border-white/[0.28] font-bold cursor-pointer transition-colors">Confirmar e aplicar</button>
+                <button type="button" onClick={() => setWifiConfirmOpen(false)} className="px-3 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.16] text-[#F3F4F6] font-bold cursor-pointer transition-colors glass-press">Cancelar</button>
+                <button type="button" onClick={executeWifiConnect} className="px-3 py-1.5 min-h-[40px] sm:min-h-[36px] rounded-xl bg-white/[0.2] hover:bg-white/[0.28] text-white border border-white/[0.28] font-bold cursor-pointer transition-colors glass-press">Confirmar e aplicar</button>
               </div>
             </div>
           )}
@@ -863,7 +863,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
             placeholder="Buscar por IP, nome, hostname, MAC ou fabricante..."
             value={clientSearch}
             onChange={(e) => setClientSearch(e.target.value)}
-            className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-sm sm:text-xs min-h-[42px] sm:min-h-0 text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono transition-colors"
+            className="w-full pl-10 pr-3.5 py-2 rounded-xl bg-white/[0.06] border border-white/[0.14] text-base sm:text-xs min-h-[44px] sm:min-h-[38px] text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono transition-colors"
           />
         </div>
 

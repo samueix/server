@@ -298,7 +298,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.ubuntu.user || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, ubuntu: { ...prev.ubuntu, user: e.target.value } } : null)}
               placeholder="samuel"
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
           </div>
 
@@ -312,12 +312,12 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.ubuntu.password || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, ubuntu: { ...prev.ubuntu, password: e.target.value } } : null)}
                 placeholder="Senha de acesso local do usuário"
-                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
               />
               <button
                 type="button"
                 onClick={() => toggleShowPass('ubuntu')}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
               >
                 {showPass['ubuntu'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -332,7 +332,7 @@ export const CredentialsTab: React.FC = () => {
               type="number"
               value={config?.ubuntu.sshPort || 22}
               onChange={(e) => setConfig(prev => prev ? { ...prev, ubuntu: { ...prev.ubuntu, sshPort: Number(e.target.value) || 22 } } : null)}
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
           </div>
         </div>
@@ -355,7 +355,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.adguard.url || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, adguard: { ...prev.adguard, url: e.target.value } } : null)}
               placeholder="http://127.0.0.1:8081"
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
           </div>
 
@@ -368,7 +368,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.adguard.username || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, adguard: { ...prev.adguard, username: e.target.value } } : null)}
               placeholder="admin"
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
           </div>
 
@@ -382,12 +382,12 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.adguard.password || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, adguard: { ...prev.adguard, password: e.target.value } } : null)}
                 placeholder="Senha de acesso da interface web :8081"
-                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
               />
               <button
                 type="button"
                 onClick={() => toggleShowPass('adguard')}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
               >
                 {showPass['adguard'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -439,7 +439,7 @@ export const CredentialsTab: React.FC = () => {
                   value={config?.auth.adminUser || ''}
                   onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, adminUser: e.target.value } } : null)}
                   placeholder="admin"
-                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
+                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
                 />
               </div>
 
@@ -454,12 +454,12 @@ export const CredentialsTab: React.FC = () => {
                     value={config?.auth.adminPass || ''}
                     onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, adminPass: e.target.value } } : null)}
                     placeholder="Senha de acesso administrador"
-                    className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
+                    className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
                   />
                   <button
                     type="button"
                     onClick={() => toggleShowPass('adminPass')}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
                     title={showPass['adminPass'] ? 'Ocultar senha' : 'Ver senha'}
                   >
                     {showPass['adminPass'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -488,7 +488,7 @@ export const CredentialsTab: React.FC = () => {
                   value={config?.auth.userUser || ''}
                   onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, userUser: e.target.value } } : null)}
                   placeholder="user"
-                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
+                  className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
                 />
               </div>
 
@@ -503,12 +503,12 @@ export const CredentialsTab: React.FC = () => {
                     value={config?.auth.userPass || ''}
                     onChange={(e) => setConfig(prev => prev ? { ...prev, auth: { ...prev.auth, userPass: e.target.value } } : null)}
                     placeholder="Senha de acesso comum"
-                    className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
+                    className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-white focus:outline-none focus:ring-2 focus:ring-white/25"
                   />
                   <button
                     type="button"
                     onClick={() => toggleShowPass('userPass')}
-                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                    className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
                     title={showPass['userPass'] ? 'Ocultar senha' : 'Ver senha'}
                   >
                     {showPass['userPass'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -537,7 +537,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.n8n.url || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, n8n: { ...prev.n8n, url: e.target.value } } : null)}
               placeholder="http://127.0.0.1:5678"
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
           </div>
 
@@ -551,12 +551,12 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.n8n.apiKey || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, n8n: { ...prev.n8n, apiKey: e.target.value } } : null)}
                 placeholder="Token de autenticação n8n"
-                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
               />
               <button
                 type="button"
                 onClick={() => toggleShowPass('n8n')}
-                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer"
+                className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer"
               >
                 {showPass['n8n'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
@@ -603,9 +603,9 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.telegram?.botToken || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, botToken: e.target.value } } : prev)}
                 placeholder="123456:ABC..."
-                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
               />
-              <button type="button" onClick={() => toggleShowPass('telegramToken')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer">
+              <button type="button" onClick={() => toggleShowPass('telegramToken')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer">
                 {showPass['telegramToken'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
@@ -618,7 +618,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.telegram?.chatId || ''}
               onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, chatId: e.target.value } } : prev)}
               placeholder="Ex: 123456789 ou -100..."
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
             <p className="text-[11px] text-[#9CA3AF]">Com o bot ativo, envie /start para @SAMUEL_MIKROBOT: ele responde com menu e vincula o chat automaticamente (se vazio). Ou use “Detectar chat”.</p>
           </div>
@@ -630,7 +630,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.telegram?.aiModel || 'google/gemini-3.5-flash'}
               onChange={(e) => setConfig(prev => prev ? { ...prev, telegram: { ...prev.telegram, aiModel: e.target.value } } : prev)}
               placeholder="google/gemini-3.5-flash"
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
             <p className="text-[11px] text-[#9CA3AF]">Modelo usado quando você fala com a IA pelo Telegram. Sugestões Google: google/gemini-3.5-flash, google/gemini-3.8-flash, google/gemini-3.7-flash. Em falha do Google, tenta fallback automático.</p>
           </div>
@@ -687,9 +687,9 @@ export const CredentialsTab: React.FC = () => {
                 value={config?.ai?.googleApiKey || ''}
                 onChange={(e) => setConfig(prev => prev ? { ...prev, ai: { provider: prev.ai?.provider || 'google', model: prev.ai?.model || 'gemini-3.1-flash-lite-preview', ...prev.ai, googleApiKey: e.target.value } } : prev)}
                 placeholder="AIza... ou AQ..."
-                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+                className="w-full pl-3 pr-11 py-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
               />
-              <button type="button" onClick={() => toggleShowPass('googleApiKey')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[36px] min-h-[36px] flex items-center justify-center cursor-pointer">
+              <button type="button" onClick={() => toggleShowPass('googleApiKey')} className="absolute right-1.5 top-1/2 -translate-y-1/2 text-[#9CA3AF] hover:text-white min-w-[40px] min-h-[40px] flex items-center justify-center cursor-pointer">
                 {showPass['googleApiKey'] ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
               </button>
             </div>
@@ -701,7 +701,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.ai?.model || 'gemini-3.1-flash-lite-preview'}
               onChange={(e) => setConfig(prev => prev ? { ...prev, ai: { provider: prev.ai?.provider || 'google', googleApiKey: prev.ai?.googleApiKey || '', ...prev.ai, model: e.target.value } } : prev)}
               placeholder="gemini-3.1-flash-lite-preview"
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
             <p className="text-[11px] text-[#9CA3AF]">Ex: gemini-3.1-flash-lite-preview, gemini-3-flash-preview, gemini-2.5-flash, gemini-2.5-pro.</p>
           </div>
@@ -712,7 +712,7 @@ export const CredentialsTab: React.FC = () => {
               value={config?.ai?.provider || 'google'}
               onChange={(e) => setConfig(prev => prev ? { ...prev, ai: { model: prev.ai?.model || 'gemini-3.1-flash-lite-preview', googleApiKey: prev.ai?.googleApiKey || '', ...prev.ai, provider: e.target.value } } : prev)}
               placeholder="google"
-              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
+              className="w-full p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25"
             />
           </div>
         </div>
@@ -754,7 +754,7 @@ export const CredentialsTab: React.FC = () => {
                     value={v.key}
                     onChange={(e) => updateCustomVariable(v.id, 'key', e.target.value)}
                     placeholder="NOME_DA_VARIAVEL"
-                    className="w-full p-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-bold text-white"
+                    className="w-full p-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-bold text-white"
                   />
                 </div>
                 <div className="w-full sm:w-1/3">
@@ -763,7 +763,7 @@ export const CredentialsTab: React.FC = () => {
                     value={v.value}
                     onChange={(e) => updateCustomVariable(v.id, 'value', e.target.value)}
                     placeholder="Valor"
-                    className="w-full p-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#F3F4F6]"
+                    className="w-full p-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#F3F4F6]"
                   />
                 </div>
                 <div className="w-full sm:w-1/3 flex items-center gap-2">
@@ -772,7 +772,7 @@ export const CredentialsTab: React.FC = () => {
                     value={v.description}
                     onChange={(e) => updateCustomVariable(v.id, 'description', e.target.value)}
                     placeholder="Descrição breve"
-                    className="w-full p-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono text-[#A1A7B3]"
+                    className="w-full p-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono text-[#A1A7B3]"
                   />
                   <button
                     type="button"

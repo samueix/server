@@ -84,9 +84,12 @@ ADGUARD_USERNAME=
 ADGUARD_PASSWORD=`;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm select-none">
-      <div className="relative w-full max-w-3xl rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] text-[#F3F4F6] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh]">
-        <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3.5 border-b border-white/[0.1] bg-white/[0.04]">
+    <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm select-none glass-backdrop-enter">
+      <div className="relative w-full max-w-3xl rounded-t-2xl sm:rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] text-[#F3F4F6] overflow-hidden flex flex-col max-h-[90dvh] glass-modal-enter">
+        <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0 bg-white/[0.04]">
+          <span className="w-10 h-1 rounded-full bg-white/25" />
+        </div>
+        <div className="flex items-center justify-between gap-2 px-3.5 sm:px-5 py-3 border-b border-white/[0.1] bg-white/[0.04] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0">
             <Terminal className="w-5 h-5 text-[#E5E7EB] shrink-0" />
             <div className="min-w-0">
@@ -96,14 +99,14 @@ ADGUARD_PASSWORD=`;
           </div>
           <button
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] rounded-xl flex items-center justify-center text-[#F3F4F6] hover:bg-[#EF4444]/30 hover:text-white border border-white/[0.14] transition-colors shrink-0"
+            className="min-w-[40px] min-h-[40px] rounded-xl flex items-center justify-center text-[#F3F4F6] hover:bg-[#EF4444]/30 hover:text-white border border-white/[0.14] glass-press shrink-0"
             aria-label="Fechar"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        <div className="flex items-center gap-1.5 px-3.5 sm:px-5 pt-3 pb-2.5 border-b border-white/[0.1] bg-white/[0.03] text-xs font-mono overflow-x-auto">
+        <div className="flex items-center gap-1.5 px-3.5 sm:px-5 pt-3 pb-2.5 border-b border-white/[0.1] bg-white/[0.03] text-xs font-mono overflow-x-auto shrink-0">
           {[
             { id: 'install', label: 'Instalador (install.sh)' },
             { id: 'curl', label: 'Comandos curl' },
@@ -114,7 +117,7 @@ ADGUARD_PASSWORD=`;
             <button
               key={t.id}
               onClick={() => setActiveTab(t.id as any)}
-              className={`px-3 py-1.5 rounded-xl font-bold transition-colors whitespace-nowrap border ${
+              className={`min-h-[38px] sm:min-h-0 px-3 py-1.5 rounded-xl font-bold glass-press whitespace-nowrap border ${
                 activeTab === t.id
                   ? 'bg-white/[0.2] text-white border-white/[0.3]'
                   : 'bg-white/[0.05] text-[#D1D5DB] border-white/[0.12] hover:bg-white/[0.12]'
@@ -125,7 +128,7 @@ ADGUARD_PASSWORD=`;
           ))}
         </div>
 
-        <div className="p-3.5 sm:p-5 overflow-y-auto space-y-3.5 font-mono text-xs">
+        <div className="p-3.5 sm:p-5 overflow-y-auto overscroll-contain space-y-3.5 font-mono text-xs">
           {activeTab === 'install' && (
             <div className="space-y-3">
               <div className="p-3 bg-white/[0.05] border border-white/[0.1] rounded-xl text-[#D1D5DB] font-sans text-xs">
@@ -137,7 +140,7 @@ ADGUARD_PASSWORD=`;
                   <span className="min-w-0">Comando de instalação no Ubuntu:</span>
                   <button
                     onClick={() => copyToClipboard(installScriptCmd, 'install')}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
+                    className="min-h-[36px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] glass-press border border-white/[0.14] font-bold shrink-0"
                   >
                     {copiedKey === 'install' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'install' ? 'Copiado!' : 'Copiar'}</span>
@@ -157,7 +160,7 @@ ADGUARD_PASSWORD=`;
                   <span className="min-w-0">Comandos de teste no terminal:</span>
                   <button
                     onClick={() => copyToClipboard(curlTestCmd, 'curl')}
-                    className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
+                    className="min-h-[36px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] glass-press border border-white/[0.14] font-bold shrink-0"
                   >
                     {copiedKey === 'curl' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                     <span>{copiedKey === 'curl' ? 'Copiado!' : 'Copiar'}</span>
@@ -176,7 +179,7 @@ ADGUARD_PASSWORD=`;
                 <span className="min-w-0 break-all">Arquivo <code className="text-[#F3F4F6] font-mono font-bold">/etc/systemd/system/server-monitor.service</code>:</span>
                 <button
                   onClick={() => copyToClipboard(systemdServiceText, 'systemd')}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
+                  className="min-h-[36px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] glass-press border border-white/[0.14] font-bold shrink-0"
                 >
                   {copiedKey === 'systemd' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'systemd' ? 'Copiado!' : 'Copiar'}</span>
@@ -194,7 +197,7 @@ ADGUARD_PASSWORD=`;
                 <span className="min-w-0 break-all">Arquivo <code className="text-[#F3F4F6] font-mono font-bold">/opt/server-monitor/.env</code>:</span>
                 <button
                   onClick={() => copyToClipboard(envExampleText, 'env')}
-                  className="flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] transition-colors border border-white/[0.14] font-bold shrink-0"
+                  className="min-h-[36px] sm:min-h-0 flex items-center gap-1.5 px-3 py-1 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] glass-press border border-white/[0.14] font-bold shrink-0"
                 >
                   {copiedKey === 'env' ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
                   <span>{copiedKey === 'env' ? 'Copiado!' : 'Copiar'}</span>
@@ -219,10 +222,10 @@ sudo certbot --nginx -d monitor.seudominio.com`}
           )}
         </div>
 
-        <div className="px-3.5 sm:px-5 py-3 border-t border-white/[0.1] bg-white/[0.04] flex items-center justify-end">
+        <div className="px-3.5 sm:px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:py-3 border-t border-white/[0.1] bg-white/[0.04] flex items-center justify-end shrink-0">
           <button
             onClick={onClose}
-            className="min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] font-bold text-xs transition-colors border border-white/[0.16]"
+            className="w-full sm:w-auto min-h-[44px] sm:min-h-[40px] px-4 py-2 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] text-[#F3F4F6] font-bold text-xs glass-press border border-white/[0.16]"
           >
             Fechar
           </button>

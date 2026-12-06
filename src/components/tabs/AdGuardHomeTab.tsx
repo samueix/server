@@ -447,13 +447,13 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             value={domainInput}
             onChange={(e) => setDomainInput(e.target.value)}
             placeholder="ex.: ads.exemplo.com"
-            className="flex-1 min-h-[42px] sm:min-h-0 px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+            className="flex-1 min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
           />
           <div className="flex gap-2 flex-wrap w-full sm:w-auto">
             <button
               onClick={() => handleDomainAction(domainInput, true)}
               disabled={!isOnline || !domainInput.trim() || domainActionBusy !== null}
-              className="flex-1 sm:flex-initial justify-center min-h-[40px] sm:min-h-0 px-3 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] disabled:opacity-50 border border-[#EF4444]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] disabled:opacity-50 border border-[#EF4444]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer glass-press"
               title="Adicionar regra de bloqueio (||dominio^$important)"
             >
               <Ban className="w-3.5 h-3.5" />
@@ -462,7 +462,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             <button
               onClick={() => handleDomainAction(domainInput, false)}
               disabled={!isOnline || !domainInput.trim() || domainActionBusy !== null}
-              className="flex-1 sm:flex-initial justify-center min-h-[40px] sm:min-h-0 px-3 py-2 bg-[#22C55E]/80 hover:bg-[#22C55E] disabled:opacity-50 border border-[#22C55E]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer"
+              className="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-[#22C55E]/80 hover:bg-[#22C55E] disabled:opacity-50 border border-[#22C55E]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer glass-press"
               title="Adicionar regra de permissão/whitelist (@@||dominio^$important)"
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -515,7 +515,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Filtrar domínio, cliente ou regra..."
-            className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+            className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
           />
         </div>
       </div>
@@ -913,8 +913,9 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
 
       {/* MODAL DE LIMPEZA DO HISTÓRICO ADGUARD */}
       {showClearModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-4">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl max-w-lg w-full p-4 sm:p-6 space-y-4 max-h-[92vh] overflow-y-auto text-[#F3F4F6]">
+        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
+          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl max-w-lg w-full p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto text-[#F3F4F6] glass-modal-enter">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto -mt-1 mb-1" aria-hidden="true" />
             <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.1]">
               <div className="flex items-center gap-2.5 min-w-0">
                 <div className="w-8 h-8 rounded-xl bg-[#EF4444]/18 border border-[#EF4444]/35 flex items-center justify-center text-[#FCA5A5] shrink-0">
@@ -928,7 +929,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
 
               <button
                 onClick={() => setShowClearModal(false)}
-                className="w-9 h-9 sm:w-7 sm:h-7 shrink-0 rounded-lg border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-xs font-bold font-mono transition-colors cursor-pointer"
+                className="min-w-[40px] min-h-[40px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-xs font-bold font-mono transition-colors cursor-pointer glass-press"
                 aria-label="Fechar modal"
               >
                 ✕
@@ -970,10 +971,10 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
               </div>
             )}
 
-            <div className="flex items-center justify-end flex-wrap gap-2.5 pt-3 border-t border-white/[0.1]">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-white/[0.1]">
               <button
                 onClick={() => setShowClearModal(false)}
-                className="min-h-[40px] sm:min-h-0 px-3.5 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer"
+                className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer glass-press"
               >
                 Fechar
               </button>
@@ -981,7 +982,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
               <button
                 onClick={handleExecuteClear}
                 disabled={isClearing}
-                className="min-h-[40px] sm:min-h-0 flex items-center gap-1.5 px-4 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] disabled:opacity-50 border border-[#EF4444]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors cursor-pointer"
+                className="min-h-[44px] sm:min-h-[38px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] disabled:opacity-50 border border-[#EF4444]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors cursor-pointer glass-press"
               >
                 {isClearing ? (
                   <span className="flex items-center gap-1.5">

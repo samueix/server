@@ -422,20 +422,20 @@ export const AdGuardAiDashboard: React.FC = () => {
                     placeholder="Usuário (ex: samuel)"
                     value={authUsername}
                     onChange={(e) => setAuthUsername(e.target.value)}
-                    className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-sm sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+                    className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-base sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
                   />
                   <input
                     type="password"
                     placeholder="Senha do AdGuard"
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
-                    className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-sm sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+                    className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-3 py-1.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-base sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
                   />
                   <button
                     onClick={() => {
                       adguardDirectClient.setCredentials(authUsername, authPassword);
                     }}
-                    className="w-full sm:w-auto min-h-[40px] sm:min-h-0 px-3.5 py-1.5 rounded-xl bg-[#22C55E]/80 hover:bg-[#22C55E] text-white font-bold border border-[#22C55E]/50 text-xs font-mono cursor-pointer"
+                    className="w-full sm:w-auto min-h-[44px] sm:min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#22C55E]/80 hover:bg-[#22C55E] text-white font-bold border border-[#22C55E]/50 text-xs font-mono cursor-pointer glass-press"
                   >
                     Salvar & conectar
                   </button>
@@ -727,7 +727,7 @@ export const AdGuardAiDashboard: React.FC = () => {
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Buscar por domínio, empresa..."
-              className="w-full min-h-[40px] sm:min-h-0 pl-9 pr-3 py-1.5 text-sm sm:text-xs bg-white/[0.06] border border-white/[0.14] rounded-xl text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+              className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-1.5 text-base sm:text-xs bg-white/[0.06] border border-white/[0.14] rounded-xl text-[#F3F4F6] placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
             />
           </div>
         </div>
@@ -984,17 +984,18 @@ export const AdGuardAiDashboard: React.FC = () => {
 
       {/* Settings / Connection Drawer Modal */}
       {showConfigModal && (
-        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-center justify-center p-2.5 sm:p-4">
-          <div className="relative bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] w-full max-w-md rounded-2xl p-4 sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] max-h-[92vh] overflow-y-auto text-[#F3F4F6]">
+        <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
+          <div className="relative bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] max-h-[90dvh] overflow-y-auto text-[#F3F4F6] glass-modal-enter">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto -mt-1 mb-2" aria-hidden="true" />
             <button
               onClick={() => setShowConfigModal(false)}
-              className="absolute top-3.5 right-3.5 w-9 h-9 sm:w-8 sm:h-8 flex items-center justify-center bg-white/[0.08] text-[#F3F4F6] hover:bg-[#EF4444]/80 hover:text-white p-1.5 rounded-xl border border-white/[0.14] transition-colors cursor-pointer"
+              className="absolute top-3.5 right-3.5 min-w-[40px] min-h-[40px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 flex items-center justify-center bg-white/[0.08] text-[#F3F4F6] hover:bg-[#EF4444]/80 hover:text-white p-1.5 rounded-xl border border-white/[0.14] transition-colors cursor-pointer glass-press"
               aria-label="Fechar configuração"
             >
               <X className="w-4 h-4" />
             </button>
 
-            <div className="flex items-center gap-2.5 mb-4 pr-10">
+            <div className="flex items-center gap-2.5 mb-4 pr-12">
               <Settings className="w-5 h-5 text-[#E5E7EB] shrink-0" />
               <div>
                 <h3 className="text-sm font-bold font-title text-[#F3F4F6]">Configuração da conexão direta</h3>
@@ -1012,7 +1013,7 @@ export const AdGuardAiDashboard: React.FC = () => {
                   value={customEndpoint}
                   onChange={(e) => setCustomEndpoint(e.target.value)}
                   placeholder="/adguard-api ou http://localhost:8081"
-                  className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs text-[#F3F4F6] font-mono focus:outline-none focus:ring-2 focus:ring-white/25"
+                  className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs text-[#F3F4F6] font-mono focus:outline-none focus:ring-2 focus:ring-white/25"
                 />
                 <span className="text-[10px] text-[#A1A7B3] mt-1 block">
                   Padrão recomendado: /adguard-api (proxy Nginx automático sem restrição de IP)
@@ -1029,7 +1030,7 @@ export const AdGuardAiDashboard: React.FC = () => {
                     value={authUsername}
                     onChange={(e) => setAuthUsername(e.target.value)}
                     placeholder="samuel"
-                    className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+                    className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
                   />
                 </div>
                 <div>
@@ -1041,7 +1042,7 @@ export const AdGuardAiDashboard: React.FC = () => {
                     value={authPassword}
                     onChange={(e) => setAuthPassword(e.target.value)}
                     placeholder="••••••••"
-                    className="w-full min-h-[40px] sm:min-h-0 px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+                    className="w-full min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs text-[#F3F4F6] focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
                   />
                 </div>
               </div>
@@ -1062,17 +1063,17 @@ export const AdGuardAiDashboard: React.FC = () => {
                 </div>
               )}
 
-              <div className="flex items-center justify-end flex-wrap gap-2 pt-2">
+              <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-2">
                 <button
                   type="button"
                   onClick={() => setShowConfigModal(false)}
-                  className="min-h-[40px] sm:min-h-0 px-3.5 py-2 rounded-xl text-[#F3F4F6] bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] transition-colors font-mono font-bold cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 rounded-xl text-[#F3F4F6] bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] transition-colors font-mono font-bold cursor-pointer glass-press"
                 >
                   Cancelar
                 </button>
                 <button
                   type="submit"
-                  className="min-h-[40px] sm:min-h-0 px-4 py-2 rounded-xl bg-white/[0.18] hover:bg-white/[0.26] text-white font-bold transition-colors font-mono border border-white/[0.26] cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[38px] px-4 py-2 rounded-xl bg-white/[0.18] hover:bg-white/[0.26] text-white font-bold transition-colors font-mono border border-white/[0.26] cursor-pointer glass-press"
                 >
                   Salvar e reconectar
                 </button>

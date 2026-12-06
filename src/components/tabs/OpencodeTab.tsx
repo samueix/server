@@ -360,7 +360,7 @@ export const OpencodeTab: React.FC = () => {
                     aria-label="Modelo de IA"
                     value={selectedModel}
                     onChange={(e) => handleModelChange(e.target.value)}
-                    className="bg-transparent text-xs font-mono font-bold text-[#F3F4F6] focus:outline-none cursor-pointer max-w-[190px] sm:max-w-none truncate"
+                    className="bg-transparent text-base sm:text-xs font-mono font-bold text-[#F3F4F6] focus:outline-none cursor-pointer max-w-[190px] sm:max-w-none truncate"
                   >
                     {models.map((m) => (
                       <option key={m} value={m} className="bg-[#181B20] text-[#F3F4F6]">
@@ -516,12 +516,12 @@ export const OpencodeTab: React.FC = () => {
                   value={prompt}
                   onChange={(e) => setPrompt(e.target.value)}
                   placeholder="Pergunte ao Lux e Opencode sobre seu servidor Ubuntu, Nginx, AdGuard ou Tailscale..."
-                  className="flex-1 min-w-0 min-h-[42px] p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-sm sm:text-xs font-mono font-bold text-white placeholder-[#9CA3AF]/70 focus:outline-none focus:ring-2 focus:ring-white/25"
+                  className="flex-1 min-w-0 min-h-[44px] sm:min-h-[40px] p-2.5 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs font-mono font-bold text-white placeholder-[#9CA3AF]/70 focus:outline-none focus:ring-2 focus:ring-white/25"
                 />
                 <button
                   type="submit"
                   disabled={sending || !prompt.trim()}
-                  className="min-h-[42px] flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 bg-white/[0.18] hover:bg-white/[0.26] text-white text-xs font-mono font-bold rounded-xl border border-white/[0.26] transition-colors disabled:opacity-50 shrink-0 cursor-pointer"
+                  className="min-h-[44px] sm:min-h-[40px] flex items-center gap-1.5 px-3.5 sm:px-4 py-2.5 bg-white/[0.18] hover:bg-white/[0.26] text-white text-xs font-mono font-bold rounded-xl border border-white/[0.26] transition-colors disabled:opacity-50 shrink-0 cursor-pointer glass-press"
                 >
                   <Send className="w-3.5 h-3.5" />
                   <span>Enviar</span>

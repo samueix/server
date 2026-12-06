@@ -427,7 +427,7 @@ export const PingTab: React.FC = () => {
               <select
                 value={selectedHost}
                 onChange={(e) => setSelectedHost(e.target.value)}
-                className="text-sm sm:text-xs min-h-[42px] sm:min-h-0 font-mono font-semibold bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-white/25"
+                className="text-base sm:text-xs min-h-[44px] sm:min-h-[38px] font-mono font-semibold bg-[#1F242C] border border-white/[0.14] text-[#F3F4F6] rounded-xl px-2.5 py-2 focus:outline-none focus:ring-2 focus:ring-white/25"
                 aria-label="Destino do traceroute"
               >
                 {targets.length > 0 ? targets.map(t => (
@@ -454,7 +454,7 @@ export const PingTab: React.FC = () => {
                     onChange={(e) => setCustomHost(e.target.value)}
                     onKeyDown={(e) => { if (e.key === 'Enter') handleRunTrace(); }}
                     placeholder="ex: 8.8.8.8, 1.1.1.1 ou google.com"
-                    className="w-full pl-8 pr-2.5 py-2 min-h-[42px] sm:min-h-0 text-sm sm:text-xs font-mono font-semibold bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] rounded-xl focus:outline-none focus:ring-2 focus:ring-white/25 placeholder-[#9CA3AF]/60"
+                    className="w-full pl-8 pr-2.5 py-2 min-h-[44px] sm:min-h-[38px] text-base sm:text-xs font-mono font-semibold bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] rounded-xl focus:outline-none focus:ring-2 focus:ring-white/25 placeholder-[#9CA3AF]/60"
                   />
                 </div>
               </div>
@@ -464,7 +464,7 @@ export const PingTab: React.FC = () => {
             <button
               onClick={handleRunTrace}
               disabled={isTracing || !effectiveHost}
-              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 min-h-[42px] sm:min-h-0 bg-white/[0.18] hover:bg-white/[0.26] text-white border border-white/[0.26] rounded-xl text-xs font-bold transition-colors disabled:opacity-50 min-w-[140px] cursor-pointer"
+              className="w-full sm:w-auto flex items-center justify-center gap-1.5 px-4 py-2 min-h-[44px] sm:min-h-[38px] bg-white/[0.18] hover:bg-white/[0.26] text-white border border-white/[0.26] rounded-xl text-xs font-bold transition-colors disabled:opacity-50 min-w-[140px] cursor-pointer glass-press"
             >
               {isTracing ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Route className="w-4 h-4" />}
               <span>{isTracing ? 'Rastreando...' : 'Rastrear rota'}</span>

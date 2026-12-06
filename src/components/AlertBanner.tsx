@@ -124,23 +124,26 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
       })}
 
       {isHistoryOpen && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/70 backdrop-blur-sm">
-          <div className="w-full max-w-xl rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden flex flex-col max-h-[88vh] font-sans text-[#F3F4F6]">
-            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3.5 border-b border-white/[0.1] bg-white/[0.04]">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm glass-backdrop-enter">
+          <div className="w-full max-w-xl rounded-t-2xl sm:rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden flex flex-col max-h-[90dvh] font-sans text-[#F3F4F6] glass-modal-enter">
+            <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0 bg-white/[0.04]">
+              <span className="w-10 h-1 rounded-full bg-white/25" />
+            </div>
+            <div className="flex items-center justify-between gap-2 px-4 sm:px-5 py-3 border-b border-white/[0.1] bg-white/[0.04] shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <History className="w-4 h-4 text-[#E5E7EB] shrink-0" />
                 <h3 className="font-bold font-title text-sm truncate">Histórico de Alertas da Sessão (Últimas 20 ocorrências)</h3>
               </div>
               <button
                 onClick={() => setIsHistoryOpen(false)}
-                className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] shrink-0"
+                className="min-w-[40px] min-h-[40px] flex items-center justify-center p-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] glass-press shrink-0"
                 aria-label="Fechar histórico"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-3 sm:p-4 overflow-y-auto space-y-2 flex-1 text-xs">
+            <div className="p-3 sm:p-4 overflow-y-auto overscroll-contain space-y-2 flex-1 text-xs">
               {alertHistory.length === 0 ? (
                 <p className="text-center text-[#9CA3AF] py-6">Nenhum alerta registrado nesta sessão.</p>
               ) : (
@@ -171,14 +174,14 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
               )}
             </div>
 
-            <div className="p-3 border-t border-white/[0.1] bg-white/[0.04] flex justify-between items-center text-xs">
+            <div className="px-3.5 sm:px-4 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:py-3 border-t border-white/[0.1] bg-white/[0.04] flex justify-between items-center gap-2 text-xs shrink-0">
               {onClearAlertHistory && alertHistory.length > 0 ? (
                 <button
                   onClick={() => {
                     onClearAlertHistory();
                     setIsHistoryOpen(false);
                   }}
-                  className="flex items-center gap-1.5 text-[#FCA5A5] hover:underline font-bold"
+                  className="min-h-[40px] flex items-center gap-1.5 text-[#FCA5A5] hover:underline font-bold px-2"
                 >
                   <Trash2 className="w-3.5 h-3.5" />
                   <span>Limpar histórico</span>
@@ -186,7 +189,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
               ) : <span />}
               <button
                 onClick={() => setIsHistoryOpen(false)}
-                className="px-4 py-1.5 rounded-xl bg-white/[0.15] text-white font-bold border border-white/[0.2]"
+                className="min-h-[44px] sm:min-h-[38px] px-4 py-1.5 rounded-xl bg-white/[0.15] text-white font-bold border border-white/[0.2] glass-press"
               >
                 Fechar
               </button>

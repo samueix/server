@@ -100,8 +100,8 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
   return (
     <>
       {open && (
-        <div className="fixed bottom-20 right-3 sm:right-6 z-[70] w-[min(94vw,420px)] h-[min(72vh,560px)] bg-[#171A20]/95 backdrop-blur-md border border-white/[0.15] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-col overflow-hidden">
-          <div className="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-white/[0.1] bg-white/[0.04] flex items-center justify-between gap-2">
+        <div className="fixed bottom-[calc(5.25rem+env(safe-area-inset-bottom))] left-3 right-3 sm:left-auto sm:right-6 z-[70] w-auto sm:w-[420px] h-[min(74dvh,560px)] bg-[#171A20]/95 backdrop-blur-md border border-white/[0.15] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] flex flex-col overflow-hidden glass-chat-enter">
+          <div className="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-white/[0.1] bg-white/[0.04] flex items-center justify-between gap-2 shrink-0">
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-white/[0.14] border border-white/[0.22] flex items-center justify-center shrink-0">
                 <Sparkles className="w-4 h-4 text-white" />
@@ -112,24 +112,24 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
               </div>
             </div>
             <div className="flex items-center gap-1.5 shrink-0">
-              <button onClick={clearChat} className="min-w-[36px] min-h-[36px] rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] flex items-center justify-center cursor-pointer" aria-label="Novo chat" title="Novo chat">
+              <button onClick={clearChat} className="min-w-[40px] min-h-[40px] rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] flex items-center justify-center glass-press cursor-pointer" aria-label="Novo chat" title="Novo chat">
                 <RotateCcw className="w-4 h-4" />
               </button>
-              <button onClick={() => setOpen(false)} className="min-w-[36px] min-h-[36px] rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] flex items-center justify-center cursor-pointer" aria-label="Fechar chat">
+              <button onClick={() => setOpen(false)} className="min-w-[40px] min-h-[40px] rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] flex items-center justify-center glass-press cursor-pointer" aria-label="Fechar chat">
                 <X className="w-4 h-4" />
               </button>
             </div>
           </div>
 
-          <div className="px-3 py-2 border-b border-white/[0.08] bg-white/[0.03] flex gap-1.5 flex-wrap">
+          <div className="px-3 py-2 border-b border-white/[0.08] bg-white/[0.03] flex gap-1.5 flex-wrap shrink-0">
             {quick.map(q => (
-              <button key={q.label} onClick={() => send(q.text)} disabled={loading} className="min-h-[32px] text-[11px] px-2.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.07] hover:bg-white/[0.14] text-[#E5E7EB] font-semibold disabled:opacity-50 cursor-pointer transition-colors">
+              <button key={q.label} onClick={() => send(q.text)} disabled={loading} className="min-h-[36px] sm:min-h-[32px] text-xs sm:text-[11px] px-2.5 py-1 rounded-full border border-white/[0.14] bg-white/[0.07] hover:bg-white/[0.14] text-[#E5E7EB] font-semibold disabled:opacity-50 cursor-pointer glass-press">
                 {q.label}
               </button>
             ))}
           </div>
 
-          <div ref={listRef} className="flex-1 overflow-y-auto p-3 space-y-2.5 bg-transparent">
+          <div ref={listRef} className="flex-1 overflow-y-auto overscroll-contain p-3 space-y-2.5 bg-transparent">
             {msgs.map((m, i) => {
               const suggestedTabs = m.role === 'assistant' && onNavigate ? extractMentionedTabs(m.content, activeTab) : [];
               return (
@@ -151,7 +151,7 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
                             onNavigate?.(t.id);
                             setOpen(false);
                           }}
-                          className="min-h-[28px] inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.16] text-[11px] font-mono font-bold text-[#F3F4F6] cursor-pointer"
+                          className="min-h-[34px] sm:min-h-[28px] inline-flex items-center gap-1 px-2.5 py-1 sm:py-0.5 rounded-full bg-white/[0.08] hover:bg-white/[0.16] border border-white/[0.16] text-[11px] font-mono font-bold text-[#F3F4F6] cursor-pointer glass-press"
                         >
                           <span>Ir para {t.label}</span>
                           <ArrowUpRight className="w-3 h-3 text-[#E5E7EB]" />
@@ -171,16 +171,16 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
             )}
           </div>
 
-          <div className="p-3 border-t border-white/[0.1] bg-white/[0.04]">
+          <div className="p-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] border-t border-white/[0.1] bg-white/[0.04] shrink-0">
             <div className="flex gap-2">
               <input
                 value={input}
                 onChange={e => setInput(e.target.value)}
                 onKeyDown={e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); send(); } }}
                 placeholder="Pergunte algo sobre esta aba..."
-                className="flex-1 min-w-0 min-h-[42px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-white/[0.14] text-sm sm:text-xs text-[#F3F4F6] placeholder-[#9CA3AF]/60 bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/20"
+                className="flex-1 min-w-0 min-h-[44px] sm:min-h-[38px] px-3 py-2 rounded-xl border border-white/[0.14] text-base sm:text-xs text-[#F3F4F6] placeholder-[#9CA3AF]/60 bg-white/[0.06] focus:outline-none focus:ring-2 focus:ring-white/20"
               />
-              <button onClick={() => send()} disabled={loading || !input.trim()} className="min-h-[42px] min-w-[42px] sm:min-h-[38px] sm:min-w-[38px] px-3 py-2 rounded-xl bg-white/[0.18] hover:bg-white/[0.26] text-white border border-white/[0.25] disabled:opacity-50 flex items-center justify-center cursor-pointer shrink-0">
+              <button onClick={() => send()} disabled={loading || !input.trim()} className="min-h-[44px] min-w-[44px] sm:min-h-[38px] sm:min-w-[38px] px-3 py-2 rounded-xl bg-white/[0.18] hover:bg-white/[0.26] text-white border border-white/[0.25] disabled:opacity-50 flex items-center justify-center cursor-pointer glass-press shrink-0">
                 <Send className="w-4 h-4" />
               </button>
             </div>
@@ -194,7 +194,7 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
 
       <button
         onClick={() => setOpen(v => !v)}
-        className="fixed bottom-4 right-4 sm:right-6 z-[70] w-14 h-14 rounded-full bg-[#1E2128]/90 backdrop-blur-md text-white border border-white/[0.2] shadow-[0_14px_34px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.26)] hover:bg-white/[0.2] active:scale-95 transition-transform duration-150 flex items-center justify-center cursor-pointer"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-[70] w-14 h-14 rounded-full bg-[#1E2128]/90 backdrop-blur-md text-white border border-white/[0.2] shadow-[0_14px_34px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.26)] hover:bg-white/[0.2] glass-press flex items-center justify-center cursor-pointer"
         aria-label={open ? 'Fechar IA' : 'Abrir IA do painel'}
         title="IA do painel"
       >

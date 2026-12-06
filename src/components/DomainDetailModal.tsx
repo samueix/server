@@ -94,16 +94,19 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
   return (
     <div 
       id="domain-modal-backdrop" 
-      className="fixed inset-0 z-50 flex items-center justify-center p-2.5 sm:p-4 bg-black/75 backdrop-blur-sm select-none"
+      className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/75 backdrop-blur-sm select-none glass-backdrop-enter"
       onClick={onClose}
     >
       <div 
         id="domain-modal-container"
-        className="w-full max-w-2xl bg-[#181B21]/92 backdrop-blur-md border border-white/[0.14] rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] overflow-hidden flex flex-col max-h-[92vh] sm:max-h-[90vh] text-[#F3F4F6] relative"
+        className="w-full max-w-2xl bg-[#181B21]/92 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] rounded-t-2xl sm:rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] overflow-hidden flex flex-col max-h-[90dvh] text-[#F3F4F6] relative glass-modal-enter"
         onClick={(e) => e.stopPropagation()}
       >
+        <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0 bg-white/[0.04]">
+          <span className="w-10 h-1 rounded-full bg-white/25" />
+        </div>
         {/* Header */}
-        <div className="flex items-start sm:items-center justify-between flex-wrap gap-2 px-3.5 sm:px-5 py-3.5 border-b border-white/[0.1] bg-white/[0.04]">
+        <div className="flex items-start sm:items-center justify-between flex-wrap gap-2 px-3.5 sm:px-5 py-3 border-b border-white/[0.1] bg-white/[0.04] shrink-0">
           <div className="flex items-center gap-2.5 min-w-0 flex-1">
             <Server className="w-5 h-5 text-[#E5E7EB] shrink-0" />
             <div className="min-w-0 flex-1">
@@ -111,7 +114,7 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
                 <h3 className="text-sm font-bold font-mono text-[#F3F4F6] break-all">{domain.domain}</h3>
                 <button 
                   onClick={handleCopy}
-                  className="p-1.5 rounded-lg bg-white/[0.08] border border-white/[0.14] text-[#F3F4F6] hover:bg-white/[0.16] transition-colors shrink-0 cursor-pointer"
+                  className="min-w-[36px] min-h-[36px] sm:min-w-0 sm:min-h-0 flex items-center justify-center p-1.5 rounded-lg bg-white/[0.08] border border-white/[0.14] text-[#F3F4F6] hover:bg-white/[0.16] glass-press shrink-0 cursor-pointer"
                   title="Copiar domínio"
                 >
                   {copied ? <Check className="w-3.5 h-3.5 text-[#34D399]" /> : <Copy className="w-3.5 h-3.5" />}
@@ -127,7 +130,7 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
             {getRiskBadge(domain.risk)}
             <button
               onClick={onClose}
-              className="min-w-[36px] min-h-[36px] flex items-center justify-center p-1.5 rounded-xl bg-white/[0.08] text-[#F3F4F6] hover:bg-[#EF4444]/80 hover:text-white border border-white/[0.14] transition-colors cursor-pointer"
+              className="min-w-[40px] min-h-[40px] flex items-center justify-center p-1.5 rounded-xl bg-white/[0.08] text-[#F3F4F6] hover:bg-[#EF4444]/80 hover:text-white border border-white/[0.14] glass-press shrink-0 cursor-pointer"
               aria-label="Fechar"
             >
               <X className="w-4 h-4" />
@@ -136,7 +139,7 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
         </div>
 
         {/* Content */}
-        <div className="flex-1 overflow-y-auto p-3.5 sm:p-5 space-y-4">
+        <div className="flex-1 overflow-y-auto overscroll-contain p-3.5 sm:p-5 space-y-4">
           {/* AI Explanation Box */}
           <div className="p-3.5 rounded-xl bg-white/[0.045] border border-white/[0.1]">
             <div className="flex items-center justify-between flex-wrap gap-1.5 mb-1.5">
@@ -224,11 +227,11 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="flex items-center justify-between flex-wrap gap-2 px-3.5 sm:px-5 py-3 border-t border-white/[0.1] bg-white/[0.04]">
+        <div className="grid grid-cols-2 sm:flex items-center justify-between gap-2 px-3.5 sm:px-5 pt-3 pb-[max(0.875rem,env(safe-area-inset-bottom))] sm:py-3 border-t border-white/[0.1] bg-white/[0.04] shrink-0">
           <button
             onClick={handleTriggerReanalyze}
             disabled={isReanalyzing}
-            className="min-h-[40px] inline-flex items-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white border border-white/[0.26] transition-colors disabled:opacity-50 cursor-pointer"
+            className="min-h-[44px] sm:min-h-[40px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 text-xs font-bold rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white border border-white/[0.26] glass-press disabled:opacity-50 cursor-pointer"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isReanalyzing ? 'animate-spin' : ''}`} />
             <span>{isReanalyzing ? 'Consultando...' : 'Reanalisar com IA'}</span>
@@ -236,7 +239,7 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
 
           <button
             onClick={onClose}
-            className="min-h-[40px] px-4 py-2 text-xs font-bold rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] transition-colors border border-white/[0.14] ml-auto cursor-pointer"
+            className="min-h-[44px] sm:min-h-[40px] px-4 py-2 text-xs font-bold rounded-xl bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] glass-press border border-white/[0.14] sm:ml-auto flex items-center justify-center cursor-pointer"
           >
             Fechar
           </button>

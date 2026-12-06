@@ -180,8 +180,11 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
     : tokens[0];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-2.5 sm:p-5 overflow-y-auto">
-      <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl max-w-2xl w-full p-4 sm:p-6 space-y-3.5 sm:space-y-5 my-auto max-h-[92vh] sm:max-h-[90vh] flex flex-col font-sans text-[#F3F4F6]">
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto glass-backdrop-enter">
+      <div className="bg-[#191C22]/94 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 space-y-3.5 sm:space-y-5 mt-auto sm:my-auto max-h-[90dvh] flex flex-col font-sans text-[#F3F4F6] glass-modal-enter">
+        <div className="sm:hidden flex justify-center -mt-1 pb-1 shrink-0">
+          <span className="w-10 h-1 rounded-full bg-white/25" />
+        </div>
         
         {/* Header Modal */}
         <div className="flex items-start sm:items-center justify-between gap-2 pb-3.5 border-b border-white/[0.1] shrink-0">
@@ -206,7 +209,7 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
 
           <button
             onClick={onClose}
-            className="min-w-[36px] min-h-[36px] rounded-xl border border-white/[0.14] bg-white/[0.06] hover:bg-[#EF4444]/20 hover:border-[#EF4444]/40 hover:text-[#FCA5A5] text-[#F3F4F6] flex items-center justify-center text-xs font-bold font-mono transition-colors cursor-pointer shrink-0"
+            className="min-w-[40px] min-h-[40px] rounded-xl border border-white/[0.14] bg-white/[0.06] hover:bg-[#EF4444]/20 hover:border-[#EF4444]/40 hover:text-[#FCA5A5] text-[#F3F4F6] flex items-center justify-center text-xs font-bold font-mono glass-press cursor-pointer shrink-0"
             title="Fechar anatomia"
             aria-label="Fechar anatomia"
           >
@@ -318,10 +321,10 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
             Aprenda a função de cada caractere antes de rodar
           </span>
 
-          <div className="flex items-center gap-2 flex-wrap ml-auto">
+          <div className={`${onExecuteNow ? 'grid grid-cols-2 w-full sm:w-auto' : 'flex justify-end w-full sm:w-auto'} sm:flex sm:items-center gap-2 sm:ml-auto`}>
             <button
               onClick={onClose}
-              className="min-h-[40px] px-4 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer"
+              className="min-h-[44px] sm:min-h-[40px] px-4 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer glass-press"
             >
               Fechar
             </button>
@@ -332,7 +335,7 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
                   onClose();
                   onExecuteNow();
                 }}
-                className="min-h-[40px] flex items-center gap-1.5 px-4 py-2 bg-white/[0.18] hover:bg-white/[0.26] border border-white/[0.26] rounded-xl text-xs font-mono font-bold text-white transition-colors cursor-pointer"
+                className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-4 py-2 bg-white/[0.18] hover:bg-white/[0.26] border border-white/[0.26] rounded-xl text-xs font-mono font-bold text-white transition-colors cursor-pointer glass-press"
               >
                 <span>Executar no Shell</span>
                 <ArrowRight className="w-3.5 h-3.5" />

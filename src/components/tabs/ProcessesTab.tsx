@@ -309,7 +309,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
             placeholder="Buscar por nome, PID, usuário..."
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
-            className="w-full pl-9 pr-3 py-2 min-h-[42px] sm:min-h-0 rounded-xl bg-white/[0.06] border border-white/[0.14] text-sm sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/70 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+            className="w-full pl-9 pr-3 py-2 min-h-[44px] sm:min-h-[38px] rounded-xl bg-white/[0.06] border border-white/[0.14] text-base sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/70 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
           />
         </div>
 

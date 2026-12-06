@@ -926,7 +926,7 @@ export default function App() {
           </main>
 
           {/* Corporate Footer */}
-          <footer className="mt-auto border-t border-white/[0.1] py-3 px-3 sm:px-4 lg:px-6 text-xs text-[#A1A7B3] font-mono bg-[#121418]/75 backdrop-blur-md">
+          <footer className="mt-auto border-t border-white/[0.1] pt-3 pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom)))] sm:pb-3 px-3 sm:px-4 lg:px-6 text-xs text-[#A1A7B3] font-mono bg-[#121418]/75 backdrop-blur-md">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
               <span className="flex items-center gap-2 font-medium text-[#F3F4F6]">
                 <span className="w-2 h-2 rounded-full bg-[#D1D5DB]" />
@@ -935,14 +935,14 @@ export default function App() {
               <div className="flex items-center gap-3 flex-wrap justify-center">
                 <button 
                   onClick={() => setIsCodeViewerOpen(true)} 
-                  className="text-[#E5E7EB] hover:underline font-semibold transition-colors py-1 px-1.5"
+                  className="min-h-[40px] sm:min-h-0 text-[#E5E7EB] hover:underline font-semibold transition-colors py-1.5 px-2"
                 >
                   Scripts da API
                 </button>
                 <span className="text-white/25 font-bold">|</span>
                 <button 
                   onClick={() => setIsSettingsOpen(true)} 
-                  className="text-[#D1D5DB] hover:text-white font-semibold transition-colors py-1 px-1.5"
+                  className="min-h-[40px] sm:min-h-0 text-[#D1D5DB] hover:text-white font-semibold transition-colors py-1.5 px-2"
                 >
                   Configurações
                 </button>

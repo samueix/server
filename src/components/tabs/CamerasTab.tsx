@@ -833,11 +833,11 @@ export const CamerasTab: React.FC = () => {
           <div className="text-xs font-mono font-bold text-[#D1D5DB] bg-white/[0.06] border border-white/[0.12] rounded-xl px-3 py-2">
             HD/SD • ao vivo • zoom
           </div>
-          <button type="button" onClick={()=>setShowAdd(v=>!v)} className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-[#F3F4F6] font-bold text-xs sm:text-sm cursor-pointer transition-colors">{showAdd?'Fechar':'Adicionar câmera'}</button>
+          <button type="button" onClick={()=>setShowAdd(v=>!v)} className="min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-[#F3F4F6] font-bold text-xs sm:text-sm cursor-pointer transition-colors glass-press">{showAdd?'Fechar':'Adicionar câmera'}</button>
           <button
             type="button"
             onClick={refresh}
-            className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] border border-white/[0.24] text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors"
+            className="min-h-[44px] sm:min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] border border-white/[0.24] text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors glass-press"
           >
             <RefreshCw className="w-4 h-4" />
             Atualizar
@@ -846,26 +846,26 @@ export const CamerasTab: React.FC = () => {
       </div>
 
       {showAdd && (
-        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-3">
+        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-3 glass-modal-enter">
           <div className="font-black font-title text-white">Adicionar câmera (RTSP/ONVIF)</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {[
               ['name','Nome'],['ip','IP *'],['username','Usuário'],['password','Senha *'],['model','Modelo'],['mainStream','Stream principal'],['subStream','Stream SD'],
             ].map(([k,l]) => (
               <label key={k} className="text-xs font-bold text-[#A1A7B3]">{l}
-                <input value={(form as any)[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} type={k==='password'?'password':'text'} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25" />
+                <input value={(form as any)[k]} onChange={e=>setForm(f=>({...f,[k]:e.target.value}))} type={k==='password'?'password':'text'} className="mt-1 w-full min-h-[44px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25" />
               </label>
             ))}
             <label className="text-xs font-bold text-[#A1A7B3]">Marca
-              <select value={form.brand} onChange={e=>setForm(f=>({...f,brand:e.target.value}))} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-[#1F242C] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25">
+              <select value={form.brand} onChange={e=>setForm(f=>({...f,brand:e.target.value}))} className="mt-1 w-full min-h-[44px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-[#1F242C] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25">
                 <option value="generic" className="bg-[#181B20]">Genérica RTSP/ONVIF</option><option value="yoosee" className="bg-[#181B20]">Yoosee</option><option value="icsee" className="bg-[#181B20]">iCSee</option><option value="v380" className="bg-[#181B20]">V380</option><option value="camhi" className="bg-[#181B20]">CamHi</option><option value="custom" className="bg-[#181B20]">Custom</option>
               </select>
             </label>
-            <label className="text-xs font-bold text-[#A1A7B3]">RTSP porta<input value={form.rtspPort} onChange={e=>setForm(f=>({...f,rtspPort:e.target.value}))} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25"/></label>
-            <label className="text-xs font-bold text-[#A1A7B3]">ONVIF porta<input value={form.onvifPort} onChange={e=>setForm(f=>({...f,onvifPort:e.target.value}))} className="mt-1 w-full min-h-[42px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] font-mono text-sm sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25"/></label>
+            <label className="text-xs font-bold text-[#A1A7B3]">RTSP porta<input value={form.rtspPort} onChange={e=>setForm(f=>({...f,rtspPort:e.target.value}))} className="mt-1 w-full min-h-[44px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25"/></label>
+            <label className="text-xs font-bold text-[#A1A7B3]">ONVIF porta<input value={form.onvifPort} onChange={e=>setForm(f=>({...f,onvifPort:e.target.value}))} className="mt-1 w-full min-h-[44px] sm:min-h-[38px] px-2.5 rounded-xl border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] font-mono text-base sm:text-xs focus:outline-none focus:ring-2 focus:ring-white/25"/></label>
           </div>
           <div className="flex gap-2 items-center flex-wrap">
-            <button type="button" disabled={addBusy} onClick={addCamera} className="min-h-[40px] sm:min-h-[38px] px-3.5 py-2 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white border border-white/[0.24] font-bold text-xs disabled:opacity-50 cursor-pointer transition-colors">{addBusy?'Salvando...':'Salvar câmera'}</button>
+            <button type="button" disabled={addBusy} onClick={addCamera} className="min-h-[44px] sm:min-h-[38px] w-full sm:w-auto px-4 py-2 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white border border-white/[0.24] font-bold text-xs disabled:opacity-50 cursor-pointer transition-colors glass-press">{addBusy?'Salvando...':'Salvar câmera'}</button>
             {addMsg && <div className="text-xs font-mono text-[#A1A7B3]">{addMsg}</div>}
           </div>
           <div className="text-[11px] text-[#9CA3AF]">Suporta RTSP/ONVIF genérico. Yoosee: ao vivo OK; PTZ/LED/SD podem exigir protocolo proprietário.</div>
@@ -914,11 +914,11 @@ export const CamerasTab: React.FC = () => {
                 {confirmDeleteId === cam.id ? (
                   <>
                     <span className="text-[11px] font-mono font-bold text-[#FCA5A5]">Confirmar remoção?</span>
-                    <button type="button" onClick={() => removeCamera(cam.id)} className="min-h-[36px] text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl border border-[#EF4444]/45 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white cursor-pointer transition-colors">Sim, remover</button>
-                    <button type="button" onClick={() => setConfirmDeleteId(null)} className="min-h-[36px] text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] cursor-pointer transition-colors">Cancelar</button>
+                    <button type="button" onClick={() => removeCamera(cam.id)} className="min-h-[40px] sm:min-h-[36px] text-[11px] font-mono font-bold px-3 py-1 rounded-xl border border-[#EF4444]/45 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white cursor-pointer transition-colors glass-press">Sim, remover</button>
+                    <button type="button" onClick={() => setConfirmDeleteId(null)} className="min-h-[40px] sm:min-h-[36px] text-[11px] font-mono font-bold px-3 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] cursor-pointer transition-colors glass-press">Cancelar</button>
                   </>
                 ) : (
-                  <button type="button" onClick={() => setConfirmDeleteId(cam.id)} className="min-h-[36px] text-[11px] font-mono px-2.5 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-[#EF4444]/20 hover:text-[#FCA5A5] hover:border-[#EF4444]/35 text-[#D1D5DB] cursor-pointer transition-colors">Remover</button>
+                  <button type="button" onClick={() => setConfirmDeleteId(cam.id)} className="min-h-[40px] sm:min-h-[36px] text-[11px] font-mono px-3 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-[#EF4444]/20 hover:text-[#FCA5A5] hover:border-[#EF4444]/35 text-[#D1D5DB] cursor-pointer transition-colors glass-press">Remover</button>
                 )}
               </div>
               <CameraCard

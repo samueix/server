@@ -395,7 +395,7 @@ export const LogsTab: React.FC = () => {
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Pesquisar mensagens, processos, PIDs, erros..."
-            className="w-full pl-9 pr-8 py-2 min-h-[42px] sm:min-h-0 bg-white/[0.06] border border-white/[0.14] rounded-xl text-[#F3F4F6] placeholder-[#9CA3AF]/70 text-sm sm:text-xs font-bold focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+            className="w-full pl-9 pr-8 py-2 min-h-[44px] sm:min-h-[38px] bg-white/[0.06] border border-white/[0.14] rounded-xl text-[#F3F4F6] placeholder-[#9CA3AF]/70 text-base sm:text-xs font-bold focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
           />
           {searchTerm && (
             <button
