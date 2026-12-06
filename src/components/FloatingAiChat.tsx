@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { Bot, Send, X, Loader2, Sparkles, ShieldAlert, Compass, ArrowUpRight } from 'lucide-react';
+import { Bot, Send, X, Loader2, Sparkles, ShieldAlert, Compass, ArrowUpRight, RotateCcw } from 'lucide-react';
 import { getAuthHeaders } from '../services/authService';
 import { NavigationTab } from '../types';
 
@@ -92,6 +92,11 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
     { label: 'Outras abas', text: `Quais outras abas do painel devo verificar a partir da aba "${currentTabLabel}"?` },
   ];
 
+  const clearChat = () => {
+    setMsgs([{ role: 'assistant', content: 'Chat limpo. Como posso ajudar nesta aba?' }]);
+    setInput('');
+  };
+
   return (
     <>
       {open && (
@@ -99,16 +104,21 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
           <div className="px-3.5 sm:px-4 py-2.5 sm:py-3 border-b border-white/[0.1] bg-white/[0.04] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <div className="w-8 h-8 rounded-xl bg-white/[0.14] border border-white/[0.22] flex items-center justify-center shrink-0">
-                <Bot className="w-4 h-4 text-white" />
+                <Sparkles className="w-4 h-4 text-white" />
               </div>
               <div className="min-w-0">
                 <div className="text-sm font-bold font-title text-[#F3F4F6] leading-tight">IA do Painel</div>
                 <div className="text-[10px] text-[#A1A7B3] font-mono truncate">Contexto: {currentTabLabel}</div>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} className="min-w-[36px] min-h-[36px] rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] flex items-center justify-center cursor-pointer shrink-0" aria-label="Fechar chat">
-              <X className="w-4 h-4" />
-            </button>
+            <div className="flex items-center gap-1.5 shrink-0">
+              <button onClick={clearChat} className="min-w-[36px] min-h-[36px] rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] flex items-center justify-center cursor-pointer" aria-label="Novo chat" title="Novo chat">
+                <RotateCcw className="w-4 h-4" />
+              </button>
+              <button onClick={() => setOpen(false)} className="min-w-[36px] min-h-[36px] rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] text-[#F3F4F6] flex items-center justify-center cursor-pointer" aria-label="Fechar chat">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
           <div className="px-3 py-2 border-b border-white/[0.08] bg-white/[0.03] flex gap-1.5 flex-wrap">
@@ -188,7 +198,7 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
         aria-label={open ? 'Fechar IA' : 'Abrir IA do painel'}
         title="IA do painel"
       >
-        {open ? <X className="w-6 h-6" /> : <Sparkles className="w-6 h-6" />}
+        {open ? <X className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
       </button>
     </>
   );

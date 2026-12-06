@@ -73,8 +73,6 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
   const [drag, setDrag] = useState<null | { mode: 'start' | 'end' | 'pan'; originX: number; start0: number; end0: number }>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
   const sliderRef = useRef<HTMLDivElement | null>(null);
-  const gradAllowedId = useMemo(() => `adguard-allowed-${Math.random().toString(36).slice(2, 8)}`, []);
-  const gradBlockedId = useMemo(() => `adguard-blocked-${Math.random().toString(36).slice(2, 8)}`, []);
 
   useEffect(() => {
     if (drag) return;
@@ -391,27 +389,14 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
           style={{ height: `${height}px` }}
         >
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full block" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id={gradAllowedId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#34D399" stopOpacity="0.22" />
-                <stop offset="100%" stopColor="#34D399" stopOpacity="0.02" />
-              </linearGradient>
-              <linearGradient id={gradBlockedId} x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#F87171" stopOpacity="0.20" />
-                <stop offset="100%" stopColor="#F87171" stopOpacity="0.02" />
-              </linearGradient>
-            </defs>
-
             <line x1="0" y1={gridY(0)} x2={width} y2={gridY(0)} stroke="currentColor" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             <line x1="0" y1={gridY(0.25)} x2={width} y2={gridY(0.25)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             <line x1="0" y1={gridY(0.5)} x2={width} y2={gridY(0.5)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             <line x1="0" y1={gridY(0.75)} x2={width} y2={gridY(0.75)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
             <line x1="0" y1={baseLineY} x2={width} y2={baseLineY} stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
-            {allowedPath && <path d={`${allowedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill={`url(#${gradAllowedId})`} stroke="none" />}
-            {blockedPath && <path d={`${blockedPath} L ${width} ${baseLineY} L 0 ${baseLineY} Z`} fill={`url(#${gradBlockedId})`} stroke="none" />}
-            {blockedPath && <path d={blockedPath} fill="none" stroke="#F87171" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
-            {allowedPath && <path d={allowedPath} fill="none" stroke="#34D399" strokeWidth="2.2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+            {blockedPath && <path d={blockedPath} fill="none" stroke="#F87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
+            {allowedPath && <path d={allowedPath} fill="none" stroke="#34D399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
           </svg>
 
           {length === 0 && (

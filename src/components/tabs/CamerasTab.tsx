@@ -19,7 +19,10 @@ import {
   ChevronDown,
   ChevronLeft,
   ChevronRight,
-  Square
+  Square,
+  ZoomIn,
+  ZoomOut,
+  RotateCcw
 } from 'lucide-react';
 import { getAuthHeaders, getAuthQueryParam } from '../../services/authService';
 import { UbuntuRoundelLogo } from '../UbuntuRoundelLogo';
@@ -72,6 +75,11 @@ const CameraCard: React.FC<{
   const [audioOn, setAudioOn] = useState(false);
   const [ledMsg, setLedMsg] = useState<string | null>(null);
   const [ptzSpeed, setPtzSpeed] = useState(1);
+  const [quality, setQuality] = useState<'sd' | 'hd'>('hd');
+  const [zoom, setZoom] = useState(1);
+  const [pan, setPan] = useState({ x: 0, y: 0 });
+  const panDrag = useRef<{ dragging: boolean; startX: number; startY: number; baseX: number; baseY: number }>({ dragging: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
+  const activePath = quality === 'hd' ? cam.mainPath : cam.subPath;
 
   const setLive = (s: 'connecting' | 'live' | 'error') => {
     liveStateRef.current = s;
@@ -106,7 +114,7 @@ const CameraCard: React.FC<{
     const ac = new AbortController();
     abortRef.current = ac;
     try {
-      const res = await fetch(`${cam.subPath}/stream.mjpeg`, {
+      const res = await fetch(`${activePath}/stream.mjpeg`, {
         headers: getAuthHeaders(),
         signal: ac.signal,
         cache: 'no-store',
@@ -158,7 +166,7 @@ const CameraCard: React.FC<{
         if (!ac.signal.aborted) startStream();
       }, 1500);
     }
-  }, [cam.subPath, stopStream]);
+  }, [activePath, stopStream]);
 
   useEffect(() => {
     startStream();
@@ -426,6 +434,22 @@ const CameraCard: React.FC<{
             type="button"
             onClick={(e) => {
               e.stopPropagation();
+              setQuality((q) => (q === 'hd' ? 'sd' : 'hd'));
+            }}
+            aria-label={quality === 'hd' ? 'Mudar para SD' : 'Mudar para HD'}
+            title={quality === 'hd' ? 'Qualidade: HD (clique para SD)' : 'Qualidade: SD (clique para HD)'}
+            className={`min-w-[44px] h-9 px-2 rounded-xl border flex items-center justify-center cursor-pointer transition-colors text-[11px] font-mono font-bold ${
+              quality === 'hd'
+                ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35 hover:bg-[#22C55E]/25'
+                : 'bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] border-white/[0.14]'
+            }`}
+          >
+            {quality.toUpperCase()}
+          </button>
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
               startStream();
               onRefresh();
             }}
@@ -474,13 +498,38 @@ const CameraCard: React.FC<{
           <div
             ref={containerRef}
             className={`relative bg-[#0D0F13] flex items-center justify-center overflow-hidden border border-white/[0.14] ${fullscreen ? 'w-full h-full' : 'aspect-video max-h-[52vh] sm:max-h-[58vh] rounded-xl'}`}
+            onWheel={(e) => {
+              e.preventDefault();
+              setZoom((z) => {
+                const next = Math.min(4, Math.max(1, +(z + (e.deltaY < 0 ? 0.2 : -0.2)).toFixed(2)));
+                if (next === 1) setPan({ x: 0, y: 0 });
+                return next;
+              });
+            }}
+            onPointerDown={(e) => {
+              if (zoom <= 1) return;
+              if ((e.target as HTMLElement).closest('button,input')) return;
+              panDrag.current = { dragging: true, startX: e.clientX, startY: e.clientY, baseX: pan.x, baseY: pan.y };
+              (e.currentTarget as HTMLElement).setPointerCapture?.(e.pointerId);
+            }}
+            onPointerMove={(e) => {
+              if (!panDrag.current.dragging) return;
+              const dx = e.clientX - panDrag.current.startX;
+              const dy = e.clientY - panDrag.current.startY;
+              setPan({ x: panDrag.current.baseX + dx, y: panDrag.current.baseY + dy });
+            }}
+            onPointerUp={() => { panDrag.current.dragging = false; }}
+            onPointerLeave={() => { panDrag.current.dragging = false; }}
+            onDoubleClick={() => { setZoom(1); setPan({ x: 0, y: 0 }); }}
           >
             <img
               ref={imgRef}
               alt={cam.name}
-              className={`w-full h-full object-contain bg-[#0D0F13] transition-opacity duration-200 ${
+              draggable={false}
+              className={`w-full h-full object-contain bg-[#0D0F13] transition-opacity duration-200 select-none ${
                 liveState === 'live' ? 'opacity-100' : 'opacity-25'
-              }`}
+              } ${zoom > 1 ? 'cursor-grab active:cursor-grabbing' : ''}`}
+              style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: 'center center' }}
             />
             {liveState !== 'live' && (
               <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center bg-[#0D0F13]/70">
@@ -491,7 +540,7 @@ const CameraCard: React.FC<{
                   {liveState === 'connecting' ? 'Conectando à câmera...' : 'Reconectando...'}
                 </div>
                 <div className="text-[11px] font-mono text-[#A1A7B3]">
-                  Iniciando stream SD, pode levar alguns segundos
+                  Iniciando stream {quality.toUpperCase()}, pode levar alguns segundos
                 </div>
               </div>
             )}
@@ -504,11 +553,24 @@ const CameraCard: React.FC<{
                 setAudioErr('Stream de áudio indisponível nesta câmera/codec.');
               }}
             />
+            <div className="absolute left-2 top-2 sm:left-3 sm:top-3 z-10 flex items-center gap-1.5">
+              <button type="button" onClick={(e)=>{e.stopPropagation(); setZoom((z)=>{ const n=Math.min(4, +(z+0.25).toFixed(2)); return n; });}} className="w-8 h-8 rounded-lg bg-black/55 hover:bg-black/75 text-white border border-white/[0.2] backdrop-blur-sm flex items-center justify-center cursor-pointer" aria-label="Mais zoom" title="Mais zoom">
+                <ZoomIn className="w-4 h-4" />
+              </button>
+              <button type="button" onClick={(e)=>{e.stopPropagation(); setZoom((z)=>{ const n=Math.max(1, +(z-0.25).toFixed(2)); if(n===1) setPan({x:0,y:0}); return n; });}} className="w-8 h-8 rounded-lg bg-black/55 hover:bg-black/75 text-white border border-white/[0.2] backdrop-blur-sm flex items-center justify-center cursor-pointer" aria-label="Menos zoom" title="Menos zoom">
+                <ZoomOut className="w-4 h-4" />
+              </button>
+              <button type="button" onClick={(e)=>{e.stopPropagation(); setZoom(1); setPan({x:0,y:0});}} className="w-8 h-8 rounded-lg bg-black/55 hover:bg-black/75 text-white border border-white/[0.2] backdrop-blur-sm flex items-center justify-center cursor-pointer" aria-label="Resetar zoom" title="Resetar zoom">
+                <RotateCcw className="w-3.5 h-3.5" />
+              </button>
+              {zoom > 1 && <span className="px-2 py-0.5 rounded-lg bg-black/55 text-[#F3F4F6] border border-white/[0.2] backdrop-blur-sm text-[10px] font-mono font-bold">{Math.round(zoom*100)}%</span>}
+            </div>
+
             <div className="absolute left-2 bottom-2 sm:left-3 sm:bottom-3 flex items-center gap-1.5 sm:gap-2 text-[11px] font-mono font-bold flex-wrap z-10 max-w-[calc(100%-1rem)]">
               <span className={`px-2.5 py-0.5 rounded-lg border backdrop-blur-sm ${liveState === 'live' ? 'bg-[#22C55E]/25 text-[#6EE7B7] border-[#22C55E]/40' : liveState === 'connecting' ? 'bg-[#F59E0B]/25 text-[#FDE68A] border-[#F59E0B]/40' : 'bg-[#EF4444]/25 text-[#FCA5A5] border-[#EF4444]/40'}`}>
                 {liveState === 'live' ? 'AO VIVO' : liveState === 'connecting' ? 'CONECTANDO' : 'ERRO'}
               </span>
-              <span className="px-2.5 py-0.5 rounded-lg bg-black/55 text-[#F3F4F6] border border-white/[0.2] backdrop-blur-sm">SD</span>
+              <span className={`px-2.5 py-0.5 rounded-lg border backdrop-blur-sm ${quality === 'hd' ? 'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/35' : 'bg-black/55 text-[#F3F4F6] border-white/[0.2]'}`}>{quality.toUpperCase()}</span>
               {audioOn && <span className="px-2.5 py-0.5 rounded-lg bg-white/[0.22] text-white border border-white/[0.3] backdrop-blur-sm">ÁUDIO</span>}
               {audioErr && <span className="px-2.5 py-0.5 rounded-lg bg-[#EF4444]/25 text-[#FCA5A5] border border-[#EF4444]/40 backdrop-blur-sm">{audioErr}</span>}
             </div>
@@ -543,7 +605,7 @@ const CameraCard: React.FC<{
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
             <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Status</div><div className={`font-mono font-extrabold ${cam.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{cam.online?'Online':'Sem sinal'}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Fonte</div><div className="font-mono font-extrabold text-[#F3F4F6]">RTSP SD</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Fonte</div><div className="font-mono font-extrabold text-[#F3F4F6]">RTSP {quality.toUpperCase()}</div></div>
             <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">NVR</div><div className="font-mono font-extrabold text-[#F3F4F6]">{cam.nvrEnabled?'microSD':'—'}</div></div>
             <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Servidor</div><div className="font-mono font-extrabold text-[#6EE7B7]">Sem gravação</div></div>
           </div>
@@ -762,14 +824,14 @@ export const CamerasTab: React.FC = () => {
               Central de Câmeras
             </h2>
             <p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-0.5">
-              Ao vivo SD (baixo consumo), PTZ, áudio e diagnóstico. Sem gravação no servidor Ubuntu.
+              Ao vivo HD/SD (HD = melhor definição), zoom digital, PTZ, áudio e diagnóstico. Sem gravação no servidor Ubuntu.
             </p>
           </div>
         </div>
 
         <div className="flex items-center gap-2.5 flex-wrap">
           <div className="text-xs font-mono font-bold text-[#D1D5DB] bg-white/[0.06] border border-white/[0.12] rounded-xl px-3 py-2">
-            Somente SD • ao vivo
+            HD/SD • ao vivo • zoom
           </div>
           <button type="button" onClick={()=>setShowAdd(v=>!v)} className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-[#F3F4F6] font-bold text-xs sm:text-sm cursor-pointer transition-colors">{showAdd?'Fechar':'Adicionar câmera'}</button>
           <button
@@ -872,7 +934,7 @@ export const CamerasTab: React.FC = () => {
 
       {/* Rodapé de Notas */}
       <div className="text-xs text-[#A1A7B3] border border-white/[0.12] rounded-2xl p-3.5 bg-white/[0.045]">
-        <span className="font-bold text-[#F3F4F6]">Notas:</span> SD fixa para estabilidade. PTZ/áudio por RTSP/ONVIF. LED e replay microSD não expostos por ONVIF padrão nesta Yoosee; UI mostra suporte real e limitações.
+        <span className="font-bold text-[#F3F4F6]">Notas:</span> HD/SD selecionável (HD = melhor definição). Zoom digital no player. PTZ/áudio por RTSP/ONVIF. LED e replay microSD não expostos por ONVIF padrão nesta Yoosee; UI mostra suporte real e limitações.
       </div>
     </div>
   );

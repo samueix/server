@@ -756,7 +756,12 @@ export function createApp() {
     const defaultStart = end - 24 * 3600 * 1000;
     let start = Number.isFinite(fromQ) ? fromQ : defaultStart;
     start = Math.max(end - maxWindowMs, Math.min(start, end - 60 * 1000));
-    const bucketMs = 60 * 1000; // fixed 1 min
+    const spanMs = Math.max(60 * 1000, end - start);
+    const bucketMs =
+      spanMs <= 2 * 3600 * 1000 ? 60 * 1000 :
+      spanMs <= 12 * 3600 * 1000 ? 5 * 60 * 1000 :
+      spanMs <= 48 * 3600 * 1000 ? 10 * 60 * 1000 :
+      30 * 60 * 1000;
 
     const recorded = getAdGuardHistory(maxWindowMs);
     const buckets = Math.max(1, Math.ceil((end - start) / bucketMs));
@@ -828,11 +833,12 @@ export function createApp() {
       points = ds;
     }
     const effectiveIntervalMs = bucketMs * step;
+    const intervalMin = Math.max(1, Math.round(effectiveIntervalMs / 60000));
     res.json({
       success: true,
       from: start,
       to: end,
-      bucket: step === 1 ? '1m' : `${step}m`,
+      bucket: `${intervalMin}m`,
       intervalMs: effectiveIntervalMs,
       points,
       meta: getAdGuardHistoryMeta(),

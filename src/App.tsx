@@ -739,6 +739,7 @@ export default function App() {
               />
             )}
 
+            <div key={activeTab} className="animate-tab-enter">
             {/* Overview Tab (Initial Tab - Renderizado diretamente sem lazy) */}
             {activeTab === 'overview' && (
               <OverviewTab
@@ -921,6 +922,7 @@ export default function App() {
                 </TabErrorBoundary>
               </Suspense>
             )}
+            </div>
           </main>
 
           {/* Corporate Footer */}
