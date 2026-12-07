@@ -19,6 +19,7 @@ import {
   Info
 } from 'lucide-react';
 import { verifyCredentialsWithServer, getRememberPreference, setRememberPreference } from '../services/authService';
+import { NetworkGlobeCanvas } from './NetworkGlobeCanvas';
 
 interface LoginScreenProps {
   onLoginSuccess: (user: string, role?: 'admin' | 'user') => void;
@@ -148,17 +149,12 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
 
   return (
     <div className="min-h-screen bg-[#0B0C0E] text-[#F3F4F6] flex flex-col justify-center items-center px-3 py-5 sm:p-6 font-sans relative overflow-x-hidden overflow-y-auto select-none">
-      {/* Subtle neutral grid & smoky ambient lighting */}
-      <div
-        className="absolute inset-0 pointer-events-none opacity-[0.05] -z-0"
-        style={{ backgroundImage: 'radial-gradient(currentColor 1.1px, transparent 1.1px)', backgroundSize: '24px 24px' }}
-      />
-      <div className="absolute -top-32 right-[12%] w-[420px] h-[420px] rounded-full bg-white/[0.035] blur-3xl pointer-events-none -z-0" />
-      <div className="absolute -bottom-32 left-[10%] w-[460px] h-[460px] rounded-full bg-[#9CA3AF]/[0.035] blur-3xl pointer-events-none -z-0" />
+      {/* Interactive monochrome particle & constellation background */}
+      <NetworkGlobeCanvas />
 
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-6 relative z-10 items-stretch login-enter">
         {/* Painel Esquerdo */}
-        <section className="md:col-span-5 bg-[#16181D]/82 backdrop-blur-md text-white border border-white/[0.13] shadow-[0_22px_50px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
+        <section className="md:col-span-5 bg-[#16181D]/68 backdrop-blur-md text-white border border-white/[0.14] shadow-[0_22px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
           <div className="absolute -right-5 -bottom-5 w-44 h-44 opacity-[0.07] pointer-events-none select-none">
             <img src="/download.gif" alt="" className="w-full h-full object-contain" />
           </div>
@@ -250,7 +246,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
         </section>
 
         {/* Painel Direito */}
-        <section className="md:col-span-7 bg-[#17191E]/82 backdrop-blur-md border border-white/[0.13] shadow-[0_22px_50px_rgba(0,0,0,0.52),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl p-4 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
+        <section className="md:col-span-7 bg-[#17191E]/68 backdrop-blur-md border border-white/[0.14] shadow-[0_22px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl p-4 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
           <div>
             <div className="pb-3 mb-5 border-b border-white/[0.1]">
               <h2 className="text-lg sm:text-xl font-bold font-title text-[#F3F4F6]">Acesso ao Sistema</h2>
