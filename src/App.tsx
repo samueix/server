@@ -211,6 +211,8 @@ export default function App() {
   const hasReceivedDataRef = useRef<boolean>(false);
   const consecutiveFailuresRef = useRef<number>(0);
   const consecutiveAuthFailuresRef = useRef<number>(0);
+  const [serverTimeOffsetMs, setServerTimeOffsetMs] = useState<number>(0);
+  const serverTimeOffsetRef = useRef<number>(0);
   const [currentConfig, setCurrentConfig] = useState(loadConfig());
   const [dismissedAlerts, setDismissedAlerts] = useState<Record<string, number>>({});
 
@@ -321,14 +323,34 @@ export default function App() {
     sessionStorage.removeItem('server_panel_alerts_v1');
   };
 
-  // Helper to record history points (mantém até 120 pontos)
+  // Helper to record history points (mantém até 120 pontos com horário sincronizado ao servidor)
   const recordHistory = useCallback((
     server: ApiServerResponse | null, 
     net: NetworkTelemetry | null, 
     tempResp?: ApiTemperatureResponse | null
   ) => {
-    const now = new Date();
-    const timeStr = `${String(now.getMinutes()).padStart(2, '0')}:${String(now.getSeconds()).padStart(2, '0')}`;
+    const rawTs = server?.uptime?.current_time || server?.timestamp;
+    const parsedServerMs = rawTs ? Date.parse(rawTs) : NaN;
+    const effectiveMs = Number.isFinite(parsedServerMs)
+      ? parsedServerMs
+      : Date.now() + serverTimeOffsetRef.current;
+
+    const tz = server?.sistema?.timezone;
+    let timeStr: string;
+    try {
+      timeStr = new Date(effectiveMs).toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit',
+        ...(tz ? { timeZone: tz } : {})
+      });
+    } catch {
+      timeStr = new Date(effectiveMs).toLocaleTimeString('pt-BR', {
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
 
     const cpu = server?.cpu?.uso_percentual ?? 0;
     const cores = Array.isArray(server?.cpu?.nucleos_uso)
@@ -344,7 +366,7 @@ export default function App() {
     setHistory(prev => {
       const point: HistoryPoint = {
         time: timeStr,
-        timestamp: Date.now(),
+        timestamp: effectiveMs,
         cpu,
         ...(cores && cores.length > 0 ? { cores } : {}),
         ram,
@@ -389,6 +411,14 @@ export default function App() {
         hasReceivedDataRef.current = true;
         consecutiveFailuresRef.current = 0;
         consecutiveAuthFailuresRef.current = 0;
+
+        const rawTs = result.server?.uptime?.current_time || result.server?.timestamp;
+        const parsedServerMs = rawTs ? Date.parse(rawTs) : NaN;
+        if (Number.isFinite(parsedServerMs)) {
+          const offset = parsedServerMs - Date.now();
+          serverTimeOffsetRef.current = offset;
+          setServerTimeOffsetMs(offset);
+        }
 
         setServerData(result.server);
         setStatusData(result.status);
@@ -751,6 +781,7 @@ export default function App() {
                 isConnected={connectionStatus === 'connected'}
                 isStaleData={isStaleData}
                 serverIp={serverIp}
+                serverTimeOffsetMs={serverTimeOffsetMs}
                 onSelectTab={navigateToTab}
               />
             )}
@@ -908,6 +939,7 @@ export default function App() {
                   <SystemTab
                     server={serverData}
                     serverIp={serverIp}
+                    serverTimeOffsetMs={serverTimeOffsetMs}
                     isConnected={connectionStatus === 'connected'}
                     onOpenCodeViewer={() => setIsCodeViewerOpen(true)}
                   />

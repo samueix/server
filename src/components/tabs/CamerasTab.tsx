@@ -75,10 +75,12 @@ const CameraCard: React.FC<{
   const [audioOn, setAudioOn] = useState(false);
   const [ledMsg, setLedMsg] = useState<string | null>(null);
   const [ptzSpeed, setPtzSpeed] = useState(1);
-  const [quality, setQuality] = useState<'sd' | 'hd'>('hd');
+  const [quality, setQuality] = useState<'sd' | 'hd'>('sd');
   const [zoom, setZoom] = useState(1);
   const [pan, setPan] = useState({ x: 0, y: 0 });
   const panDrag = useRef<{ dragging: boolean; startX: number; startY: number; baseX: number; baseY: number }>({ dragging: false, startX: 0, startY: 0, baseX: 0, baseY: 0 });
+  const retryCountRef = useRef<number>(0);
+  const MAX_AUTO_RETRIES = 4;
   const activePath = quality === 'hd' ? cam.mainPath : cam.subPath;
 
   const setLive = (s: 'connecting' | 'live' | 'error') => {
@@ -107,8 +109,9 @@ const CameraCard: React.FC<{
     abortRef.current = null;
   }, []);
 
-  const startStream = useCallback(async () => {
+  const startStream = useCallback(async (manual = false) => {
     stopStream();
+    if (manual) retryCountRef.current = 0;
     setLive('connecting');
     setPlayerError(null);
     const ac = new AbortController();
@@ -152,6 +155,7 @@ const CameraCard: React.FC<{
           objectUrlRef.current = url;
           if (imgRef.current) imgRef.current.src = url;
           if (old) URL.revokeObjectURL(old);
+          retryCountRef.current = 0;
           if (liveStateRef.current !== 'live') setLive('live');
           soi = findSeq(buf, 0xff, 0xd8);
         }
@@ -160,13 +164,48 @@ const CameraCard: React.FC<{
       if (!ac.signal.aborted) throw new Error('stream encerrado');
     } catch (e: any) {
       if (ac.signal.aborted) return;
+      retryCountRef.current += 1;
       setLive('error');
-      setPlayerError(e?.message || 'Falha no stream ao vivo');
-      reconnectTimer.current = setTimeout(() => {
-        if (!ac.signal.aborted) startStream();
-      }, 1500);
+      const maxAttempts = cam.online ? MAX_AUTO_RETRIES : 1;
+      if (retryCountRef.current < maxAttempts) {
+        const delayMs = Math.min(10000, 1500 * Math.pow(2, retryCountRef.current - 1));
+        setPlayerError(`${e?.message || 'Falha no stream'} (tentativa ${retryCountRef.current}/${maxAttempts})`);
+        reconnectTimer.current = setTimeout(() => {
+          if (!ac.signal.aborted) void startStream(false);
+        }, delayMs);
+      } else {
+        setPlayerError(
+          cam.online
+            ? `${e?.message || 'Falha no stream ao vivo'}. Limite automático atingido.`
+            : 'Câmera sem sinal na rede. Verifique alimentação/IP e clique em Reconectar.'
+        );
+      }
     }
-  }, [activePath, stopStream]);
+  }, [activePath, cam.online, stopStream]);
+
+  useEffect(() => {
+    let mounted = true;
+    fetch(`/api/cameras/${cam.id}/details`, { headers: getAuthHeaders() })
+      .then((r) => r.json())
+      .then((d) => { if (mounted) setDetails(d); })
+      .catch(() => {});
+    return () => { mounted = false; };
+  }, [cam.id]);
+
+  useEffect(() => {
+    const el = containerRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      e.preventDefault();
+      setZoom((z) => {
+        const next = Math.min(4, Math.max(1, +(z + (e.deltaY < 0 ? 0.2 : -0.2)).toFixed(2)));
+        if (next === 1) setPan({ x: 0, y: 0 });
+        return next;
+      });
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
 
   useEffect(() => {
     startStream();
@@ -410,6 +449,11 @@ const CameraCard: React.FC<{
           <div className="text-xs text-[#9CA3AF] mt-1 font-mono font-semibold truncate">
             {cam.ip} {cam.mac ? `• ${cam.mac}` : ''}
             {cam.latencyMs !== null ? ` • ${cam.latencyMs} ms` : ''}
+            {details?.device?.manufacturer || details?.device?.model
+              ? ` • ONVIF: ${[details.device.manufacturer, details.device.model].filter(Boolean).join(' ')}`
+              : cam.brand || cam.model
+              ? ` • Config: ${[cam.brand, cam.model].filter(Boolean).join(' ')}`
+              : ''}
           </div>
         </div>
 
@@ -436,21 +480,17 @@ const CameraCard: React.FC<{
               e.stopPropagation();
               setQuality((q) => (q === 'hd' ? 'sd' : 'hd'));
             }}
-            aria-label={quality === 'hd' ? 'Mudar para SD' : 'Mudar para HD'}
-            title={quality === 'hd' ? 'Qualidade: HD (clique para SD)' : 'Qualidade: SD (clique para HD)'}
-            className={`min-w-[44px] h-9 px-2 rounded-xl border flex items-center justify-center cursor-pointer transition-colors text-[11px] font-mono font-bold ${
-              quality === 'hd'
-                ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35 hover:bg-[#22C55E]/25'
-                : 'bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] border-white/[0.14]'
-            }`}
+            aria-label={quality === 'hd' ? 'Mudar rota para SD' : 'Mudar rota para HD'}
+            title="Rota solicitada (backend transmite MJPEG em SD subStream para estabilidade)"
+            className="min-w-[44px] h-9 px-2 rounded-xl border flex items-center justify-center cursor-pointer transition-colors text-[11px] font-mono font-bold bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] border-white/[0.14]"
           >
-            {quality.toUpperCase()}
+            {quality === 'hd' ? 'SD (MJPEG)' : 'SD'}
           </button>
           <button
             type="button"
             onClick={(e) => {
               e.stopPropagation();
-              startStream();
+              void startStream(true);
               onRefresh();
             }}
             aria-label="Reconectar câmera"
@@ -498,14 +538,6 @@ const CameraCard: React.FC<{
           <div
             ref={containerRef}
             className={`relative bg-[#0D0F13] flex items-center justify-center overflow-hidden border border-white/[0.14] ${fullscreen ? 'w-full h-full' : 'aspect-video max-h-[52vh] sm:max-h-[58vh] rounded-xl'}`}
-            onWheel={(e) => {
-              e.preventDefault();
-              setZoom((z) => {
-                const next = Math.min(4, Math.max(1, +(z + (e.deltaY < 0 ? 0.2 : -0.2)).toFixed(2)));
-                if (next === 1) setPan({ x: 0, y: 0 });
-                return next;
-              });
-            }}
             onPointerDown={(e) => {
               if (zoom <= 1) return;
               if ((e.target as HTMLElement).closest('button,input')) return;
@@ -532,16 +564,36 @@ const CameraCard: React.FC<{
               style={{ transform: `translate(${pan.x}px, ${pan.y}px) scale(${zoom})`, transformOrigin: 'center center' }}
             />
             {liveState !== 'live' && (
-              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center bg-[#0D0F13]/70">
+              <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 p-4 text-center bg-[#0D0F13]/75">
                 <div className="p-2.5 rounded-2xl bg-white/[0.08] border border-white/[0.16]">
                   <UbuntuRoundelLogo size="lg" />
                 </div>
                 <div className="text-sm text-white font-bold font-title">
-                  {liveState === 'connecting' ? 'Conectando à câmera...' : 'Reconectando...'}
+                  {liveState === 'connecting'
+                    ? 'Conectando à câmera...'
+                    : cam.online
+                    ? 'Falha temporária no stream ao vivo'
+                    : 'Câmera offline'}
                 </div>
-                <div className="text-[11px] font-mono text-[#A1A7B3]">
-                  Iniciando stream {quality.toUpperCase()}, pode levar alguns segundos
+                <div className="text-[11px] font-mono text-[#A1A7B3] max-w-sm">
+                  {liveState === 'connecting'
+                    ? `Iniciando stream MJPEG (${cam.streamNameSub || quality.toUpperCase()}), aguarde alguns segundos...`
+                    : (playerError || cam.error || 'Sem resposta RTSP no momento.')}
                 </div>
+                {liveState === 'error' && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      void startStream(true);
+                      onRefresh();
+                    }}
+                    className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white border border-white/[0.24] text-xs font-mono font-bold flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    Reconectar agora
+                  </button>
+                )}
               </div>
             )}
             <audio
@@ -570,7 +622,9 @@ const CameraCard: React.FC<{
               <span className={`px-2.5 py-0.5 rounded-lg border backdrop-blur-sm ${liveState === 'live' ? 'bg-[#22C55E]/25 text-[#6EE7B7] border-[#22C55E]/40' : liveState === 'connecting' ? 'bg-[#F59E0B]/25 text-[#FDE68A] border-[#F59E0B]/40' : 'bg-[#EF4444]/25 text-[#FCA5A5] border-[#EF4444]/40'}`}>
                 {liveState === 'live' ? 'AO VIVO' : liveState === 'connecting' ? 'CONECTANDO' : 'ERRO'}
               </span>
-              <span className={`px-2.5 py-0.5 rounded-lg border backdrop-blur-sm ${quality === 'hd' ? 'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/35' : 'bg-black/55 text-[#F3F4F6] border-white/[0.2]'}`}>{quality.toUpperCase()}</span>
+              <span className="px-2.5 py-0.5 rounded-lg border backdrop-blur-sm bg-black/55 text-[#F3F4F6] border-white/[0.2]" title="Backend transcodifica o sub-stream RTSP para MJPEG para estabilidade no navegador">
+                SD ({cam.streamNameSub || 'sub'})
+              </span>
               {audioOn && <span className="px-2.5 py-0.5 rounded-lg bg-white/[0.22] text-white border border-white/[0.3] backdrop-blur-sm">ÁUDIO</span>}
               {audioErr && <span className="px-2.5 py-0.5 rounded-lg bg-[#EF4444]/25 text-[#FCA5A5] border border-[#EF4444]/40 backdrop-blur-sm">{audioErr}</span>}
             </div>
@@ -605,9 +659,9 @@ const CameraCard: React.FC<{
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
             <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Status</div><div className={`font-mono font-extrabold ${cam.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{cam.online?'Online':'Sem sinal'}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Fonte</div><div className="font-mono font-extrabold text-[#F3F4F6]">RTSP {quality.toUpperCase()}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">NVR</div><div className="font-mono font-extrabold text-[#F3F4F6]">{cam.nvrEnabled?'microSD':'—'}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Servidor</div><div className="font-mono font-extrabold text-[#6EE7B7]">Sem gravação</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Fonte MJPEG</div><div className="font-mono font-extrabold text-[#F3F4F6]">RTSP {cam.streamNameSub || 'SD'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">NVR</div><div className="font-mono font-extrabold text-[#F3F4F6]">{cam.nvrEnabled?'microSD':'Desativado'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Servidor</div><div className="font-mono font-extrabold text-[#6EE7B7]">Sem gravação local</div></div>
           </div>
 
           {(playerError || cam.error) && (
@@ -707,7 +761,9 @@ const CameraCard: React.FC<{
             </div>
             {!rec && (
               <div className="text-[11px] text-[#9CA3AF] leading-relaxed">
-                Esta Yoosee não expõe replay ONVIF padrão. Sem endpoint de playback confirmado, a reprodução do cartão SD não é exibida no painel.
+                {cam.brand === 'yoosee'
+                  ? 'Câmera Yoosee geralmente não expõe replay ONVIF padrão. Clique em Sondar para verificar o suporte real.'
+                  : 'Clique em Sondar para verificar armazenamento/replay ONVIF exposto pela câmera conectada.'}
               </div>
             )}
             {rec && (
@@ -734,11 +790,13 @@ const CameraCard: React.FC<{
 
           {detailsOpen && (
             <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-3.5 text-xs text-[#F3F4F6]">
-              <div className="font-black font-title text-white mb-2">Informações / Configs</div>
+              <div className="font-black font-title text-white mb-2">Dispositivo Conectado vs Configurado</div>
               {!details ? <div className="text-[#9CA3AF] font-medium">Carregando...</div> : details.error ? <div className="text-[#FCA5A5] font-semibold">{details.error}</div> : (
                 <div className="grid grid-cols-1 gap-1.5 font-mono text-[11px]">
-                  <div className="text-[#9CA3AF]">Fabricante: <span className="text-[#F3F4F6] font-bold">{details.device?.manufacturer || '—'}</span></div>
-                  <div className="text-[#9CA3AF]">Modelo: <span className="text-[#F3F4F6] font-bold">{details.device?.model || '—'}</span></div>
+                  <div className="text-[#9CA3AF]">IP conectado: <span className="text-[#F3F4F6] font-bold">{details.network?.ip || cam.ip}</span>{details.network?.mac ? ` (${details.network.mac})` : ''}</div>
+                  <div className="text-[#9CA3AF]">Configuração: <span className="text-[#F3F4F6] font-bold">{[cam.brand, cam.model].filter(Boolean).join(' / ') || 'Não especificado'}</span></div>
+                  <div className="text-[#9CA3AF]">ONVIF Fabricante: <span className="text-[#F3F4F6] font-bold">{details.device?.manufacturer || '—'}</span></div>
+                  <div className="text-[#9CA3AF]">ONVIF Modelo: <span className="text-[#F3F4F6] font-bold">{details.device?.model || '—'}</span></div>
                   <div className="text-[#9CA3AF]">Firmware: <span className="text-[#F3F4F6] font-bold">{details.device?.firmware || '—'}</span></div>
                   <div className="text-[#9CA3AF]">Serial: <span className="text-[#F3F4F6] font-bold">{details.device?.serial || '—'}</span></div>
                   <div className="text-[#9CA3AF]">LED: {details.controls?.led?.note}</div>
@@ -934,7 +992,7 @@ export const CamerasTab: React.FC = () => {
 
       {/* Rodapé de Notas */}
       <div className="text-xs text-[#A1A7B3] border border-white/[0.12] rounded-2xl p-3.5 bg-white/[0.045]">
-        <span className="font-bold text-[#F3F4F6]">Notas:</span> HD/SD selecionável (HD = melhor definição). Zoom digital no player. PTZ/áudio por RTSP/ONVIF. LED e replay microSD não expostos por ONVIF padrão nesta Yoosee; UI mostra suporte real e limitações.
+        <span className="font-bold text-[#F3F4F6]">Notas:</span> Live MJPEG utiliza sub-stream SD para baixa latência e estabilidade no navegador. Zoom digital no player, PTZ/áudio via RTSP/ONVIF e leitura de identidade ONVIF comparada à câmera configurada.
       </div>
     </div>
   );

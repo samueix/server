@@ -69,6 +69,9 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
   const [nowTs, setNowTs] = useState<number>(initialNow);
   const [hoverIndex, setHoverIndex] = useState<number | null>(null);
   const [history, setHistory] = useState<HistoryPoint[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [loadError, setLoadError] = useState<string | null>(null);
+  const [reloadTick, setReloadTick] = useState<number>(0);
   const [intervalMs, setIntervalMs] = useState<number>(60000);
   const [drag, setDrag] = useState<null | { mode: 'start' | 'end' | 'pan'; originX: number; start0: number; end0: number }>(null);
   const containerRef = useRef<HTMLDivElement | null>(null);
@@ -99,21 +102,29 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
           `/api/adguard/history?from=${Math.floor(reqStart)}&to=${Math.floor(reqEnd)}`,
           { headers: { ...getAuthHeaders() } }
         );
-        if (!res.ok) return;
+        if (!res.ok) {
+          if (mounted) setLoadError(`HTTP ${res.status}`);
+          return;
+        }
         const data = await res.json();
         if (mounted && Array.isArray(data.points)) {
           setHistory(data.points);
+          setLoadError(null);
           if (Number.isFinite(Number(data.intervalMs)) && Number(data.intervalMs) > 0) {
             setIntervalMs(Number(data.intervalMs));
           }
           setNowTs(Date.now());
         }
-      } catch {}
+      } catch (e: any) {
+        if (mounted) setLoadError(e?.message || 'Erro de rede');
+      } finally {
+        if (mounted) setLoading(false);
+      }
     };
     load(false);
     const id = setInterval(() => load(true), 60000);
     return () => { mounted = false; clearInterval(id); };
-  }, [windowStart, windowEnd, drag]);
+  }, [windowStart, windowEnd, drag, reloadTick]);
 
   const { rawAllowed, rawBlocked, length, bucketDates } = useMemo(() => {
     const cap = (n: number) => (Number.isFinite(n) && n >= 0 ? Math.min(n, 500000) : 0);
@@ -146,28 +157,28 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
 
   const timeLabels = useMemo(() => {
     const markers: { pct: number; label: string }[] = [];
-    const count = Math.max(1, length);
     const steps = [0, 0.25, 0.5, 0.75, 1];
-    const spanMs = windowEnd - windowStart;
+    const spanMs = Math.max(1, windowEnd - windowStart);
     const sameDay = spanMs <= 26 * 3600 * 1000 && new Date(windowStart).toDateString() === new Date(windowEnd).toDateString();
     const fmt = (d: Date) => sameDay
       ? d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' })
       : d.toLocaleString('pt-BR', { day: '2-digit', month: '2-digit', hour: '2-digit', minute: '2-digit' });
     steps.forEach((pct) => {
-      const idx = Math.min(count - 1, Math.max(0, Math.round(pct * (count - 1))));
-      const d = bucketDates[idx] || new Date(windowStart + pct * spanMs);
-      markers.push({ pct, label: fmt(d) });
+      const targetTs = windowStart + pct * spanMs;
+      markers.push({ pct, label: fmt(new Date(targetTs)) });
     });
     return markers;
-  }, [length, bucketDates, windowStart, windowEnd]);
+  }, [windowStart, windowEnd]);
 
-  // Geometria calibrada para nunca sobrepor linhas nos rótulos 0 e maxVal
+  // Geometria calibrada com margem direita para eixo Y nunca colidir com curvas
   const paddingTop = 22;
   const paddingBottom = 24;
+  const paddingRight = 52;
   const baseLineY = height - paddingBottom;
 
-  const { allowedPath, blockedPath, allowedCoords, blockedCoords, maxVal, width } = useMemo(() => {
+  const { allowedPath, blockedPath, allowedCoords, blockedCoords, maxVal, width, plotWidth } = useMemo(() => {
     const svgWidth = 800;
+    const pWidth = svgWidth - paddingRight;
     const effectiveHeight = Math.max(24, baseLineY - paddingTop);
 
     const allValues = [...rawAllowed, ...rawBlocked];
@@ -178,7 +189,7 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
     const toCoords = (series: number[]): [number, number][] => {
       if (series.length === 0) return [];
       return series.map((val, idx) => {
-        const x = (idx / Math.max(1, series.length - 1)) * svgWidth;
+        const x = (idx / Math.max(1, series.length - 1)) * pWidth;
         const normalized = Math.max(0, Math.min(1, val / range));
         const y = baseLineY - normalized * effectiveHeight;
         return [x, y];
@@ -189,12 +200,13 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
     const bCoords = toCoords(rawBlocked);
 
     return {
-      allowedPath: generateMonotonePath(aCoords, paddingTop, baseLineY, svgWidth),
-      blockedPath: generateMonotonePath(bCoords, paddingTop, baseLineY, svgWidth),
+      allowedPath: generateMonotonePath(aCoords, paddingTop, baseLineY, pWidth),
+      blockedPath: generateMonotonePath(bCoords, paddingTop, baseLineY, pWidth),
       allowedCoords: aCoords,
       blockedCoords: bCoords,
       maxVal: computedMax,
       width: svgWidth,
+      plotWidth: pWidth,
     };
   }, [rawAllowed, rawBlocked, baseLineY]);
 
@@ -202,8 +214,10 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
     if (!containerRef.current || length <= 0) return;
     const rect = containerRef.current.getBoundingClientRect();
     if (rect.width <= 0) return;
+    const plotFrac = plotWidth / width;
+    const usableW = Math.max(1, rect.width * plotFrac);
     const relativeX = clientX - rect.left;
-    const xRatio = Math.max(0, Math.min(1, relativeX / rect.width));
+    const xRatio = Math.max(0, Math.min(1, relativeX / usableW));
     const idx = Math.round(xRatio * (length - 1));
     setHoverIndex(idx);
   };
@@ -239,7 +253,7 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
   const hoverBlocked = hoverIndex !== null && length > 0 ? Math.round(rawBlocked[hoverIndex] ?? 0) : null;
   const hoverTotal = hoverAllowed !== null && hoverBlocked !== null ? (hoverAllowed + hoverBlocked) : null;
   const hoverBlockedPercent = hoverTotal && hoverTotal > 0 ? ((hoverBlocked! / hoverTotal) * 100).toFixed(1) : '0.0';
-  const hoverXPercent = hoverIndex !== null && length > 0 ? (hoverIndex / Math.max(1, length - 1)) * 100 : 0;
+  const hoverXPercent = hoverIndex !== null && length > 0 ? ((hoverIndex / Math.max(1, length - 1)) * (plotWidth / width)) * 100 : 0;
 
   const hoverAllowedYPercent =
     hoverIndex !== null && allowedCoords[hoverIndex]
@@ -325,7 +339,7 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
             <span className="text-xs text-[#A1A7B3] tabular-nums font-semibold">
               {hoverAllowed !== null
                 ? `(${hoverAllowed.toLocaleString('pt-BR')})`
-                : `(soma: ${statsAllowed.sum.toLocaleString('pt-BR')} | pico: ${statsAllowed.max.toLocaleString('pt-BR')})`}
+                : `(no intervalo: ${statsAllowed.sum.toLocaleString('pt-BR')} | pico: ${statsAllowed.max.toLocaleString('pt-BR')})`}
             </span>
           </div>
           <div className="flex items-center gap-1.5">
@@ -334,9 +348,12 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
             <span className="text-xs text-[#A1A7B3] tabular-nums font-semibold">
               {hoverBlocked !== null
                 ? `(${hoverBlocked.toLocaleString('pt-BR')})`
-                : `(soma: ${statsBlocked.sum.toLocaleString('pt-BR')} | pico: ${statsBlocked.max.toLocaleString('pt-BR')})`}
+                : `(no intervalo: ${statsBlocked.sum.toLocaleString('pt-BR')} | pico: ${statsBlocked.max.toLocaleString('pt-BR')})`}
             </span>
           </div>
+          <span className="text-[11px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] border border-white/[0.12] text-[#D1D5DB] tabular-nums">
+            Total no intervalo: {(statsAllowed.sum + statsBlocked.sum).toLocaleString('pt-BR')}
+          </span>
         </div>
 
         <div className="flex items-center gap-2 flex-wrap justify-end">
@@ -389,21 +406,38 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
           style={{ height: `${height}px` }}
         >
           <svg viewBox={`0 0 ${width} ${height}`} className="w-full h-full block" preserveAspectRatio="none">
-            <line x1="0" y1={gridY(0)} x2={width} y2={gridY(0)} stroke="currentColor" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <line x1="0" y1={gridY(0.25)} x2={width} y2={gridY(0.25)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <line x1="0" y1={gridY(0.5)} x2={width} y2={gridY(0.5)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <line x1="0" y1={gridY(0.75)} x2={width} y2={gridY(0.75)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
-            <line x1="0" y1={baseLineY} x2={width} y2={baseLineY} stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1={gridY(0)} x2={plotWidth} y2={gridY(0)} stroke="currentColor" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1={gridY(0.25)} x2={plotWidth} y2={gridY(0.25)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1={gridY(0.5)} x2={plotWidth} y2={gridY(0.5)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1={gridY(0.75)} x2={plotWidth} y2={gridY(0.75)} stroke="currentColor" strokeOpacity="0.1" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+            <line x1="0" y1={baseLineY} x2={plotWidth} y2={baseLineY} stroke="currentColor" strokeOpacity="0.2" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
             {blockedPath && <path d={blockedPath} fill="none" stroke="#F87171" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
             {allowedPath && <path d={allowedPath} fill="none" stroke="#34D399" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" vectorEffect="non-scaling-stroke" />}
           </svg>
 
           {length === 0 && (
-            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-              <span className="text-xs font-mono text-[#A1A7B3] px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.1]">
-                Aguardando pontos de histórico DNS...
-              </span>
+            <div className="absolute inset-0 flex items-center justify-center gap-2 px-3">
+              {loading ? (
+                <span className="text-xs font-mono text-[#A1A7B3] px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.1]">
+                  Carregando histórico DNS...
+                </span>
+              ) : loadError ? (
+                <div className="flex items-center gap-2 px-3 py-1.5 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/35 text-xs font-mono text-[#FCA5A5]">
+                  <span>Erro ao carregar histórico ({loadError})</span>
+                  <button
+                    type="button"
+                    onClick={() => { setLoading(true); setReloadTick((t) => t + 1); }}
+                    className="underline text-white font-bold cursor-pointer"
+                  >
+                    Tentar novamente
+                  </button>
+                </div>
+              ) : (
+                <span className="text-xs font-mono text-[#A1A7B3] px-3 py-1 rounded-full bg-white/[0.06] border border-white/[0.1]">
+                  Sem consultas registradas neste intervalo
+                </span>
+              )}
             </div>
           )}
 
@@ -447,7 +481,7 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
               className="absolute pointer-events-none z-20 top-2 transition-transform duration-75"
               style={{
                 left: `${hoverXPercent}%`,
-                transform: hoverXPercent < 20 ? 'translateX(8px)' : hoverXPercent > 80 ? 'translateX(calc(-100% - 8px))' : 'translateX(-50%)'
+                transform: hoverXPercent < 30 ? 'translateX(8px)' : hoverXPercent > 70 ? 'translateX(calc(-100% - 8px))' : 'translateX(-50%)'
               }}
             >
               <div className="bg-[#181B21]/95 backdrop-blur-md border border-white/[0.16] rounded-xl p-2.5 shadow-[0_14px_34px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.16)] text-xs font-mono min-w-[180px] sm:min-w-[210px]">
@@ -490,12 +524,12 @@ export const DualQueryChart: React.FC<DualQueryChartProps> = ({ height = 240 }) 
           <span>Janela de tempo ({resLabel})</span>
           <span className="text-[#F3F4F6] tabular-nums">{fmtFull(windowStart)} — {fmtFull(windowEnd)}</span>
         </div>
-        <div ref={sliderRef} className="relative h-8 rounded-full border border-white/[0.14] bg-white/[0.04] overflow-hidden touch-none">
+        <div ref={sliderRef} className="relative h-10 sm:h-8 rounded-full border border-white/[0.14] bg-white/[0.04] overflow-hidden touch-none">
           <div className="absolute inset-y-0 bg-black/35" style={{ left: 0, width: `${leftPct}%` }} />
           <div className="absolute inset-y-0 bg-black/35" style={{ left: `${rightPct}%`, right: 0 }} />
-          <div className="absolute top-1/2 h-2.5 -mt-[5px] rounded-full bg-white/[0.2] border border-white/[0.35] cursor-grab active:cursor-grabbing" style={{ left: `${leftPct}%`, width: `${Math.max(1, rightPct - leftPct)}%` }} onPointerDown={onSliderPointerDown('pan')} title="Arraste para mover a janela" />
-          <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-white border-2 border-[#1A1D22] shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${leftPct}%` }} onPointerDown={onSliderPointerDown('start')} title="Início" />
-          <div className="absolute top-1/2 w-4 h-4 -ml-2 -mt-2 rounded-full cursor-ew-resize bg-white border-2 border-[#1A1D22] shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${rightPct}%` }} onPointerDown={onSliderPointerDown('end')} title="Fim" />
+          <div className="absolute top-1/2 h-3 sm:h-2.5 -mt-[6px] sm:-mt-[5px] rounded-full bg-white/[0.2] border border-white/[0.35] cursor-grab active:cursor-grabbing" style={{ left: `${leftPct}%`, width: `${Math.max(1, rightPct - leftPct)}%` }} onPointerDown={onSliderPointerDown('pan')} title="Arraste para mover a janela" />
+          <div className="absolute top-1/2 w-6 h-6 sm:w-4 sm:h-4 -ml-3 sm:-ml-2 -mt-3 sm:-mt-2 rounded-full cursor-ew-resize bg-white border-2 border-[#1A1D22] shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${leftPct}%` }} onPointerDown={onSliderPointerDown('start')} title="Início" />
+          <div className="absolute top-1/2 w-6 h-6 sm:w-4 sm:h-4 -ml-3 sm:-ml-2 -mt-3 sm:-mt-2 rounded-full cursor-ew-resize bg-white border-2 border-[#1A1D22] shadow-[0_2px_8px_rgba(0,0,0,0.5)]" style={{ left: `${rightPct}%` }} onPointerDown={onSliderPointerDown('end')} title="Fim" />
         </div>
         <div className="flex justify-between text-[10px] font-mono text-[#9CA3AF] mt-1 tabular-nums">
           <span>{fmtFull(sliderMin)}</span>

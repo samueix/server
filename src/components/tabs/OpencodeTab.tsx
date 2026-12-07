@@ -93,17 +93,18 @@ export const OpencodeTab: React.FC = () => {
       const res = await fetch('/api/opencode/models', {
         headers: { 'Accept': 'application/json', ...getAuthHeaders() }
       });
-      if (res.ok) {
-        const json = await res.json();
-        if (Array.isArray(json.models) && json.models.length > 0) {
-          setModels(json.models);
-        }
-        if (json.defaultModel) {
-          setDefaultModel(json.defaultModel);
-          setSelectedModel(prev => prev || json.defaultModel);
-        }
+      if (!res.ok) throw new Error(`HTTP ${res.status} ao listar modelos Opencode`);
+      const json = await res.json();
+      if (Array.isArray(json.models) && json.models.length > 0) {
+        setModels(json.models);
       }
-    } catch {}
+      if (json.defaultModel) {
+        setDefaultModel(json.defaultModel);
+        setSelectedModel(prev => prev || json.defaultModel);
+      }
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Falha ao consultar modelos do Opencode.');
+    }
   };
 
   const fetchMetrics = async () => {
@@ -111,11 +112,12 @@ export const OpencodeTab: React.FC = () => {
       const res = await fetch('/api/opencode/tokens', {
         headers: { 'Accept': 'application/json', ...getAuthHeaders() }
       });
-      if (res.ok) {
-        const json = await res.json();
-        setMetrics(json);
-      }
-    } catch {}
+      if (!res.ok) throw new Error(`HTTP ${res.status} ao carregar quota de tokens`);
+      const json = await res.json();
+      setMetrics(json);
+    } catch (e: any) {
+      setErrorMsg(prev => prev || e?.message || 'Falha ao carregar métricas de tokens.');
+    }
   };
 
   const fetchSessions = async () => {
@@ -124,20 +126,20 @@ export const OpencodeTab: React.FC = () => {
       const res = await fetch('/api/opencode/sessions', {
         headers: { 'Accept': 'application/json', ...getAuthHeaders() }
       });
-      if (res.ok) {
-        const json: OpencodeSession[] = await res.json();
-        const panelSessions = json.filter(s => s.source !== 'telegram');
-        setSessions(panelSessions);
-        if (!currentSessionId && panelSessions.length > 0) {
-          loadSessionMessages(panelSessions[0].id, panelSessions[0].model);
-        } else if (currentSessionId && !panelSessions.some(s => s.id === currentSessionId)) {
-          setMessages([]);
-          setCurrentSessionId('');
-          if (panelSessions.length > 0) loadSessionMessages(panelSessions[0].id, panelSessions[0].model);
-        }
+      if (!res.ok) throw new Error(`HTTP ${res.status} ao carregar sessões`);
+      const json: OpencodeSession[] = await res.json();
+      const panelSessions = json.filter(s => s.source !== 'telegram');
+      setSessions(panelSessions);
+      if (!currentSessionId && panelSessions.length > 0) {
+        loadSessionMessages(panelSessions[0].id, panelSessions[0].model);
+      } else if (currentSessionId && !panelSessions.some(s => s.id === currentSessionId)) {
+        setMessages([]);
+        setCurrentSessionId('');
+        if (panelSessions.length > 0) loadSessionMessages(panelSessions[0].id, panelSessions[0].model);
       }
-    } catch {}
-    finally {
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Falha ao carregar histórico de sessões.');
+    } finally {
       setLoadingHistory(false);
     }
   };
@@ -154,14 +156,15 @@ export const OpencodeTab: React.FC = () => {
       const res = await fetch(`/api/opencode/sessions/${sessionId}`, {
         headers: { 'Accept': 'application/json', ...getAuthHeaders() }
       });
-      if (res.ok) {
-        const json = await res.json();
-        setMessages(json.messages || []);
-        if (json.session?.model) {
-          setSelectedModel(json.session.model);
-        }
+      if (!res.ok) throw new Error(`HTTP ${res.status} ao abrir sessão`);
+      const json = await res.json();
+      setMessages(json.messages || []);
+      if (json.session?.model) {
+        setSelectedModel(json.session.model);
       }
-    } catch {}
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Falha ao carregar mensagens da sessão.');
+    }
   };
 
   const handleModelChange = async (newModel: string) => {
@@ -173,13 +176,14 @@ export const OpencodeTab: React.FC = () => {
           headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
           body: JSON.stringify({ model: newModel })
         });
-        if (res.ok) {
-          const json = await res.json();
-          if (json.session) {
-            setSessions(prev => prev.map(s => s.id === currentSessionId ? { ...s, model: newModel } : s));
-          }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const json = await res.json();
+        if (json.session) {
+          setSessions(prev => prev.map(s => s.id === currentSessionId ? { ...s, model: newModel } : s));
         }
-      } catch {}
+      } catch (e: any) {
+        setErrorMsg(e?.message || 'Falha ao alterar modelo da sessão.');
+      }
     }
   };
 
@@ -190,29 +194,34 @@ export const OpencodeTab: React.FC = () => {
         headers: { 'Content-Type': 'application/json', ...getAuthHeaders() },
         body: JSON.stringify({ title: 'Nova Sessão com Lux e Opencode', model: selectedModel })
       });
-      if (res.ok) {
-        const newSess = await res.json();
-        setSessions(prev => [newSess, ...prev]);
-        setCurrentSessionId(newSess.id);
-        if (newSess.model) setSelectedModel(newSess.model);
-        setMessages([]);
-      }
-    } catch {}
+      if (!res.ok) throw new Error(`HTTP ${res.status} ao criar sessão`);
+      const newSess = await res.json();
+      setSessions(prev => [newSess, ...prev]);
+      setCurrentSessionId(newSess.id);
+      if (newSess.model) setSelectedModel(newSess.model);
+      setMessages([]);
+      setErrorMsg(null);
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Falha ao criar nova conversa.');
+    }
   };
 
   const handleDeleteSession = async (sessionId: string, e: React.MouseEvent) => {
     e.stopPropagation();
     try {
-      await fetch(`/api/opencode/sessions/${sessionId}`, {
+      const res = await fetch(`/api/opencode/sessions/${sessionId}`, {
         method: 'DELETE',
         headers: { ...getAuthHeaders() }
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setSessions(prev => prev.filter(s => s.id !== sessionId));
       if (currentSessionId === sessionId) {
         setMessages([]);
         setCurrentSessionId('');
       }
-    } catch {}
+    } catch (e: any) {
+      setErrorMsg(e?.message || 'Falha ao remover sessão.');
+    }
   };
 
   const handleSendMessage = async (customPrompt?: string) => {

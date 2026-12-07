@@ -124,6 +124,8 @@ export interface ApiUptime {
   horas: number;
   minutos: number;
   segundos: number;
+  current_time?: string;
+  boot_time?: number;
 }
 
 export interface ApiCpu {
@@ -198,6 +200,7 @@ export interface ApiTemperatureResponse {
 
 export interface ApiServerResponse {
   servidor: string;
+  timestamp?: string;
   sistema: ApiSystemInfo;
   uptime: ApiUptime;
   cpu: ApiCpu;

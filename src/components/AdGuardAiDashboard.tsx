@@ -498,7 +498,7 @@ export const AdGuardAiDashboard: React.FC = () => {
           hasNewQueryPing ? 'border-[#34D399]/50' : 'border-white/[0.12]'
         }`}>
           <div className="flex items-center justify-between">
-            <span className="text-xs text-[#A1A7B3] font-bold">Total consultas</span>
+            <span className="text-xs text-[#A1A7B3] font-bold">Total acumulado</span>
             {directStatus.state === 'CONNECTED' && (
               <span className="px-2 py-0.5 rounded-full text-[9px] font-mono bg-[#22C55E]/15 text-[#6EE7B7] border border-[#22C55E]/35 font-bold">
                 Ao vivo
@@ -507,9 +507,11 @@ export const AdGuardAiDashboard: React.FC = () => {
           </div>
           <div className="mt-2 flex items-baseline justify-between">
             <span className="text-xl font-bold font-mono tabular-nums text-[#F3F4F6]">
-              {totalQueries.toLocaleString()}
+              {totalQueries.toLocaleString('pt-BR')}
             </span>
-            <span className="text-[10px] font-mono text-[#A1A7B3] font-bold">24h</span>
+            <span className="text-[10px] font-mono text-[#A1A7B3] font-bold">
+              {stats?.time_units === 'days' ? 'dias' : 'global'}
+            </span>
           </div>
           <span className="text-xs text-[#60A5FA] mt-1 flex items-center gap-1 font-mono font-bold">
             <Activity className="w-3.5 h-3.5 text-[#60A5FA]" />
@@ -591,17 +593,19 @@ export const AdGuardAiDashboard: React.FC = () => {
         <div className={`${cardBase} lg:col-span-2 p-3.5 sm:p-4`}>
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 mb-3">
             <div>
-              <h3 className="text-xs font-bold font-title text-[#F3F4F6]">Linha do tempo de consultas DNS (24 horas)</h3>
-              <p className="text-xs text-[#A1A7B3]">Volume total versus consultas filtradas</p>
+              <h3 className="text-xs font-bold font-title text-[#F3F4F6]">
+                Linha do tempo de consultas DNS ({stats?.dns_queries?.length || 0} {stats?.time_units === 'days' ? 'dias' : 'horas'})
+              </h3>
+              <p className="text-xs text-[#A1A7B3]">Série da janela vs acumulado total ({totalQueries.toLocaleString('pt-BR')})</p>
             </div>
             <div className="flex items-center flex-wrap gap-3 text-xs font-mono">
               <span className="flex items-center gap-1.5 text-[#60A5FA] font-bold">
                 <span className="w-2.5 h-2.5 rounded-sm bg-[#60A5FA]" />
-                Total ({totalQueries.toLocaleString()})
+                Série ({(stats?.dns_queries || []).reduce((a, b) => a + b, 0).toLocaleString('pt-BR')})
               </span>
               <span className="flex items-center gap-1.5 text-[#F87171] font-bold">
                 <span className="w-2.5 h-2.5 rounded-sm bg-[#F87171]" />
-                Bloqueados ({blockedQueries.toLocaleString()})
+                Bloqueados ({(stats?.blocked_filtering || []).reduce((a, b) => a + b, 0).toLocaleString('pt-BR')})
               </span>
             </div>
           </div>
@@ -609,15 +613,23 @@ export const AdGuardAiDashboard: React.FC = () => {
           {stats?.dns_queries && stats.dns_queries.length > 0 ? (
             <div className="h-40 flex items-end gap-1.5 pt-4 pb-1 px-2 border-b border-white/[0.14] overflow-x-auto bg-white/[0.03] rounded-t-xl">
               {stats.dns_queries.map((val, idx) => {
+                const len = stats.dns_queries!.length;
+                const offset = len - 1 - idx;
+                const bucketDate = stats.time_units === 'days'
+                  ? new Date(Date.now() - offset * 86400 * 1000)
+                  : new Date(Date.now() - offset * 3600 * 1000);
+                const bucketLabel = stats.time_units === 'days'
+                  ? bucketDate.toLocaleDateString('pt-BR', { day: '2-digit', month: '2-digit' })
+                  : `${String(bucketDate.getHours()).padStart(2, '0')}h`;
                 const blockedVal = (stats?.blocked_filtering?.[idx] ?? 0);
-                const maxVal = Math.max(...stats.dns_queries, 1);
+                const maxVal = Math.max(...stats.dns_queries!, 1);
                 const heightPct = Math.round((val / maxVal) * 100);
                 const blockedHeightPct = Math.round((blockedVal / maxVal) * 100);
 
                 return (
-                  <div key={idx} className="flex-1 min-w-[10px] flex flex-col items-center gap-1 h-full justify-end group relative">
+                  <div key={idx} className="flex-1 min-w-[14px] flex flex-col items-center gap-1 h-full justify-end group relative">
                     <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 px-2 py-0.5 rounded-lg bg-[#181B21]/95 border border-white/[0.16] shadow-lg text-[10px] font-mono font-bold text-[#F3F4F6] whitespace-nowrap z-10 pointer-events-none tabular-nums">
-                      {idx + 1}h: {val} ({blockedVal} bloq)
+                      {bucketLabel}: {val} ({blockedVal} bloq)
                     </div>
 
                     <div className="w-full flex items-end gap-0.5 h-full">
@@ -630,7 +642,7 @@ export const AdGuardAiDashboard: React.FC = () => {
                         style={{ height: `${blockedVal > 0 ? Math.max(blockedHeightPct, 3) : 0}%` }}
                       />
                     </div>
-                    <span className="text-[9px] font-mono font-bold text-[#9CA3AF]">{idx + 1}h</span>
+                    <span className="text-[9px] font-mono font-bold text-[#9CA3AF]">{bucketLabel}</span>
                   </div>
                 );
               })}

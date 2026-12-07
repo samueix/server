@@ -140,7 +140,7 @@ const NODES: ArchNode[] = [
     y: 164,
     w: 182,
     h: 64,
-    summary: 'Estrutura principal do painel React, navegação entre as 19 abas e barra superior.',
+    summary: 'Estrutura principal do painel React, navegação entre as 18 abas e barra superior.',
     details: [
       'Orquestra troca de abas sem recarregar a página.',
       'Exibe hostname, status do servidor, ações rápidas e controle de sessão.',
@@ -307,7 +307,7 @@ const NODES: ArchNode[] = [
     summary: 'Terminal bash interativo no servidor (admin) e manual técnico com diagrama vivo.',
     details: [
       'CommandsTab executa shell interativo no host via POST /api/terminal/exec.',
-      'DocumentationTab consolida arquitetura, manual das 19 abas e runbooks.',
+      'DocumentationTab consolida arquitetura, manual das 18 abas e runbooks.',
     ],
   },
 
@@ -686,27 +686,27 @@ const EDGES: ArchEdge[] = [
     from: 'login_screen',
     to: 'svc_auth',
     label: 'credenciais',
-    path: 'M 256 228 L 232 228 L 232 596 L 131 596 L 131 618',
-    labelX: 185,
-    labelY: 560,
+    path: 'M 256 228 L 232 228 L 232 550 L 131 550 L 131 618',
+    labelX: 131,
+    labelY: 558,
   },
   {
     id: 'e-telemetry-api',
     from: 'tab_telemetry',
     to: 'svc_api',
     label: 'telemetria',
-    path: 'M 222 284 L 232 284 L 232 560 L 333 560 L 333 618',
-    labelX: 333,
-    labelY: 560,
+    path: 'M 222 284 L 232 284 L 232 558 L 333 558 L 333 618',
+    labelX: 275,
+    labelY: 558,
   },
   {
     id: 'e-adguard-svc',
     from: 'tab_adguard',
     to: 'svc_adguard',
     label: 'DNS & IA',
-    path: 'M 222 372 L 434 372 L 434 596 L 535 596 L 535 618',
-    labelX: 486,
-    labelY: 560,
+    path: 'M 222 372 L 434 372 L 434 550 L 535 550 L 535 618',
+    labelX: 535,
+    labelY: 558,
   },
 
   {
@@ -714,7 +714,9 @@ const EDGES: ArchEdge[] = [
     from: 'tab_sec_files',
     to: 'svc_files_logs',
     label: 'arquivos/logs',
-    path: 'M 333 492 L 333 582 L 484 582 L 484 698',
+    path: 'M 333 492 L 333 558 L 484 558 L 484 698',
+    labelX: 408,
+    labelY: 558,
   },
   {
     id: 'e-auth-api',
@@ -729,10 +731,10 @@ const EDGES: ArchEdge[] = [
     id: 'e-api-ts',
     from: 'svc_api',
     to: 'ts_api',
-    label: 'REST /api/* & SSE',
+    label: 'REST & SSE',
     path: 'M 424 650 L 664 650 L 664 196 L 754 196',
-    labelX: 664,
-    labelY: 422,
+    labelX: 666,
+    labelY: 416,
   },
   {
     id: 'e-api-py',
@@ -748,37 +750,37 @@ const EDGES: ArchEdge[] = [
   // Node.js Server internal fan-out
   {
     id: 'e-ts-sys',
-    from: 'ts_server',
+    from: 'ts_api',
     to: 'ts_sys',
     path: 'M 994 228 L 994 240 L 798 240 L 798 252',
   },
   {
     id: 'e-ts-net',
-    from: 'ts_server',
+    from: 'ts_api',
     to: 'ts_net_logs',
     path: 'M 994 228 L 994 252',
   },
   {
     id: 'e-ts-sec',
-    from: 'ts_server',
+    from: 'ts_api',
     to: 'ts_sec',
     path: 'M 994 240 L 1190 240 L 1190 252',
   },
   {
     id: 'e-ts-files',
-    from: 'ts_server',
+    from: 'ts_api',
     to: 'ts_files',
     path: 'M 896 240 L 896 328 L 798 328 L 798 340',
   },
   {
     id: 'e-ts-opencode',
-    from: 'ts_server',
+    from: 'ts_api',
     to: 'ts_opencode',
-    path: 'M 994 316 L 994 340',
+    path: 'M 994 228 L 994 240 L 896 240 L 896 328 L 994 328 L 994 340',
   },
   {
     id: 'e-ts-db',
-    from: 'ts_server',
+    from: 'ts_api',
     to: 'ts_db',
     path: 'M 1092 240 L 1092 328 L 1190 328 L 1190 340',
   },
@@ -792,14 +794,14 @@ const EDGES: ArchEdge[] = [
   },
   {
     id: 'e-ts-adguard',
-    from: 'ts_server',
+    from: 'ts_api',
     to: 'ts_adguard_n8n',
     path: 'M 896 328 L 896 416 L 848 416 L 848 428',
   },
   {
-    id: 'e-ts-browser',
-    from: 'ts_server',
-    to: 'ts_browser',
+    id: 'e-ts-runtime',
+    from: 'ts_api',
+    to: 'ts_runtime',
     path: 'M 1092 328 L 1092 416 L 1140 416 L 1140 428',
   },
 
@@ -817,8 +819,8 @@ const EDGES: ArchEdge[] = [
     to: 'host_daemons',
     label: ':8081 / :5678',
     path: 'M 848 492 L 848 552 L 1042 552 L 1042 618',
-    labelX: 952,
-    labelY: 552,
+    labelX: 848,
+    labelY: 558,
   },
   {
     id: 'e-opencode-cli',
@@ -826,8 +828,8 @@ const EDGES: ArchEdge[] = [
     to: 'host_ai_media',
     label: 'spawn CLI',
     path: 'M 994 404 L 994 606 L 848 606 L 848 702',
-    labelX: 922,
-    labelY: 552,
+    labelX: 994,
+    labelY: 558,
   },
   {
     id: 'e-runtime-media',
@@ -915,7 +917,7 @@ const MERMAID_SOURCE = `flowchart TD
 
 export const ArchitectureDiagram: React.FC = () => {
   const [activeLayer, setActiveLayer] = useState<LayerId>('all');
-  const [selectedNodeId, setSelectedNodeId] = useState<string>('ts_server');
+  const [selectedNodeId, setSelectedNodeId] = useState<string>('ts_api');
   const [zoom, setZoom] = useState(1);
   const [copiedMermaid, setCopiedMermaid] = useState(false);
   const [hoveredNodeId, setHoveredNodeId] = useState<string | null>(null);
@@ -924,6 +926,7 @@ export const ArchitectureDiagram: React.FC = () => {
   const dragRef = useRef({ active: false, startX: 0, startY: 0, scrollLeft: 0, scrollTop: 0, moved: false });
   const didDragRef = useRef(false);
   const hasInteractedRef = useRef(false);
+  const userZoomedRef = useRef(false);
 
   const selectedNode = useMemo(
     () => NODES.find((n) => n.id === selectedNodeId) ?? NODES[0],
@@ -975,7 +978,7 @@ export const ArchitectureDiagram: React.FC = () => {
     }
   };
 
-  const clampZoom = (z: number) => Math.min(2.8, Math.max(0.35, z));
+  const clampZoom = (z: number) => Math.min(2.8, Math.max(0.45, z));
 
   const fitToWidth = () => {
     const el = canvasRef.current;
@@ -983,12 +986,19 @@ export const ArchitectureDiagram: React.FC = () => {
       setZoom(1);
       return;
     }
-    const available = Math.max(320, el.clientWidth - 24);
+    const available = Math.max(300, el.clientWidth - 20);
     setZoom(clampZoom(available / 1320));
   };
 
   useEffect(() => {
     fitToWidth();
+    const el = canvasRef.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    const ro = new ResizeObserver(() => {
+      if (!userZoomedRef.current) fitToWidth();
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
 
@@ -1087,7 +1097,7 @@ export const ArchitectureDiagram: React.FC = () => {
               Diagrama de Arquitetura do Painel (samuelserver)
             </h3>
             <p className="text-xs text-[#A1A7B3] font-medium">
-              Mapeamento fiel do código atual: Proxy Nginx, 19 abas React, serviços client, servidor Node.js (:3000) e daemons Ubuntu.
+              Mapeamento fiel do código atual: Proxy Nginx, 18 rotas React, serviços client, servidor Node.js (:3000) e daemons Ubuntu.
             </p>
           </div>
         </div>
@@ -1099,10 +1109,10 @@ export const ArchitectureDiagram: React.FC = () => {
           </span>
           {(
             [
-              { id: 'fit', label: 'Ajustar', icon: Minimize2, onClick: fitToWidth, active: false },
-              { id: 'out', label: '−', icon: null, onClick: () => setZoom((z) => clampZoom(z / 1.15)), active: false },
-              { id: 'in', label: '+', icon: null, onClick: () => setZoom((z) => clampZoom(z * 1.15)), active: false },
-              { id: 'reset', label: '100%', icon: Layers, onClick: () => setZoom(1), active: Math.abs(zoom - 1) < 0.04 },
+              { id: 'fit', label: 'Ajustar', icon: Minimize2, onClick: () => { userZoomedRef.current = false; fitToWidth(); }, active: false },
+              { id: 'out', label: '−', icon: null, onClick: () => { userZoomedRef.current = true; setZoom((z) => clampZoom(z / 1.15)); }, active: false },
+              { id: 'in', label: '+', icon: null, onClick: () => { userZoomedRef.current = true; setZoom((z) => clampZoom(z * 1.15)); }, active: false },
+              { id: 'reset', label: '100%', icon: Layers, onClick: () => { userZoomedRef.current = true; setZoom(1); }, active: Math.abs(zoom - 1) < 0.04 },
             ] as const
           ).map((z) => {
             const Icon = z.icon as any;
@@ -1212,6 +1222,11 @@ export const ArchitectureDiagram: React.FC = () => {
             >
               <path d="M 0 1.5 L 9 5 L 0 8.5 z" fill="#7DD3FC" />
             </marker>
+            {NODES.filter((n) => n.kind !== 'circle').map((n) => (
+              <clipPath key={`cp-${n.id}`} id={`node-clip-${n.id}`}>
+                <rect x={n.x + 12} y={n.y + 4} width={Math.max(20, n.w - 18)} height={n.h - 8} rx="4" />
+              </clipPath>
+            ))}
           </defs>
 
           {/* Fundo pontilhado */}
@@ -1238,7 +1253,7 @@ export const ArchitectureDiagram: React.FC = () => {
               strokeWidth="1.2"
             />
             <text x="40" y="139" fill="#7DD3FC" fontSize="12" fontWeight="800" fontFamily="Space Grotesk, sans-serif">
-              DASHBOARD UI — 19 ABAS REAIS [src/]
+              DASHBOARD UI — 18 ABAS REAIS [src/]
             </text>
             <rect x="40" y="506" width="584" height="24" rx="6" fill="rgba(56,189,248,0.08)" stroke="rgba(56,189,248,0.24)" strokeWidth="1" />
             <text x="332" y="522" textAnchor="middle" fill="#7DD3FC" fontSize="10.5" fontWeight="700" fontFamily="Plus Jakarta Sans, sans-serif">
@@ -1551,28 +1566,30 @@ export const ArchitectureDiagram: React.FC = () => {
                       strokeWidth="1.2"
                     />
                   )}
-                  <text
-                    x={node.x + 16}
-                    y={node.y + (node.h > 70 ? 31 : 27)}
-                    fill="#F3F4F6"
-                    fontSize="11.5"
-                    fontWeight="800"
-                    fontFamily="Space Grotesk, sans-serif"
-                  >
-                    {node.label}
-                  </text>
-                  <text
-                    x={node.x + 16}
-                    y={node.y + (node.h > 70 ? 50 : 45)}
-                    fill={meta.textColor}
-                    fontSize="9.2"
-                    fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
-                  >
-                    {node.file.length > 34 && node.w < 200
-                      ? `${node.file.slice(0, 32)}…`
-                      : node.file}
-                  </text>
+                  <g clipPath={`url(#node-clip-${node.id})`}>
+                    <text
+                      x={node.x + 16}
+                      y={node.y + (node.h > 70 ? 31 : 27)}
+                      fill="#F3F4F6"
+                      fontSize="11.5"
+                      fontWeight="800"
+                      fontFamily="Space Grotesk, sans-serif"
+                    >
+                      {node.label}
+                    </text>
+                    <text
+                      x={node.x + 16}
+                      y={node.y + (node.h > 70 ? 50 : 45)}
+                      fill={meta.textColor}
+                      fontSize="9.2"
+                      fontWeight="700"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      {node.file.length > 34 && node.w < 200
+                        ? `${node.file.slice(0, 32)}…`
+                        : node.file}
+                    </text>
+                  </g>
                 </g>
               );
             })}

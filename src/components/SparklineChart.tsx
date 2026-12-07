@@ -65,10 +65,11 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
         const p3 = coords[Math.min(coords.length - 1, i + 2)];
 
         const tension = 0.2;
-        const cp1x = p1[0] + (p2[0] - p0[0]) * tension;
-        const cp1y = p1[1] + (p2[1] - p0[1]) * tension;
-        const cp2x = p2[0] - (p3[0] - p1[0]) * tension;
-        const cp2y = p2[1] - (p3[1] - p1[1]) * tension;
+        const clampY = (y: number) => Math.max(padding, Math.min(height - padding, y));
+        const cp1x = Math.max(0, Math.min(width, p1[0] + (p2[0] - p0[0]) * tension));
+        const cp1y = clampY(p1[1] + (p2[1] - p0[1]) * tension);
+        const cp2x = Math.max(0, Math.min(width, p2[0] - (p3[0] - p1[0]) * tension));
+        const cp2y = clampY(p2[1] - (p3[1] - p1[1]) * tension);
 
         pathString += ` C ${cp1x.toFixed(1)} ${cp1y.toFixed(1)}, ${cp2x.toFixed(1)} ${cp2y.toFixed(1)}, ${p2[0].toFixed(1)} ${p2[1].toFixed(1)}`;
       }
@@ -85,15 +86,23 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
     };
   }, [data, height, customMin, customMax]);
 
+  const endTopPct = useMemo(() => {
+    const padding = 3;
+    const effectiveHeight = Math.max(1, height - padding * 2);
+    const norm = Math.max(0, Math.min(1, (currentVal - minVal) / (maxVal - minVal || 1)));
+    const yPx = height - padding - norm * effectiveHeight;
+    return (yPx / height) * 100;
+  }, [currentVal, minVal, maxVal, height]);
+
   return (
     <div className="w-full flex flex-col font-sans">
       {showLabels && (
-        <div className="flex items-center justify-between text-xs font-mono text-[#A1A7B3] mb-1.5">
+        <div className="flex items-center justify-between text-xs font-mono text-[#A1A7B3] mb-1.5 gap-2 flex-wrap">
           <span className="flex items-center gap-1.5 text-[#F3F4F6] font-semibold">
             <span className="w-2 h-2 rounded-full border border-white/30" style={{ backgroundColor: color }} />
             {label}
           </span>
-          <div className="flex items-center gap-2.5 text-[#A1A7B3] tabular-nums">
+          <div className="flex items-center gap-2.5 text-[#A1A7B3] tabular-nums flex-wrap">
             <span>min: {minVal.toFixed(1)}{unit}</span>
             <span>max: {maxVal.toFixed(1)}{unit}</span>
             <span className="text-[#F3F4F6] font-bold">atual: {currentVal.toFixed(1)}{unit}</span>
@@ -104,7 +113,7 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
       <div className="w-full relative overflow-hidden rounded-xl bg-white/[0.04] border border-white/[0.1]">
         <svg
           viewBox={`0 0 300 ${height}`}
-          className="w-full overflow-hidden"
+          className="w-full overflow-hidden block"
           style={{ height: `${height}px` }}
           preserveAspectRatio="none"
         >
@@ -116,8 +125,8 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
           </defs>
 
           {/* Sóbrias linhas de grade */}
-          <line x1="0" y1={height * 0.33} x2="300" y2={height * 0.33} stroke="#FFFFFF" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" />
-          <line x1="0" y1={height * 0.66} x2="300" y2={height * 0.66} stroke="#FFFFFF" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" />
+          <line x1="0" y1={height * 0.33} x2="300" y2={height * 0.33} stroke="#FFFFFF" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
+          <line x1="0" y1={height * 0.66} x2="300" y2={height * 0.66} stroke="#FFFFFF" strokeOpacity="0.08" strokeDasharray="3 3" strokeWidth="1" vectorEffect="non-scaling-stroke" />
 
           {/* Preenchimento opcional */}
           {fillGradient && areaPoints && (
@@ -133,21 +142,22 @@ export const SparklineChart: React.FC<SparklineChartProps> = ({
               strokeWidth="2"
               strokeLinecap="round"
               strokeLinejoin="round"
-            />
-          )}
-
-          {/* Ponto indicador no final */}
-          {data && data.length > 0 && (
-            <circle
-              cx="298"
-              cy={height - 3 - Math.max(0, Math.min(1, ((currentVal - minVal) / (maxVal - minVal || 1)))) * (height - 6)}
-              r="3"
-              fill={color}
-              stroke="#121418"
-              strokeWidth="1.5"
+              vectorEffect="non-scaling-stroke"
             />
           )}
         </svg>
+
+        {/* Ponto indicador circular sem distorção */}
+        {data && data.length > 0 && (
+          <span
+            className="absolute w-2 h-2 -ml-1 -mt-1 rounded-full border border-[#121418] pointer-events-none"
+            style={{
+              left: 'calc(100% - 4px)',
+              top: `${endTopPct}%`,
+              backgroundColor: color,
+            }}
+          />
+        )}
       </div>
     </div>
   );

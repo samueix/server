@@ -218,6 +218,26 @@ export const CredentialsTab: React.FC = () => {
     );
   }
 
+  if (!config) {
+    return (
+      <div className="p-6 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-[#EF4444]/35 text-[#F3F4F6] space-y-3 font-sans">
+        <div className="flex items-center gap-2 text-[#FCA5A5] font-bold text-sm">
+          <AlertCircle className="w-5 h-5 shrink-0" />
+          <span>Falha ao carregar credenciais do servidor</span>
+        </div>
+        <p className="text-xs font-mono text-[#D1D5DB]">{errorMsg || 'Arquivo server-config.json indisponível no momento.'}</p>
+        <button
+          type="button"
+          onClick={loadCredentials}
+          className="px-4 py-2 min-h-[40px] rounded-xl bg-white/[0.14] hover:bg-white/[0.22] border border-white/[0.2] text-xs font-mono font-bold text-white inline-flex items-center gap-2 cursor-pointer transition-colors"
+        >
+          <RefreshCw className="w-3.5 h-3.5" />
+          <span>Tentar novamente</span>
+        </button>
+      </div>
+    );
+  }
+
   return (
     <form onSubmit={handleSave} className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Header */}

@@ -22,7 +22,8 @@ import {
   Router,
   PanelLeftClose,
   PanelLeftOpen,
-  ChevronRight
+  ChevronRight,
+  Bot
 } from 'lucide-react';
 import { NavigationTab, ConnectionStatus } from '../types';
 
@@ -56,6 +57,7 @@ const NAV_ITEMS: NavItemConfig[] = [
 
   { id: 'cameras', label: 'Câmeras', icon: Camera },
   { id: 'mikrotik', label: 'MikroTik', icon: Router },
+  { id: 'opencode', label: 'Lux & Opencode', icon: Bot, adminOnly: true },
   { id: 'files', label: 'Arquivos', icon: Folder, adminOnly: true },
   { id: 'security', label: 'Segurança & Ataques', icon: ShieldAlert, adminOnly: true },
   { id: 'credentials', label: 'Credenciais & APIs', icon: Key, adminOnly: true },
@@ -130,7 +132,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
 
   const isOnline = connectionStatus === 'connected';
   const isAdmin = currentUserRole === 'admin' || (currentUser || '').trim().toLowerCase() === 'admin';
-  const visibleNavItems = NAV_ITEMS;
+  const visibleNavItems = isAdmin ? NAV_ITEMS : NAV_ITEMS.filter((item) => !item.adminOnly);
 
   // Direct DOM refs for zero-re-render sliding pill & Liquid Glass Drop tracking
   const dockNavRef = useRef<HTMLElement | null>(null);
@@ -201,7 +203,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 key={item.id}
                 onClick={() => { onSelectTab(item.id); onCloseMobile(); }}
                 title={item.label}
-                className={`group w-full flex items-center justify-between px-3 py-2.5 min-h-[46px] text-xs rounded-xl border transition-all duration-200 glass-press ${
+                aria-current={isActive ? 'page' : undefined}
+                className={`group w-full flex items-center justify-between px-3 py-2.5 min-h-[46px] text-xs rounded-xl border transition-all duration-200 glass-press cursor-pointer ${
                   isActive
                     ? 'nav-item-active bg-white/[0.18] text-white font-bold border-white/[0.3] shadow-[0_6px_18px_rgba(0,0,0,0.28),inset_0_1px_0_rgba(255,255,255,0.26)]'
                     : 'bg-transparent text-[#D1D5DB] border-transparent font-medium hover:bg-white/[0.08] hover:border-white/[0.14]'
@@ -331,7 +334,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
             onClick={toggleCollapsed}
             title="Ocultar barra lateral"
             aria-label="Ocultar barra lateral"
-            className={`w-9 h-9 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/[0.16] border border-white/[0.12] hover:border-white/[0.28] text-[#D1D5DB] hover:text-white flex items-center justify-center glass-press ${
+            className={`w-10 h-10 shrink-0 rounded-full bg-white/[0.06] hover:bg-white/[0.16] border border-white/[0.12] hover:border-white/[0.28] text-[#D1D5DB] hover:text-white flex items-center justify-center glass-press cursor-pointer ${
               expanded ? '' : 'mx-auto'
             }`}
           >
@@ -347,6 +350,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
         <nav
           ref={dockNavRef}
           onMouseLeave={handleDockMouseLeave}
+          onScroll={handleDockMouseLeave}
           className={`relative flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-1.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
             expanded ? 'items-stretch' : 'items-center'
           }`}
@@ -498,7 +502,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
 
           {!expanded && statusPopoverOpen && (
-            <div className="fixed left-[96px] bottom-4 z-50 w-60 p-3.5 rounded-2xl bg-[#181B20]/95 backdrop-blur-md border border-white/[0.16] shadow-[0_18px_44px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] text-xs text-[#F3F4F6] space-y-2.5 glass-modal-enter">
+            <div className="absolute left-full bottom-0 ml-3 z-50 w-60 max-w-[calc(100vw-6rem)] p-3.5 rounded-2xl bg-[#181B20]/95 backdrop-blur-md border border-white/[0.16] shadow-[0_18px_44px_rgba(0,0,0,0.6),inset_0_1px_0_rgba(255,255,255,0.2)] text-xs text-[#F3F4F6] space-y-2.5 glass-modal-enter">
               <div className="flex items-center gap-2.5 pb-2 border-b border-white/[0.1]">
                 <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center p-0.5 shrink-0">
                   <img src="/download.gif" alt="Opencode" className="w-6 h-6 object-contain" />

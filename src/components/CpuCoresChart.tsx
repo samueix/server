@@ -155,6 +155,9 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
   const hoveredPoint = timeline[activeHoverIdx];
   const anyHidden = Object.values(hiddenCores).some(Boolean);
 
+  const barWTotal = Math.max(W, detectedCoreCount * 52 + PAD_L + PAD_R);
+  const barPlotW = barWTotal - PAD_L - PAD_R;
+
   return (
     <div className="rounded-2xl bg-white/[0.04] border border-white/[0.1] p-3 sm:p-4 space-y-3">
       {/* Header do gráfico multi-core */}
@@ -169,7 +172,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
             </h4>
             <p className="text-[11px] text-[#A1A7B3] font-medium">
               {viewMode === 'lines'
-                ? 'Evolução simultânea de cada núcleo (%). Passe o mouse para comparar.'
+                ? 'Evolução simultânea de cada núcleo (%). Passe o mouse ou toque para comparar.'
                 : 'Comparação instantânea de carga entre todos os núcleos da CPU.'}
             </p>
           </div>
@@ -218,10 +221,19 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
           <div className="space-y-2">
             <svg
               viewBox={`0 0 ${W} ${height}`}
-              className="w-full h-auto block select-none"
+              className="w-full h-auto block select-none touch-pan-y"
               role="img"
               aria-label={`Gráfico de processamento com todos os ${detectedCoreCount} núcleos da CPU`}
               onMouseLeave={() => setHoverIdx(null)}
+              onTouchEnd={() => setHoverIdx(null)}
+              onTouchMove={(e) => {
+                const t = e.touches?.[0];
+                if (!t || timeline.length <= 1) return;
+                const rect = e.currentTarget.getBoundingClientRect();
+                const svgX = ((t.clientX - rect.left) / Math.max(1, rect.width)) * W;
+                const ratio = Math.max(0, Math.min(1, (svgX - PAD_L) / plotW));
+                setHoverIdx(Math.round(ratio * (timeline.length - 1)));
+              }}
             >
               {/* Grade Y (0, 25, 50, 75, 100%) */}
               {[0, 25, 50, 75, 100].map((tick) => {
@@ -385,95 +397,98 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
           </div>
         ) : (
           /* Gráfico de Barras Comparativo de Todos os Núcleos */
-          <svg
-            viewBox={`0 0 ${W} ${height}`}
-            className="w-full h-auto block select-none"
-            role="img"
-            aria-label={`Gráfico de barras comparando os ${detectedCoreCount} núcleos da CPU`}
-          >
-            {[0, 25, 50, 75, 100].map((tick) => {
-              const y = getY(tick);
-              return (
-                <g key={tick}>
-                  <line
-                    x1={PAD_L}
-                    y1={y}
-                    x2={PAD_L + plotW}
-                    y2={y}
-                    stroke="#FFFFFF"
-                    strokeOpacity={tick === 0 ? 0.22 : 0.08}
-                    strokeDasharray={tick === 0 ? undefined : '4 3'}
-                    strokeWidth="1"
-                  />
-                  <text
-                    x={PAD_L - 6}
-                    y={y + 3}
-                    textAnchor="end"
-                    fill="#9CA3AF"
-                    fontSize="9.5"
-                    fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
-                  >
-                    {tick}%
-                  </text>
-                </g>
-              );
-            })}
+          <div className="overflow-x-auto">
+            <svg
+              viewBox={`0 0 ${barWTotal} ${height}`}
+              className="w-full h-auto block select-none"
+              style={detectedCoreCount > 12 ? { minWidth: `${barWTotal}px` } : undefined}
+              role="img"
+              aria-label={`Gráfico de barras comparando os ${detectedCoreCount} núcleos da CPU`}
+            >
+              {[0, 25, 50, 75, 100].map((tick) => {
+                const y = getY(tick);
+                return (
+                  <g key={tick}>
+                    <line
+                      x1={PAD_L}
+                      y1={y}
+                      x2={PAD_L + barPlotW}
+                      y2={y}
+                      stroke="#FFFFFF"
+                      strokeOpacity={tick === 0 ? 0.22 : 0.08}
+                      strokeDasharray={tick === 0 ? undefined : '4 3'}
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={PAD_L - 6}
+                      y={y + 3}
+                      textAnchor="end"
+                      fill="#9CA3AF"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      {tick}%
+                    </text>
+                  </g>
+                );
+              })}
 
-            {latestCores.map((pct, cIdx) => {
-              const slotW = plotW / detectedCoreCount;
-              const barW = Math.min(54, Math.max(14, slotW * 0.62));
-              const cx = PAD_L + slotW * cIdx + slotW / 2;
-              const x = cx - barW / 2;
-              const barH = Math.max(2, (Math.min(100, Math.max(0, pct)) / 100) * plotH);
-              const y = PAD_T + plotH - barH;
-              const color = getCoreColor(cIdx);
-              const dimmed = hiddenCores[cIdx];
+              {latestCores.map((pct, cIdx) => {
+                const slotW = barPlotW / detectedCoreCount;
+                const barW = Math.min(54, Math.max(18, slotW * 0.6));
+                const cx = PAD_L + slotW * cIdx + slotW / 2;
+                const x = cx - barW / 2;
+                const barH = Math.max(2, (Math.min(100, Math.max(0, pct)) / 100) * plotH);
+                const y = PAD_T + plotH - barH;
+                const color = getCoreColor(cIdx);
+                const dimmed = hiddenCores[cIdx];
 
-              return (
-                <g
-                  key={cIdx}
-                  opacity={dimmed ? 0.25 : 1}
-                  className="cursor-pointer"
-                  onClick={() => toggleCore(cIdx)}
-                >
-                  <rect
-                    x={x}
-                    y={y}
-                    width={barW}
-                    height={barH}
-                    rx="4"
-                    fill={color}
-                    fillOpacity="0.85"
-                    stroke="rgba(255,255,255,0.28)"
-                    strokeWidth="1"
-                  />
-                  <text
-                    x={cx}
-                    y={Math.max(PAD_T + 8, y - 5)}
-                    textAnchor="middle"
-                    fill="#F3F4F6"
-                    fontSize="9.5"
-                    fontWeight="800"
-                    fontFamily="JetBrains Mono, monospace"
+                return (
+                  <g
+                    key={cIdx}
+                    opacity={dimmed ? 0.25 : 1}
+                    className="cursor-pointer"
+                    onClick={() => toggleCore(cIdx)}
                   >
-                    {pct.toFixed(1)}%
-                  </text>
-                  <text
-                    x={cx}
-                    y={height - 6}
-                    textAnchor="middle"
-                    fill="#A1A7B3"
-                    fontSize="9.5"
-                    fontWeight="700"
-                    fontFamily="JetBrains Mono, monospace"
-                  >
-                    C{cIdx}
-                  </text>
-                </g>
-              );
-            })}
-          </svg>
+                    <rect
+                      x={x}
+                      y={y}
+                      width={barW}
+                      height={barH}
+                      rx="4"
+                      fill={color}
+                      fillOpacity="0.85"
+                      stroke="rgba(255,255,255,0.28)"
+                      strokeWidth="1"
+                    />
+                    <text
+                      x={cx}
+                      y={Math.max(PAD_T + 8, y - 5)}
+                      textAnchor="middle"
+                      fill="#F3F4F6"
+                      fontSize="9.5"
+                      fontWeight="800"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      {pct.toFixed(1)}%
+                    </text>
+                    <text
+                      x={cx}
+                      y={height - 6}
+                      textAnchor="middle"
+                      fill="#A1A7B3"
+                      fontSize="9.5"
+                      fontWeight="700"
+                      fontFamily="JetBrains Mono, monospace"
+                    >
+                      C{cIdx}
+                    </text>
+                  </g>
+                );
+              })}
+            </svg>
+          </div>
         )}
       </div>
 

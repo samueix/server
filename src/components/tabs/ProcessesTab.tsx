@@ -216,7 +216,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Faixa de status no topo */}
-      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] gap-px bg-white/[0.08] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
+      <div className="rounded-2xl backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] gap-px bg-white/[0.08] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
         <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
           <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Total de processos</span>
           <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{summary.total}</div>

@@ -36,12 +36,18 @@ function isValidHostInput(v: string) {
   return /^[a-zA-Z0-9._:-]{1,253}$/.test(v.trim());
 }
 
+interface PingHistoryPoint {
+  time: string;
+  avgMs: number | null;
+  lossPct: number;
+}
+
 export const PingTab: React.FC = () => {
   const [data, setData] = useState<PingResponse | null>(null);
   const [pingSource, setPingSource] = useState<'server' | 'router'>('server');
   const sourceRef = useRef<'server' | 'router'>('server');
   sourceRef.current = pingSource;
-  const [history, setHistory] = useState<{ time: string; avgMs: number }[]>([]);
+  const [history, setHistory] = useState<PingHistoryPoint[]>([]);
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [lastCheck, setLastCheck] = useState<string>('--:--:--');
@@ -81,39 +87,84 @@ export const PingTab: React.FC = () => {
         });
         const j = await r.json();
         if (!r.ok || j?.ok === false) throw new Error(j?.error || `HTTP ${r.status}`);
-        const rs = j.results || [];
+        const rs = Array.isArray(j.results) ? j.results : [];
         const last = rs[rs.length - 1] || {};
-        const avgMs = parseRosTime(last['avg-rtt']);
-        const received = Number(last.received ?? rs.filter((x: any) => x.time).length);
+        const itemTimes = rs
+          .map((x: any) => (x?.time ? parseRosTime(x.time) : null))
+          .filter((v: number | null): v is number => v !== null && Number.isFinite(v) && v >= 0);
+        const rawAvgRtt = last['avg-rtt'] ? parseRosTime(last['avg-rtt']) : null;
+        const avgMs = rawAvgRtt !== null
+          ? rawAvgRtt
+          : itemTimes.length > 0
+          ? Math.round((itemTimes.reduce((a: number, b: number) => a + b, 0) / itemTimes.length) * 10) / 10
+          : null;
+        const sent = Number(last.sent ?? rs.length);
+        const received = Number(last.received ?? itemTimes.length);
         const online = received > 0;
-        const quality: PingResponse['overall_status'] = online ? (avgMs < 40 ? 'EXCELENTE' : avgMs < 80 ? 'BOM' : 'ALTO') : 'DESCONECTADO';
+        const effectiveAvg = online ? (avgMs ?? 0) : null;
+        const rawLoss = last['packet-loss'] != null ? Number(String(last['packet-loss']).replace('%', '')) : NaN;
+        const lossPct = Number.isFinite(rawLoss)
+          ? Math.max(0, Math.min(100, Math.round(rawLoss)))
+          : sent > 0
+          ? Math.round(((sent - received) / sent) * 100)
+          : (online ? 0 : 100);
+        const quality: PingResponse['overall_status'] = online
+          ? ((effectiveAvg ?? 0) < 40 ? 'EXCELENTE' : (effectiveAvg ?? 0) < 80 ? 'BOM' : 'ALTO')
+          : 'DESCONECTADO';
         const mapped: PingResponse = {
           success: true,
           timestamp: new Date().toISOString(),
-          average_ms: avgMs || null,
+          average_ms: effectiveAvg,
           overall_status: quality,
-          targets: [{ id: 'router-target', name: 'Roteador MikroTik', host: target, port: 0, type: 'external', pingMs: online ? avgMs : null, status: online ? 'ONLINE' : 'OFFLINE', quality: online ? (avgMs < 40 ? 'EXCELENTE' : avgMs < 80 ? 'BOM' : 'MEDIO') : 'FALHA' }],
-          notice: `Ping executado no roteador MikroTik (API 8728) · ${received}/${last.sent ?? rs.length} respostas · perda ${last['packet-loss'] ?? '—'}%.`,
+          targets: [{
+            id: 'router-target',
+            name: 'Roteador MikroTik',
+            host: target,
+            port: 0,
+            type: 'external',
+            pingMs: effectiveAvg,
+            status: online ? 'ONLINE' : 'OFFLINE',
+            quality: online ? ((effectiveAvg ?? 0) < 40 ? 'EXCELENTE' : (effectiveAvg ?? 0) < 80 ? 'BOM' : 'MEDIO') : 'FALHA',
+          }],
+          notice: `Ping executado no roteador MikroTik (API 8728) · ${received}/${sent} respostas · perda ${lossPct}%.`,
         };
+        if (sourceRef.current !== 'router') return;
         setData(mapped);
         setErrorMsg(null);
         setLastCheck(new Date().toLocaleTimeString('pt-BR'));
-        setHistory(prev => [...prev, { time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }), avgMs: avgMs || 0 }].slice(-25));
+        setHistory(prev => [
+          ...prev,
+          {
+            time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
+            avgMs: effectiveAvg,
+            lossPct,
+          },
+        ].slice(-25));
         return;
       }
+
       const res = await fetchPingTelemetry(abortControllerRef.current.signal);
+      if (sourceRef.current !== 'server') return;
       setData(res);
       setErrorMsg(null);
       setLastCheck(new Date().toLocaleTimeString('pt-BR'));
 
-      const sampleMs = res.average_ms !== null && res.average_ms !== undefined ? res.average_ms : 0;
+      const targetList = Array.isArray(res.targets) ? res.targets : [];
+      const offlineTargets = targetList.filter((t) => t.status !== 'ONLINE').length;
+      const cycleLossPct = targetList.length > 0
+        ? Math.round((offlineTargets / targetList.length) * 100)
+        : (res.average_ms != null ? 0 : 100);
+
+      const sampleMs = res.average_ms !== null && res.average_ms !== undefined && Number.isFinite(Number(res.average_ms))
+        ? Number(res.average_ms)
+        : null;
       setHistory(prev => {
-        const point = {
+        const point: PingHistoryPoint = {
           time: new Date().toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' }),
-          avgMs: sampleMs
+          avgMs: sampleMs,
+          lossPct: cycleLossPct,
         };
-        const next = [...prev, point];
-        return next.slice(-25);
+        return [...prev, point].slice(-25);
       });
     } catch (err: any) {
       if (err.name !== 'AbortError') {
@@ -314,6 +365,12 @@ export const PingTab: React.FC = () => {
   const firstSourceRef = useRef(true);
   useEffect(() => {
     if (firstSourceRef.current) { firstSourceRef.current = false; return; }
+    if (abortControllerRef.current) abortControllerRef.current.abort();
+    isBusyRef.current = false;
+    setHistory([]);
+    setData(null);
+    setErrorMsg(null);
+    setLoading(true);
     loadPing(true);
   }, [pingSource]);
 
@@ -326,14 +383,22 @@ export const PingTab: React.FC = () => {
   };
 
   const pingStats = React.useMemo(() => {
-    if (history.length === 0) return { min: 0, max: 0, avg: 0, packetLoss: 0, samples: 0 };
-    const valid = history.map(h => h.avgMs).filter(v => v > 0);
-    const min = valid.length > 0 ? Math.min(...valid) : 0;
-    const max = valid.length > 0 ? Math.max(...valid) : 0;
-    const avg = valid.length > 0 ? Math.round(valid.reduce((a, b) => a + b, 0) / valid.length) : 0;
-    const failedCount = history.filter(h => h.avgMs <= 0).length;
-    const packetLoss = Math.round((failedCount / history.length) * 100);
-    return { min, max, avg, packetLoss, samples: history.length };
+    if (history.length === 0) {
+      return { min: null as number | null, max: null as number | null, avg: null as number | null, packetLoss: 0, samples: 0, latestLoss: 0 };
+    }
+    const valid = history
+      .map(h => h.avgMs)
+      .filter((v): v is number => v !== null && Number.isFinite(v) && v >= 0);
+    const min = valid.length > 0 ? Math.min(...valid) : null;
+    const max = valid.length > 0 ? Math.max(...valid) : null;
+    const avg = valid.length > 0
+      ? Math.round((valid.reduce((a, b) => a + b, 0) / valid.length) * 10) / 10
+      : null;
+    const packetLoss = Math.round(
+      history.reduce((acc, h) => acc + h.lossPct, 0) / history.length
+    );
+    const latestLoss = history[history.length - 1]?.lossPct ?? 0;
+    return { min, max, avg, packetLoss, samples: history.length, latestLoss };
   }, [history]);
 
   const getQualityBadge = (quality: string) => {
@@ -480,24 +545,30 @@ export const PingTab: React.FC = () => {
       {/* Estatísticas rápidas */}
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className={`${cardBase} p-3.5`}>
-          <span className="text-[10px] font-sans font-bold text-[#A1A7B3] uppercase tracking-wider block">Latência média</span>
+          <span className="text-[10px] font-sans font-bold text-[#A1A7B3] uppercase tracking-wider block">Latência média ({pingSource === 'router' ? 'roteador' : 'externa'})</span>
           <div className="text-xl font-mono font-black text-[#F3F4F6] mt-0.5 tabular-nums">{data?.average_ms != null ? `${data.average_ms} ms` : '--'}</div>
-          <span className="text-[10px] text-[#9CA3AF] font-mono">{pingStats.samples} amostras</span>
+          <span className="text-[10px] text-[#9CA3AF] font-mono">
+            {pingStats.avg != null ? `janela ${pingStats.samples}: ${pingStats.avg} ms` : `${pingStats.samples} amostras`}
+          </span>
         </div>
         <div className="p-3.5 bg-[#22C55E]/10 backdrop-blur-md border border-[#22C55E]/30 rounded-2xl">
           <span className="text-[10px] font-sans font-bold text-[#34D399] uppercase tracking-wider block">Melhor (mín)</span>
-          <div className="text-xl font-mono font-black text-[#6EE7B7] mt-0.5 tabular-nums">{pingStats.min ? `${pingStats.min} ms` : '--'}</div>
-          <span className="text-[10px] text-[#34D399]/80 font-mono">menor RTT</span>
+          <div className="text-xl font-mono font-black text-[#6EE7B7] mt-0.5 tabular-nums">{pingStats.min !== null ? `${pingStats.min} ms` : '--'}</div>
+          <span className="text-[10px] text-[#34D399]/80 font-mono">menor RTT em {pingStats.samples} amostras</span>
         </div>
         <div className="p-3.5 bg-[#F59E0B]/10 backdrop-blur-md border border-[#F59E0B]/30 rounded-2xl">
           <span className="text-[10px] font-sans font-bold text-[#FBBF24] uppercase tracking-wider block">Pico (máx)</span>
-          <div className="text-xl font-mono font-black text-[#FDE68A] mt-0.5 tabular-nums">{pingStats.max ? `${pingStats.max} ms` : '--'}</div>
-          <span className="text-[10px] text-[#A1A7B3] font-mono">maior RTT</span>
+          <div className="text-xl font-mono font-black text-[#FDE68A] mt-0.5 tabular-nums">{pingStats.max !== null ? `${pingStats.max} ms` : '--'}</div>
+          <span className="text-[10px] text-[#A1A7B3] font-mono">maior RTT em {pingStats.samples} amostras</span>
         </div>
         <div className={`${cardBase} p-3.5`}>
-          <span className="text-[10px] font-sans font-bold text-[#A1A7B3] uppercase tracking-wider block">Perda (amostras)</span>
-          <div className={`text-xl font-mono font-black mt-0.5 tabular-nums ${pingStats.packetLoss === 0 ? 'text-[#34D399]' : 'text-[#F87171]'}`}>{pingStats.packetLoss}%</div>
-          <span className="text-[10px] text-[#9CA3AF] font-mono">falhas recentes</span>
+          <span className="text-[10px] font-sans font-bold text-[#A1A7B3] uppercase tracking-wider block">Perda média (alvos)</span>
+          <div className={`text-xl font-mono font-black mt-0.5 tabular-nums ${pingStats.samples === 0 ? 'text-[#9CA3AF]' : pingStats.packetLoss === 0 ? 'text-[#34D399]' : 'text-[#F87171]'}`}>
+            {pingStats.samples > 0 ? `${pingStats.packetLoss}%` : '--'}
+          </div>
+          <span className="text-[10px] text-[#9CA3AF] font-mono">
+            {pingStats.samples > 0 ? `última coleta: ${pingStats.latestLoss}% de falha` : 'aguardando amostras'}
+          </span>
         </div>
       </div>
 

@@ -1,4 +1,4 @@
-import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { RefreshCw, Router, Wifi, Shield, Network, Cable, Users, AlertTriangle, Activity, History, Server, Globe, ShieldCheck, ArrowRight, Lock, Download, ChevronDown, ChevronRight } from 'lucide-react';
 import { getAuthHeaders, withAuthQuery } from '../../services/authService';
 import type { MikrotikStatus } from '../../types';
@@ -14,7 +14,7 @@ function LineChart({ series, labels, yMax, unit = '', height = 160 }: { series: 
   const y = (v: number) => padT + (1 - Math.max(0, Math.min(v, max)) / max) * (height - padT - padB);
   const ticks = [0, 0.25, 0.5, 0.75, 1].map(f => max * f);
   const fmtVal = (v: number) => unit === 'Mbps' ? fmtRate(v * 1e6) : `${Math.round(v)}${unit}`;
-  const labelAt = (i: number) => { const l = labels?.[i] || ''; if (!l) return ''; const d = new Date(l); return isNaN(d.getTime()) ? l : d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }); };
+  const labelAt = (i: number) => { const l = labels?.[i] || ''; if (!l) return ''; const d = new Date(l); return isNaN(d.getTime()) ? l : d.toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }); };
   return <div>
     <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] font-bold mb-1.5 text-[#E5E7EB]">
       {series.map(s => <span key={s.name} className="inline-flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm" style={{ backgroundColor: s.color }} />{s.name}: <span className="font-mono text-white">{fmtVal(s.values[n - 1] || 0)}</span></span>)}
@@ -191,31 +191,87 @@ function flattenTopo(node: TopoNode, parentId?: string, out: any[] = [], depth=0
 }
 function TopologyMap({ root, pos, onMove }: { root: TopoNode; pos: Record<string,{x:number;y:number}>; onMove:(id:string,x:number,y:number)=>void }) {
   const flat = useMemo(()=>flattenTopo(root),[root]);
-  const byId = new Map(flat.map(f=>[f.id,f]));
-  const defaultPos = (f:any) => ({ x: 20 + f.depth*240, y: 20 + (flat.filter(x=>x.depth===f.depth).indexOf(f))*92 });
-  const getPos = (f:any) => pos[f.id] || defaultPos(f);
+  const byId = useMemo(()=>new Map(flat.map(f=>[f.id,f])),[flat]);
+  const defaultPosMap = useMemo(() => {
+    const counts = new Map<number, number>();
+    const m = new Map<string, { x: number; y: number }>();
+    for (const f of flat) {
+      const row = counts.get(f.depth) || 0;
+      counts.set(f.depth, row + 1);
+      m.set(f.id, { x: 20 + f.depth * 240, y: 20 + row * 92 });
+    }
+    return m;
+  }, [flat]);
+  const getPos = (f: any) => pos[f.id] || defaultPosMap.get(f.id) || { x: 20, y: 20 };
+  const { canvasW, canvasH } = useMemo(() => {
+    let maxX = 700;
+    let maxY = 400;
+    for (const f of flat) {
+      const p = pos[f.id] || defaultPosMap.get(f.id) || { x: 20, y: 20 };
+      if (p.x > maxX) maxX = p.x;
+      if (p.y > maxY) maxY = p.y;
+    }
+    return { canvasW: Math.max(960, maxX + 260), canvasH: Math.max(520, maxY + 120) };
+  }, [flat, pos, defaultPosMap]);
+
+  const mapViewportRef = useRef<HTMLDivElement | null>(null);
   const [drag, setDrag] = useState<{id:string;ox:number;oy:number;sx:number;sy:number}|null>(null);
   const [pan, setPan] = useState({x:0,y:0});
   const [zoom, setZoom] = useState(1);
   const [panning, setPanning] = useState<{sx:number;sy:number;ox:number;oy:number}|null>(null);
+
+  useEffect(() => {
+    const el = mapViewportRef.current;
+    if (!el) return;
+    const onWheel = (e: WheelEvent) => {
+      if (!(e.ctrlKey || e.metaKey)) return;
+      e.preventDefault();
+      const d = e.deltaY > 0 ? -0.08 : 0.08;
+      setZoom(z => Math.min(2, Math.max(0.4, +(z + d).toFixed(2))));
+    };
+    el.addEventListener('wheel', onWheel, { passive: false });
+    return () => el.removeEventListener('wheel', onWheel);
+  }, []);
+
   return (
-    <div className="relative h-[320px] sm:h-[460px] border border-white/[0.14] rounded-xl bg-[#111317]/90 overflow-auto"
-      onWheel={(e)=>{ e.preventDefault(); const d=e.deltaY>0?-0.08:0.08; setZoom(z=>Math.min(2,Math.max(0.4, +(z+d).toFixed(2)))); }}
-      onMouseMove={(e)=>{ if(drag){ onMove(drag.id, Math.max(0, drag.ox + (e.clientX-drag.sx)/zoom), Math.max(0, drag.oy + (e.clientY-drag.sy)/zoom)); } else if(panning){ setPan({x:panning.ox+(e.clientX-panning.sx), y:panning.oy+(e.clientY-panning.sy)}); } }}
-      onMouseUp={()=>{setDrag(null); setPanning(null);}} onMouseLeave={()=>{setDrag(null); setPanning(null);}}
-      onMouseDown={(e)=>{ if((e.target as HTMLElement).closest('[data-node]')) return; setPanning({sx:e.clientX,sy:e.clientY,ox:pan.x,oy:pan.y}); }}>
-      <div className="absolute top-2 right-2 z-10 flex gap-1"><button className="min-h-[34px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>setZoom(z=>Math.min(2,z+0.1))}>+</button><button className="min-h-[34px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>setZoom(z=>Math.max(0.4,z-0.1))}>-</button><button className="min-h-[34px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}>Reset</button></div>
-      <div style={{transform:`translate(${pan.x}px,${pan.y}px) scale(${zoom})`, transformOrigin:'0 0', minWidth:1400, minHeight:900, position:'relative'}}>
-        <svg className="absolute top-0 left-0 pointer-events-none" width={1400} height={900}>
-          {flat.filter(f=>f.parentId).map(f=>{ const a=getPos(byId.get(f.parentId!)); const b=getPos(f); if(!a||!b) return null; return <line key={f.id} x1={a.x+210} y1={a.y+28} x2={b.x} y2={b.y+28} stroke="rgba(255,255,255,0.28)" strokeWidth="2" />; })}
-        </svg>
-        {flat.map(f=>{ const p=getPos(f);
-          return <div key={f.id} data-node onMouseDown={(e)=>{ e.preventDefault(); e.stopPropagation(); setDrag({id:f.id,ox:p.x,oy:p.y,sx:e.clientX,sy:e.clientY}); }}
-            className="absolute cursor-grab active:cursor-grabbing select-none bg-[#181B20]/90 border border-white/[0.16] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.45)] px-2.5 py-1.5 text-[#F3F4F6]" style={{left:p.x,top:p.y,width:210}}>
-            <div className="flex items-center gap-1.5 text-xs font-bold"><NodeIcon node={f.node} /><span className="truncate">{f.node.label}</span></div>
-            {f.node.sub && <div className="text-[10px] font-mono text-[#9CA3AF] truncate">{f.node.sub}</div>}
-            {f.node.online!==undefined && <div className={`text-[10px] font-bold ${f.node.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{f.node.online?'online':'offline'}</div>}
-          </div>; })}
+    <div className="relative border border-white/[0.14] rounded-xl bg-[#111317]/90 overflow-hidden">
+      <div className="absolute top-2 right-2 z-20 flex gap-1">
+        <button type="button" className="min-h-[36px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>setZoom(z=>Math.min(2, +(z+0.1).toFixed(2)))}>+</button>
+        <button type="button" className="min-h-[36px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>setZoom(z=>Math.max(0.4, +(z-0.1).toFixed(2)))}>-</button>
+        <button type="button" className="min-h-[36px] px-2.5 py-1 border border-white/[0.16] bg-[#181B20]/90 hover:bg-white/[0.14] text-[#F3F4F6] text-xs font-bold rounded-lg cursor-pointer transition-colors" onClick={()=>{setZoom(1);setPan({x:0,y:0});}}>Reset</button>
+      </div>
+      <div
+        ref={mapViewportRef}
+        className="relative h-[320px] sm:h-[460px] overflow-auto touch-none cursor-grab active:cursor-grabbing"
+        onPointerMove={(e)=>{
+          if(drag){ onMove(drag.id, Math.max(0, drag.ox + (e.clientX-drag.sx)/zoom), Math.max(0, drag.oy + (e.clientY-drag.sy)/zoom)); }
+          else if(panning){ setPan({x:panning.ox+(e.clientX-panning.sx), y:panning.oy+(e.clientY-panning.sy)}); }
+        }}
+        onPointerUp={()=>{setDrag(null); setPanning(null);}}
+        onPointerCancel={()=>{setDrag(null); setPanning(null);}}
+        onPointerLeave={()=>{setDrag(null); setPanning(null);}}
+        onPointerDown={(e)=>{
+          if((e.target as HTMLElement).closest('[data-node]')) return;
+          setPanning({sx:e.clientX,sy:e.clientY,ox:pan.x,oy:pan.y});
+        }}
+      >
+        <div style={{transform:`translate(${pan.x}px,${pan.y}px) scale(${zoom})`, transformOrigin:'0 0', width:canvasW, height:canvasH, position:'relative'}}>
+          <svg className="absolute top-0 left-0 pointer-events-none" width={canvasW} height={canvasH}>
+            {flat.filter(f=>f.parentId).map(f=>{
+              const parent = byId.get(f.parentId!);
+              if (!parent) return null;
+              const a = getPos(parent); const b = getPos(f);
+              return <line key={f.id} x1={a.x+210} y1={a.y+28} x2={b.x} y2={b.y+28} stroke="rgba(255,255,255,0.28)" strokeWidth="2" />;
+            })}
+          </svg>
+          {flat.map(f=>{ const p=getPos(f);
+            return <div key={f.id} data-node onPointerDown={(e)=>{ e.preventDefault(); e.stopPropagation(); setDrag({id:f.id,ox:p.x,oy:p.y,sx:e.clientX,sy:e.clientY}); }}
+              className="absolute cursor-grab active:cursor-grabbing select-none bg-[#181B20]/90 border border-white/[0.16] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.45)] px-2.5 py-1.5 text-[#F3F4F6]" style={{left:p.x,top:p.y,width:210}}>
+              <div className="flex items-center gap-1.5 text-xs font-bold"><NodeIcon node={f.node} /><span className="truncate">{f.node.label}</span></div>
+              {f.node.sub && <div className="text-[10px] font-mono text-[#9CA3AF] truncate">{f.node.sub}</div>}
+              {f.node.online!==undefined && <div className={`text-[10px] font-bold ${f.node.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{f.node.online?'online':'offline'}</div>}
+            </div>; })}
+        </div>
       </div>
     </div>
   );
@@ -243,6 +299,7 @@ export const MikroTikTab: React.FC = () => {
   const [topoPos, setTopoPos] = useState<Record<string,{x:number;y:number}>>(()=>{ try { return JSON.parse(localStorage.getItem('mikrotik_topo_pos')||'{}'); } catch { return {}; } });
   const [iconBusy, setIconBusy] = useState<string|null>(null);
   const [mkView, setMkView] = useState<'dashboard'|'webui'>(() => (localStorage.getItem('mikrotik_view') as any) || 'dashboard');
+  const [pendingConfirm, setPendingConfirm] = useState<{ title: string; detail: string; action: () => Promise<void> } | null>(null);
   const setDeviceIcon = async (mac:string, icon:string) => {
     setIconBusy(mac+icon);
     try {
@@ -262,23 +319,28 @@ export const MikroTikTab: React.FC = () => {
       }
     } catch {}
   }, []);
-  const applyDns = async (servers: string[]) => {
-    if (!confirm(`Aplicar DNS do roteador: ${servers.join(', ')}?\nDHCP LAN: ${dhcpDnsInput || 'sem alteração'}`)) return;
-    setBusyDns(true); setDnsMsg(null);
-    try {
-      const res = await fetch('/api/mikrotik/dns-settings', {
-        method: 'POST',
-        headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
-        body: JSON.stringify({ servers, dhcpDns: dhcpDnsInput, applyDhcp: Boolean(dhcpDnsInput) }),
-      });
-      const j = await res.json();
-      if (!res.ok || j?.ok === false) throw new Error(j?.error || `HTTP ${res.status}`);
-      setDnsSettings(j);
-      setDnsMsg(`Aplicado: ${servers.join(', ')}${dhcpDnsInput ? ` · DHCP ${dhcpDnsInput}` : ''}`);
-      await refresh();
-      await loadDnsSettings();
-    } catch (e: any) { setDnsMsg(`Erro: ${e?.message || 'falha ao aplicar DNS'}`); }
-    finally { setBusyDns(false); }
+  const applyDns = (servers: string[]) => {
+    setPendingConfirm({
+      title: `Aplicar DNS no roteador: ${servers.join(', ')}`,
+      detail: `DHCP LAN: ${dhcpDnsInput || 'sem alteração'}`,
+      action: async () => {
+        setBusyDns(true); setDnsMsg(null);
+        try {
+          const res = await fetch('/api/mikrotik/dns-settings', {
+            method: 'POST',
+            headers: { ...getAuthHeaders(), 'Content-Type': 'application/json' },
+            body: JSON.stringify({ servers, dhcpDns: dhcpDnsInput, applyDhcp: Boolean(dhcpDnsInput) }),
+          });
+          const j = await res.json();
+          if (!res.ok || j?.ok === false) throw new Error(j?.error || `HTTP ${res.status}`);
+          setDnsSettings(j);
+          setDnsMsg(`Aplicado: ${servers.join(', ')}${dhcpDnsInput ? ` · DHCP ${dhcpDnsInput}` : ''}`);
+          await refresh();
+          await loadDnsSettings();
+        } catch (e: any) { setDnsMsg(`Erro: ${e?.message || 'falha ao aplicar DNS'}`); }
+        finally { setBusyDns(false); }
+      }
+    });
   };
   const refresh = useCallback(async () => {
     try {
@@ -293,11 +355,16 @@ export const MikroTikTab: React.FC = () => {
     catch (e:any) { setError(e?.message||'Falha ao consultar MikroTik'); }
     finally { setLoading(false); }
   }, []);
-  const act = async (mac:string, action:'block'|'unblock') => {
-    if (!confirm(`${action==='block'?'Bloquear':'Desbloquear'} ${mac}?`)) return;
-    setBusyMac(mac+action);
-    try { const res = await fetch(`/api/mikrotik/devices/${encodeURIComponent(mac)}/${action}`, { method:'POST', headers: getAuthHeaders() }); const j=await res.json(); if(!res.ok||j?.ok===false) throw new Error(j?.error||`HTTP ${res.status}`); await refresh(); }
-    catch(e:any){ alert(e?.message||'Falha'); } finally { setBusyMac(null); }
+  const act = (mac:string, action:'block'|'unblock') => {
+    setPendingConfirm({
+      title: `${action==='block'?'Bloquear':'Desbloquear'} dispositivo ${mac}?`,
+      detail: 'A regra será aplicada na address-list/firewall NC_BLOCKED do MikroTik.',
+      action: async () => {
+        setBusyMac(mac+action);
+        try { const res = await fetch(`/api/mikrotik/devices/${encodeURIComponent(mac)}/${action}`, { method:'POST', headers: getAuthHeaders() }); const j=await res.json(); if(!res.ok||j?.ok===false) throw new Error(j?.error||`HTTP ${res.status}`); await refresh(); }
+        catch(e:any){ setError(e?.message||'Falha'); } finally { setBusyMac(null); }
+      }
+    });
   };
   const runPing = async () => {
     setBusyMac('ping');
@@ -314,11 +381,16 @@ export const MikroTikTab: React.FC = () => {
     try { const res = await fetch('/api/mikrotik/dns', { method:'POST', headers:{...getAuthHeaders(),'Content-Type':'application/json'}, body: JSON.stringify({ name: dnsName }) }); const j=await res.json(); if(!res.ok||j?.ok===false) throw new Error(j?.error||`HTTP ${res.status}`); setDnsResult(j); }
     catch(e:any){ setDnsResult({ ok:false, error:e?.message||'Falha' }); } finally { setBusyMac(null); }
   };
-  const makeStatic = async (mac:string, ip?:string) => {
-    if (!confirm(`Tornar DHCP estático para ${mac}?`)) return;
-    setBusyMac(mac+'static');
-    try { const res = await fetch(`/api/mikrotik/devices/${encodeURIComponent(mac)}/make-static`, { method:'POST', headers:{...getAuthHeaders(),'Content-Type':'application/json'}, body: JSON.stringify({ address: ip||'', comment: 'server-panel static' }) }); const j=await res.json(); if(!res.ok||j?.ok===false) throw new Error(j?.error||`HTTP ${res.status}`); await refresh(); }
-    catch(e:any){ alert(e?.message||'Falha'); } finally { setBusyMac(null); }
+  const makeStatic = (mac:string, ip?:string) => {
+    setPendingConfirm({
+      title: `Fixar lease DHCP estático para ${mac}?`,
+      detail: ip ? `Endereço atribuído: ${ip}` : 'O IP atual será fixado no servidor DHCP do MikroTik.',
+      action: async () => {
+        setBusyMac(mac+'static');
+        try { const res = await fetch(`/api/mikrotik/devices/${encodeURIComponent(mac)}/make-static`, { method:'POST', headers:{...getAuthHeaders(),'Content-Type':'application/json'}, body: JSON.stringify({ address: ip||'', comment: 'server-panel static' }) }); const j=await res.json(); if(!res.ok||j?.ok===false) throw new Error(j?.error||`HTTP ${res.status}`); await refresh(); }
+        catch(e:any){ setError(e?.message||'Falha'); } finally { setBusyMac(null); }
+      }
+    });
   };
   const exportData = async (format:'json'|'csv', scope='devices') => {
     setBusyExport(format+scope);
@@ -332,7 +404,7 @@ export const MikroTikTab: React.FC = () => {
       const url = URL.createObjectURL(blob);
       const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove();
       URL.revokeObjectURL(url);
-    } catch(e:any){ alert(e?.message||'Falha ao exportar'); } finally { setBusyExport(null); }
+    } catch(e:any){ setError(e?.message||'Falha ao exportar'); } finally { setBusyExport(null); }
   };
   const loadBandwidth = useCallback(async () => {
     try { const res = await fetch('/api/mikrotik/bandwidth', { headers: getAuthHeaders() }); const j = await res.json().catch(()=>null); if (res.ok && j?.ok !== false) setBandwidth(j); }
@@ -367,8 +439,21 @@ export const MikroTikTab: React.FC = () => {
         <button type="button" onClick={refresh} className="min-h-[40px] px-3.5 py-2 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] border border-white/[0.24] text-white font-bold text-xs sm:text-sm flex items-center gap-2 cursor-pointer transition-colors"><RefreshCw className="w-4 h-4"/>Atualizar</button>
       </div>
     </div>
-    {error && <div className="bg-[#EF4444]/15 border border-[#EF4444]/35 text-[#FCA5A5] rounded-2xl p-4 text-sm flex gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0"/><div><div className="font-bold">Erro MikroTik</div><div className="font-mono text-xs mt-1">{error}</div></div></div>}
+    {pendingConfirm && (
+      <div className="p-4 rounded-2xl bg-[#1C2027]/95 border border-[#F59E0B]/40 shadow-[0_12px_30px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="min-w-0">
+          <div className="text-xs sm:text-sm font-bold text-[#FDE68A]">{pendingConfirm.title}</div>
+          <div className="text-[11px] font-mono text-[#D1D5DB] mt-0.5">{pendingConfirm.detail}</div>
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          <button type="button" onClick={()=>setPendingConfirm(null)} className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-bold text-[#D1D5DB] cursor-pointer transition-colors">Cancelar</button>
+          <button type="button" onClick={()=>{ const fn = pendingConfirm.action; setPendingConfirm(null); void fn(); }} className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-[#22C55E]/20 hover:bg-[#22C55E]/30 border border-[#22C55E]/40 text-xs font-bold text-[#6EE7B7] cursor-pointer transition-colors">Confirmar</button>
+        </div>
+      </div>
+    )}
+    {error && <div className="bg-[#EF4444]/15 border border-[#EF4444]/35 text-[#FCA5A5] rounded-2xl p-4 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div className="flex gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0"/><div><div className="font-bold">Erro MikroTik</div><div className="font-mono text-xs mt-1">{error}</div></div></div><button type="button" onClick={refresh} className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] border border-[#EF4444]/40 text-xs font-mono font-bold text-white cursor-pointer self-start sm:self-auto">Tentar novamente</button></div>}
     {loading && <div className="p-8 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] text-center font-semibold text-[#A1A7B3]">Consultando MikroTik...</div>}
+    {!loading && !data?.ok && !error && <div className="p-8 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] text-center space-y-3"><div className="text-sm font-bold text-[#E5E7EB]">Sem resposta do MikroTik</div><button type="button" onClick={refresh} className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-xs font-mono font-bold text-white cursor-pointer">Tentar novamente</button></div>}
     {data?.ok && mkView === 'webui' && (
       <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
         <div className="px-3.5 sm:px-4 py-3 border-b border-white/[0.1] bg-white/[0.04] flex items-center justify-between gap-2 flex-wrap">
@@ -445,7 +530,7 @@ export const MikroTikTab: React.FC = () => {
 
       <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Users className="w-4 h-4 text-[#E5E7EB]"/>Inventário de dispositivos</div>
         <Table cols={['Nome/Host','IP','MAC','Tipo/Fabricante','Conexão','Sinal','Último visto','Status','Ações']} rows={devices.map((d:any)=>[
-          <div><div className="font-bold flex items-center gap-1.5 text-[#F3F4F6]"><span className="inline-flex w-5 h-5 items-center justify-center rounded border border-white/[0.16] bg-white/[0.08] text-[#E5E7EB]"><DeviceGlyph icon={iconForDevice(d)} /></span>{d.nickname||d.hostname||'—'}</div><div className="text-[#9CA3AF]">{d.hostname||''}</div></div>, d.ip||d.last_ip||'—', d.mac, <div><div>{d.device_type||'unknown'}</div><div className="text-[#9CA3AF]">{d.vendor||''}</div></div>, `${d.connection||'—'}${d.interface?` (${d.interface})`:''}`, d.signal_dbm?`${d.signal_dbm} dBm`:'—', d.last_seen?new Date(d.last_seen).toLocaleString():'—', <span className={Number(d.online)?'text-[#6EE7B7] font-bold':'text-[#FCA5A5] font-bold'}>{Number(d.online)?'online':'offline'}</span>,
+          <div><div className="font-bold flex items-center gap-1.5 text-[#F3F4F6]"><span className="inline-flex w-5 h-5 items-center justify-center rounded border border-white/[0.16] bg-white/[0.08] text-[#E5E7EB]"><DeviceGlyph icon={iconForDevice(d)} /></span>{d.nickname||d.hostname||'—'}</div><div className="text-[#9CA3AF]">{d.hostname||''}</div></div>, d.ip||d.last_ip||'—', d.mac, <div><div>{d.device_type||'unknown'}</div><div className="text-[#9CA3AF]">{d.vendor||''}</div></div>, `${d.connection||'—'}${d.interface?` (${d.interface})`:''}`, d.signal_dbm?`${d.signal_dbm} dBm`:'—', d.last_seen?new Date(d.last_seen).toLocaleString('pt-BR'):'—', <span className={Number(d.online)?'text-[#6EE7B7] font-bold':'text-[#FCA5A5] font-bold'}>{Number(d.online)?'online':'offline'}</span>,
           <div className="flex gap-1.5 flex-wrap items-center">
             <select value={String(d.icon||'auto')} disabled={iconBusy===d.mac+String(d.icon||'auto')} onChange={e=>setDeviceIcon(d.mac,e.target.value)} className="px-2 py-1 min-h-[36px] sm:min-h-0 border border-white/[0.16] rounded-lg bg-[#1F242C] text-[#F3F4F6] text-xs sm:text-[11px] font-bold focus:outline-none focus:ring-1 focus:ring-white/25">
               {DEVICE_ICONS.map(o=><option key={o.id} value={o.id} className="bg-[#181B20] text-[#F3F4F6]">{o.label}</option>)}
@@ -461,13 +546,13 @@ export const MikroTikTab: React.FC = () => {
           <Table cols={['IP','MAC','Sinal','TX/RX','Uptime']} rows={wifi.map((w:any)=>[w['last-ip']||'—', w['mac-address'], w['signal-strength']||'—', `${w['tx-rate']||'—'} / ${w['rx-rate']||'—'}`, w.uptime||'—'])} />
         </div>
         <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><History className="w-4 h-4 text-[#E5E7EB]"/>Eventos recentes</div>
-          <Table cols={['Quando','Evento','Dispositivo','Detalhe']} rows={events.slice(0,20).map((e:any)=>[e.ts?new Date(e.ts).toLocaleString():'—', e.event_type, `${e.hostname||''} ${e.ip||''} ${e.mac||''}`.trim(), e.details||'—'])} />
+          <Table cols={['Quando','Evento','Dispositivo','Detalhe']} rows={events.slice(0,20).map((e:any)=>[e.ts?new Date(e.ts).toLocaleString('pt-BR'):'—', e.event_type, `${e.hostname||''} ${e.ip||''} ${e.mac||''}`.trim(), e.details||'—'])} />
         </div>
       </div>
 
       <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Banda por dispositivo</div>
         <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-2.5">
-          <div className="flex justify-between text-[11px] font-mono text-[#9CA3AF]"><span>Base: /ip/firewall/connection (orig-rate/repl-rate)</span><span>{bandwidth?.ts?new Date(bandwidth.ts).toLocaleTimeString():'—'}</span></div>
+          <div className="flex justify-between text-[11px] font-mono text-[#9CA3AF]"><span>Base: /ip/firewall/connection (orig-rate/repl-rate)</span><span>{bandwidth?.ts?new Date(bandwidth.ts).toLocaleTimeString('pt-BR'):'—'}</span></div>
           {(() => {
             const bw = new Map<string,any>((bandwidth?.devices||[]).map((x:any)=>[String(x.ip),x]));
             const rows = devices.map((d:any)=>{ const ip=String(d.ip||d.last_ip||''); const b=bw.get(ip); return { d, ip, rx:Number(b?.rx_bps||0), tx:Number(b?.tx_bps||0), conns:Number(b?.connections||0), total:Number(b?.rx_bps||0)+Number(b?.tx_bps||0) }; }).filter((r:any)=>r.ip).sort((a:any,b:any)=>b.total-a.total);
@@ -475,7 +560,7 @@ export const MikroTikTab: React.FC = () => {
             if (!rows.length) return <div className="text-xs text-[#9CA3AF]">Sem dispositivos com IP conhecido.</div>;
             return <div className="space-y-2">{rows.map((r:any)=><div key={r.d.mac||r.ip} className="space-y-1"><div className="flex items-center justify-between flex-wrap gap-1 sm:gap-2 text-xs"><span className="font-bold truncate min-w-0 text-[#F3F4F6]">{r.d.nickname||r.d.hostname||r.d.mac}<span className="ml-2 font-normal text-[#9CA3AF]">{r.ip}</span></span><span className="font-mono text-[11px] shrink-0 text-[#A1A7B3]">{fmtRate(r.rx)} ↓ · {fmtRate(r.tx)} ↑{r.conns?` · ${r.conns} conn`:''}</span></div><div className="flex gap-1.5"><div className="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden"><div className="h-full bg-[#60A5FA]" style={{width:`${Math.min(100,(r.rx/max)*100)}%`}}/></div><div className="flex-1 h-2 rounded-full bg-white/[0.08] overflow-hidden"><div className="h-full bg-[#F59E0B]" style={{width:`${Math.min(100,(r.tx/max)*100)}%`}}/></div></div></div>)}</div>;
           })()}
-          <div className="text-[10px] font-mono text-[#9CA3AF]">Azul = download, laranja = upload. Taxas instantâneas; pode variar entre amostras.</div>
+          <div className="text-[10px] font-mono text-[#9CA3AF]">Azul = download, âmbar = upload. Taxas instantâneas; pode variar entre amostras.</div>
         </div>
       </div>
 

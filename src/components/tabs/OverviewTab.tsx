@@ -14,12 +14,73 @@ interface OverviewTabProps {
   isConnected: boolean;
   isLoading?: boolean;
   serverIp?: string;
+  serverTimeOffsetMs?: number;
   isStaleData?: boolean;
   onSelectTab?: (tab: any) => void;
 }
 
-const fmtBytes = (n: number) => { if (!Number.isFinite(n)) return '—'; if (n >= 1e12) return (n/1e12).toFixed(1)+' TB'; if (n >= 1e9) return (n/1e9).toFixed(1)+' GB'; if (n >= 1e6) return (n/1e6).toFixed(1)+' MB'; if (n >= 1e3) return (n/1e3).toFixed(1)+' KB'; return n+' B'; };
-const fmtRate = (bps: number) => { if (!Number.isFinite(bps)) return '—'; if (bps >= 1e9) return (bps/1e9).toFixed(2)+' Gbps'; if (bps >= 1e6) return (bps/1e6).toFixed(2)+' Mbps'; if (bps >= 1e3) return (bps/1e3).toFixed(1)+' Kbps'; return Math.round(bps)+' bps'; };
+const fmtGb = (gb: number, decimals = 1) => {
+  if (!Number.isFinite(gb)) return '—';
+  return `${gb.toFixed(decimals)} GB`;
+};
+
+const OverviewCameraThumb: React.FC<{ cam: any; now: number; appendQ: (u: string) => string }> = ({ cam, now, appendQ }) => {
+  const [retries, setRetries] = useState(0);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    if (cam.online) {
+      setFailed(false);
+      setRetries(0);
+    }
+  }, [cam.online, cam.id]);
+
+  const bucket = Math.floor(now / 5000);
+  const src = appendQ(`/api/cameras/${cam.id}/stream/sub/frame.jpeg?t=${bucket}&r=${retries}`);
+
+  return (
+    <div className="rounded-xl border border-white/[0.14] overflow-hidden bg-black relative">
+      {!failed ? (
+        <img
+          src={src}
+          alt={cam.name}
+          className="w-full h-36 object-cover opacity-95"
+          loading="lazy"
+          onLoad={() => {
+            if (retries > 0) setRetries(0);
+          }}
+          onError={() => {
+            if (retries < 2 && cam.online) {
+              setTimeout(() => setRetries((r) => r + 1), 2500);
+            } else {
+              setFailed(true);
+            }
+          }}
+        />
+      ) : (
+        <div className="w-full h-36 flex flex-col items-center justify-center gap-1.5 bg-[#0E1014] text-[#9CA3AF] px-3 text-center">
+          <Camera className="w-5 h-5 opacity-60" />
+          <span className="text-[11px] font-mono">
+            {cam.online ? 'Frame indisponível no momento' : 'Câmera offline'}
+          </span>
+          <button
+            type="button"
+            onClick={() => {
+              setFailed(false);
+              setRetries((r) => r + 1);
+            }}
+            className="text-[10px] font-bold px-2.5 py-1 rounded-lg bg-white/[0.1] hover:bg-white/[0.18] text-white border border-white/[0.16] cursor-pointer"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
+      <div className="absolute top-1.5 left-1.5 text-[10px] font-bold px-2 py-0.5 rounded-lg bg-black/75 text-white border border-white/20">{cam.name}</div>
+      <div className={`absolute top-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded-lg border ${cam.online?'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/40':'bg-[#EF4444]/20 text-[#FCA5A5] border-[#EF4444]/40'}`}>{cam.online?'ONLINE':'OFFLINE'}</div>
+      <div className="absolute bottom-1.5 left-1.5 text-[10px] font-mono px-2 py-0.5 rounded-lg bg-black/75 text-[#E5E7EB] border border-white/15">{cam.ip}</div>
+    </div>
+  );
+};
 const pctColor = (v: number) => v >= 90 ? '#F87171' : v >= 75 ? '#FBBF24' : '#34D399';
 const MiniBar: React.FC<{value:number;color?:string;height?:number}> = ({value,color,height=6}) => (
   <div className="w-full rounded-full bg-white/[0.08] border border-white/[0.12] overflow-hidden" style={{height}}>
@@ -34,7 +95,7 @@ const Stat: React.FC<{label:string;value:React.ReactNode;sub?:React.ReactNode;ic
   </div>
 );
 
-export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temperature, network, history, isConnected, isStaleData=false, serverIp='', onSelectTab }) => {
+export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temperature, network, history, isConnected, isStaleData=false, serverIp='', serverTimeOffsetMs=0, onSelectTab }) => {
   const rootRef = useRef<HTMLDivElement|null>(null);
   const [isFs, setIsFs] = useState(false);
   const [now, setNow] = useState(Date.now());
@@ -56,7 +117,13 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
       safe('/api/docker/containers'), safe('/api/adguard/stats'), safe('/api/processes?limit=8'), safe('/api/ping'),
     ]);
     setExtra({cameras,mikrotik,services,security,docker,adguard,processes, ts:Date.now()});
-    if (pingRes) { setPing(pingRes); const ms=Number(pingRes.average_ms ?? pingRes.avg ?? 0); if(ms>0) setPingHist(p=>[...p.slice(-29),ms]); }
+    if (pingRes) {
+      setPing(pingRes);
+      const rawAvg = pingRes.average_ms ?? pingRes.avg;
+      if (rawAvg !== null && rawAvg !== undefined && Number.isFinite(Number(rawAvg)) && Number(rawAvg) >= 0) {
+        setPingHist(p=>[...p.slice(-29), Number(rawAvg)]);
+      }
+    }
     if (adguard) { const q=Number(adguard.num_dns_queries ?? adguard.dns_queries ?? 0); const b=Number(adguard.num_blocked_filtering ?? adguard.blocked_filtering ?? 0); setAgHist(p=>[...p.slice(-29),{q,b}]); }
     setExtraLoading(false);
   },[]);
@@ -97,6 +164,15 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
   };
 
   const updatedAgo = extra.ts ? Math.max(0, Math.round((now-extra.ts)/1000)) : null;
+  const serverClockStr = useMemo(() => {
+    const serverNow = now + serverTimeOffsetMs;
+    const tz = server?.sistema?.timezone;
+    try {
+      return new Date(serverNow).toLocaleString('pt-BR', tz ? { timeZone: tz } : undefined);
+    } catch {
+      return new Date(serverNow).toLocaleString('pt-BR');
+    }
+  }, [now, serverTimeOffsetMs, server?.sistema?.timezone]);
 
   const panelCard = "rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]";
 
@@ -112,7 +188,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
               {isStaleData && <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35">cache</span>}
             </div>
             <div className="text-[11px] font-mono text-[#A1A7B3] flex flex-wrap gap-x-3 gap-y-0.5 mt-0.5">
-              <span><Calendar className="inline w-3 h-3 mr-1"/>{new Date(now).toLocaleString('pt-BR')}</span>
+              <span><Calendar className="inline w-3 h-3 mr-1"/>{serverClockStr}</span>
               <span>Uptime: {up ? `${up.dias}d ${up.horas}h ${up.minutos}m` : '—'}</span>
               <span>IP: {network?.primaryIp || serverIp || '—'}</span>
               <span>{extraLoading ? 'atualizando...' : updatedAgo!=null ? `painel: ${updatedAgo}s` : ''}</span>
@@ -141,7 +217,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
           <div className={`${panelCard} p-3`}>
             <div className="flex items-center justify-between mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Desempenho (histórico recente)</div><div className="text-[10px] font-mono text-[#A1A7B3]">{history.length} pontos</div></div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
-              {[{l:'CPU',d:cpuHist,c:'#E5E7EB',u:'%',h:42},{l:'RAM',d:ramHist,c:'#60A5FA',u:'%',h:42},{l:'Temp',d:tempHist.length?tempHist:[tempMain||0],c:'#FBBF24',u:'°C',h:42},{l:'Rede ↓ KB/s',d:netDownHist,c:'#34D399',u:'',h:42},{l:'Rede ↑ KB/s',d:netUpHist,c:'#94A3B8',u:'',h:42},{l:'Ping ms',d:pingHist.length?pingHist:[0],c:'#F87171',u:'',h:42}].map(ch=> (
+              {[{l:'CPU',d:cpuHist,c:'#E5E7EB',u:'%',h:42},{l:'RAM',d:ramHist,c:'#60A5FA',u:'%',h:42},{l:'Temp',d:tempHist.length?tempHist:(tempMain!=null?[tempMain]:[]),c:'#FBBF24',u:'°C',h:42},{l:'Rede ↓ KB/s',d:netDownHist,c:'#34D399',u:'',h:42},{l:'Rede ↑ KB/s',d:netUpHist,c:'#94A3B8',u:'',h:42},{l:'Ping ms',d:pingHist,c:'#F87171',u:'',h:42}].map(ch=> (
                 <div key={ch.l} className="border border-white/[0.1] rounded-xl p-2 bg-white/[0.04]">
                   <div className="text-[10px] font-bold mb-1 flex justify-between text-[#D1D5DB]"><span>{ch.l}</span><span className="font-mono tabular-nums" style={{color:ch.c}}>{ch.d.length? (ch.u==='°C'?Number(ch.d[ch.d.length-1]).toFixed(1)+ch.u:Math.round(Number(ch.d[ch.d.length-1]))+(ch.u||'')):'—'}</span></div>
                   <SparklineChart data={ch.d.length?ch.d:[0]} color={ch.c} height={34} min={0} max={ch.u==='%'?100:undefined} showLabels={false} />
@@ -150,8 +226,8 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
             </div>
             <div className="mt-2 grid grid-cols-2 lg:grid-cols-4 gap-1.5 text-[10px] font-mono">
               <div className="bg-white/[0.045] border border-white/[0.08] rounded-lg p-1.5"><span className="text-[#A1A7B3]">Load </span><b className="text-[#F3F4F6] tabular-nums">{load?`${Number(load['1_minuto']).toFixed(2)}/${Number(load['5_minutos']).toFixed(2)}/${Number(load['15_minutos']).toFixed(2)}`:'—'}</b></div>
-              <div className="bg-white/[0.045] border border-white/[0.08] rounded-lg p-1.5"><span className="text-[#A1A7B3]">RAM </span><b className="text-[#F3F4F6] tabular-nums">{fmtBytes(ramUsed)}/{fmtBytes(ramTotal)}</b></div>
-              <div className="bg-white/[0.045] border border-white/[0.08] rounded-lg p-1.5"><span className="text-[#A1A7B3]">Disco </span><b className="text-[#F3F4F6] tabular-nums">{fmtBytes(diskUsed)}/{fmtBytes(diskTotal)}</b></div>
+              <div className="bg-white/[0.045] border border-white/[0.08] rounded-lg p-1.5"><span className="text-[#A1A7B3]">RAM </span><b className="text-[#F3F4F6] tabular-nums">{fmtGb(ramUsed, 2)} / {fmtGb(ramTotal, 2)}</b></div>
+              <div className="bg-white/[0.045] border border-white/[0.08] rounded-lg p-1.5"><span className="text-[#A1A7B3]">Disco </span><b className="text-[#F3F4F6] tabular-nums">{fmtGb(diskUsed, 1)} / {fmtGb(diskTotal, 1)}</b></div>
               <div className="bg-white/[0.045] border border-white/[0.08] rounded-lg p-1.5"><span className="text-[#A1A7B3]">Ping </span><b className="text-[#F3F4F6] tabular-nums">{ping?.average_ms!=null?`${Number(ping.average_ms).toFixed(0)}ms`:'—'}</b></div>
             </div>
           </div>
@@ -161,12 +237,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
             {cams.length ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {cams.slice(0,2).map((cam:any)=> (
-                  <div key={cam.id} className="rounded-xl border border-white/[0.14] overflow-hidden bg-black relative">
-                    <img src={appendQ(`/api/cameras/${cam.id}/stream/sub/frame.jpeg?t=${Math.floor(now/5000)}`)} alt={cam.name} className="w-full h-36 object-cover opacity-95" loading="lazy" onError={(e)=>{const img=e.target as HTMLImageElement; img.style.opacity='0.2'; img.onerror=null; setTimeout(()=>{img.style.opacity='0.95'; img.src=appendQ(`/api/cameras/${cam.id}/stream/sub/frame.jpeg?t=${Date.now()}`);}, 3000);}} />
-                    <div className="absolute top-1.5 left-1.5 text-[10px] font-bold px-2 py-0.5 rounded-lg bg-black/75 text-white border border-white/20">{cam.name}</div>
-                    <div className={`absolute top-1.5 right-1.5 text-[10px] font-bold px-2 py-0.5 rounded-lg border ${cam.online?'bg-[#22C55E]/20 text-[#6EE7B7] border-[#22C55E]/40':'bg-[#EF4444]/20 text-[#FCA5A5] border-[#EF4444]/40'}`}>{cam.online?'ONLINE':'OFFLINE'}</div>
-                    <div className="absolute bottom-1.5 left-1.5 text-[10px] font-mono px-2 py-0.5 rounded-lg bg-black/75 text-[#E5E7EB] border border-white/15">{cam.ip}</div>
-                  </div>
+                  <OverviewCameraThumb key={cam.id} cam={cam} now={now} appendQ={appendQ} />
                 ))}
               </div>
             ) : <div className="text-xs text-[#A1A7B3] font-mono p-4 border border-dashed border-white/[0.14] rounded-xl">Nenhuma câmera configurada.</div>}
@@ -180,7 +251,11 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
                   <span className="truncate text-[#F3F4F6]"><span className={`inline-block w-2 h-2 rounded-full mr-1.5 ${up?'bg-[#34D399]':'bg-[#F87171]'}`}></span>{c.name||c.Names||c.id}</span>
                   <span className="text-[#A1A7B3] truncate max-w-[40%]">{st.slice(0,24)||'—'}</span>
                 </div>
-              ); }) : <div className="text-xs text-[#A1A7B3] font-mono">{dockerErr ? `Docker indisponível: ${dockerErr.slice(0,90)}` : 'Sem containers.'}</div>}
+              ); }) : (
+                <div className="sm:col-span-2 text-xs text-[#A1A7B3] font-mono" title={dockerErr || undefined}>
+                  {dockerErr ? 'Docker daemon indisponível neste host.' : 'Nenhum container ativo.'}
+                </div>
+              )}
             </div>
           </div>
         </div>
@@ -196,7 +271,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
             </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               <div className="max-h-20 overflow-auto space-y-1">{(network?.interfaces||[]).slice(0,5).map((i:any)=> (<div key={i.nome||i.name} className="flex items-center justify-between text-[10px] font-mono border border-white/[0.08] bg-white/[0.03] rounded-lg px-2 py-1"><span className="font-bold text-[#F3F4F6]">{i.nome||i.name}</span><span className={`${(i.status||'').toLowerCase()==='up'?'text-[#34D399]':'text-[#F87171]'}`}>{i.status||'—'}</span></div>))}</div>
-              <div className="max-h-20 overflow-auto space-y-1">{(Array.isArray(ping?.targets)?ping.targets:[]).slice(0,5).map((t:any,i:number)=>{ const ms=t.pingMs??t.ms??t.avg??t.time; const ok=t.status==='ONLINE'||t.ok===true||Number(ms)>0; return (<div key={t.id||i} className="flex items-center justify-between text-[10px] font-mono border border-white/[0.08] bg-white/[0.03] rounded-lg px-2 py-1"><span className="truncate max-w-[60%] text-[#D1D5DB]">{t.name||t.host||t.target}</span><span className={`tabular-nums ${ok?'text-[#34D399]':'text-[#F87171]'}`}>{ms!=null?`${Number(ms).toFixed(0)}ms`:'falha'}</span></div>); })}{!ping?.targets?.length && <div className="text-[10px] text-[#A1A7B3] font-mono">Sem dados ping.</div>}</div>
+              <div className="max-h-20 overflow-auto space-y-1">{(Array.isArray(ping?.targets)?ping.targets:[]).slice(0,5).map((t:any,i:number)=>{ const ms=t.pingMs??t.ms??t.avg??t.time; const hasMs=ms!==null&&ms!==undefined&&Number.isFinite(Number(ms)); const ok=t.status==='ONLINE'||t.ok===true||(hasMs&&Number(ms)>0); return (<div key={t.id||i} className="flex items-center justify-between text-[10px] font-mono border border-white/[0.08] bg-white/[0.03] rounded-lg px-2 py-1"><span className="truncate max-w-[60%] text-[#D1D5DB]">{t.name||t.host||t.target}</span><span className={`tabular-nums ${ok?'text-[#34D399]':'text-[#F87171]'}`}>{ok&&hasMs?`${Number(ms).toFixed(0)}ms`:'falha'}</span></div>); })}{!ping?.targets?.length && <div className="text-[10px] text-[#A1A7B3] font-mono">Sem dados ping.</div>}</div>
             </div>
           </div>
 

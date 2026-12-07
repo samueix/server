@@ -125,6 +125,23 @@ export const SecurityAccessMap: React.FC = () => {
             );
           })}
         </MapContainer>
+
+        {loading && (
+          <div className="absolute inset-0 z-[5] flex items-center justify-center bg-black/45 pointer-events-none">
+            <div className="px-3.5 py-2 rounded-xl bg-[#181B20]/90 border border-white/[0.16] text-xs font-mono font-bold text-[#F3F4F6] flex items-center gap-2">
+              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+              <span>Carregando mapa de acessos...</span>
+            </div>
+          </div>
+        )}
+
+        {!loading && !error && filtered.length === 0 && (
+          <div className="absolute inset-0 z-[5] flex items-center justify-center p-4 pointer-events-none">
+            <div className="px-4 py-2.5 rounded-xl bg-[#181B20]/90 border border-white/[0.16] text-xs font-mono text-[#D1D5DB] text-center shadow-lg">
+              Nenhum evento com geolocalização para o filtro selecionado nas últimas 24h.
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="p-3 border-t border-white/[0.1] bg-white/[0.03] flex flex-wrap gap-3 text-[11px] font-mono text-[#D1D5DB]">

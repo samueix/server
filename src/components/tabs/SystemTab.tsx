@@ -1,4 +1,4 @@
-import React, { useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { 
   Server, 
   Cpu, 
@@ -11,6 +11,7 @@ import { getStoredAuth } from '../../services/authService';
 interface SystemTabProps {
   server: ApiServerResponse | null;
   serverIp: string;
+  serverTimeOffsetMs?: number;
   isConnected: boolean;
   onOpenCodeViewer: () => void;
 }
@@ -18,9 +19,16 @@ interface SystemTabProps {
 export const SystemTab: React.FC<SystemTabProps> = ({
   server,
   serverIp,
+  serverTimeOffsetMs = 0,
   isConnected,
   onOpenCodeViewer
 }) => {
+  const [tickNow, setTickNow] = useState(() => Date.now());
+  useEffect(() => {
+    const id = setInterval(() => setTickNow(Date.now()), 1000);
+    return () => clearInterval(id);
+  }, []);
+
   const hostname = server?.sistema?.hostname || server?.servidor || 'Não disponível';
   const osName = server?.sistema?.nome || (isConnected ? 'Linux' : 'Não disponível');
   const osVersion = server?.sistema?.versao || (isConnected ? '—' : 'Não disponível');
@@ -47,16 +55,31 @@ export const SystemTab: React.FC<SystemTabProps> = ({
   const uptimeSeconds = server?.uptime?.segundos || 0;
 
   const serverDateTime = useMemo(() => {
-    const d = new Date();
-    return d.toLocaleString('pt-BR', { 
-      day: '2-digit', 
-      month: '2-digit', 
-      year: 'numeric', 
-      hour: '2-digit', 
-      minute: '2-digit', 
-      second: '2-digit' 
-    });
-  }, [server]);
+    const effectiveMs = tickNow + serverTimeOffsetMs;
+    const d = new Date(effectiveMs);
+    const tz = server?.sistema?.timezone;
+    const opts: Intl.DateTimeFormatOptions = {
+      day: '2-digit',
+      month: '2-digit',
+      year: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit',
+      ...(tz ? { timeZone: tz } : {})
+    };
+    try {
+      return d.toLocaleString('pt-BR', opts);
+    } catch {
+      return d.toLocaleString('pt-BR', {
+        day: '2-digit',
+        month: '2-digit',
+        year: 'numeric',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      });
+    }
+  }, [server, tickNow, serverTimeOffsetMs]);
 
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">

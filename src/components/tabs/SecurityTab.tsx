@@ -225,7 +225,8 @@ export const SecurityTab: React.FC = () => {
 
 
   const hourlyList = data?.hourlyDistribution || [];
-  const maxHourlyCount = Math.max(1, ...hourlyList.map(h => h.count));
+  const trueMaxHourlyCount = Math.max(0, ...hourlyList.map(h => h.count));
+  const maxHourlyCount = Math.max(1, trueMaxHourlyCount);
 
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
@@ -459,7 +460,7 @@ export const SecurityTab: React.FC = () => {
             </h2>
           </div>
           <span className="text-[11px] font-mono text-[#A1A7B3] font-bold">
-            Pico no período: {maxHourlyCount} tentativas/hora
+            Pico no período: {trueMaxHourlyCount} tentativas/hora
           </span>
         </div>
 
@@ -468,8 +469,8 @@ export const SecurityTab: React.FC = () => {
           <div className="min-w-[380px] sm:min-w-0">
             <div className="h-44 w-full flex items-end gap-2 sm:gap-3 px-2 border-b border-white/[0.14]">
               {hourlyList.map((slot, idx) => {
-                const heightPercent = maxHourlyCount > 0 ? Math.max(8, Math.round((slot.count / maxHourlyCount) * 100)) : 8;
                 const hasAttacks = slot.count > 0;
+                const heightPercent = hasAttacks ? Math.max(10, Math.round((slot.count / maxHourlyCount) * 100)) : 0;
 
                 return (
                   <div key={idx} className="flex-1 flex flex-col items-center gap-1 group relative h-full justify-end">
@@ -483,7 +484,7 @@ export const SecurityTab: React.FC = () => {
                     </span>
 
                     <div
-                      style={{ height: `${heightPercent}%` }}
+                      style={{ height: hasAttacks ? `${heightPercent}%` : '4px' }}
                       className={`w-full rounded-t-md border transition-all duration-300 ${
                         slot.count >= 10
                           ? 'bg-[#EF4444]/85 border-[#EF4444]'
@@ -723,7 +724,7 @@ export const SecurityTab: React.FC = () => {
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3">
-          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Janela temporal</div><div className="text-lg font-black text-white mt-1">{data?.totalFailedAttempts24h ?? 0} falhas / 24h</div><div className="text-[11px] text-[#A1A7B3] mt-1">{data?.failedAttemptsLastHour ?? 0} na última hora · pico: {maxHourlyCount}/h · SSH/painel: {data?.sshStatus || 'n/d'} · Nginx: {data?.nginxStatus || 'n/d'}</div></div>
+          <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Janela temporal</div><div className="text-lg font-black text-white mt-1">{data?.totalFailedAttempts24h ?? 0} falhas / 24h</div><div className="text-[11px] text-[#A1A7B3] mt-1">{data?.failedAttemptsLastHour ?? 0} na última hora · pico: {trueMaxHourlyCount}/h · SSH/painel: {data?.sshStatus || 'n/d'} · Nginx: {data?.nginxStatus || 'n/d'}</div></div>
           <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Origem e superfície</div><div className="text-lg font-black text-white mt-1">{data?.externalThreatsCount ?? 0} externas</div><div className="text-[11px] text-[#A1A7B3] mt-1">{data?.lanAttemptsCount ?? 0} LAN/Tailscale · {data?.attackSources?.length ?? 0} fontes únicas · scans web: {data?.totalScansDetected ?? 0}</div></div>
           <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Contenção (UFW)</div><div className="text-lg font-black text-white mt-1">{data?.blockedIpsInUfw?.length ?? 0} IPs bloqueados</div><div className="text-[11px] text-[#A1A7B3] mt-1">Regras ativas: {data?.ufwRules?.length ?? 0} · Firewall: {data?.ufwActive ? 'ativo' : 'verificar estado'} · ação por origem disponível na tabela</div></div>
           <div className="p-3.5 bg-[#181B20]/75 border border-white/[0.12] rounded-xl"><div className="text-[11px] font-mono font-bold text-[#9CA3AF]">Contexto de verificação</div><div className="text-sm font-black text-white mt-1 break-words">{data?.lastChecked ? new Date(data.lastChecked).toLocaleString('pt-BR') : '--'}</div><div className="text-[11px] text-[#A1A7B3] mt-1">Usuários alvo: {(data?.targetAccounts || []).map(a=>`${a.user} (${a.attempts})`).join(', ') || 'sem recorrência'}</div></div>
@@ -736,7 +737,7 @@ export const SecurityTab: React.FC = () => {
               <li><strong>Força bruta / autenticação:</strong> tentativas repetidas contra SSH/painel por IP e usuário; risco de comprometimento por credencial fraca ou vazada.</li>
               <li><strong>Motivos observados:</strong> senha incorreta, usuário inexistente, conexão abortada; cada motivo ajuda a separar erro humano de ataque automatizado.</li>
               <li><strong>Varredura web:</strong> {data?.totalScansDetected ?? 0} evento(s) buscando rotas sensíveis (.env, wp-login, endpoints administrativos); indica reconhecimento de superfície.</li>
-              <li><strong>Distribuição temporal:</strong> pico de {maxHourlyCount} tentativa(s)/hora nas últimas 12h — correlacionar com janelas de manutenção, deploys ou acessos legítimos.</li>
+              <li><strong>Distribuição temporal:</strong> pico de {trueMaxHourlyCount} tentativa(s)/hora nas últimas 12h — correlacionar com janelas de manutenção, deploys ou acessos legítimos.</li>
               <li><strong>Origem crítica atual:</strong> {data?.attackSources?.[0] ? `${data.attackSources[0].flag || ''} ${data.attackSources[0].ip} (${data.attackSources[0].ipTypeLabel || 'origem'}) · ${data.attackSources[0].count} tentativas · ${data.attackSources[0].service} · usuário ${data.attackSources[0].targetUser} · ${data.attackSources[0].failureReasonLabel || data.attackSources[0].status}` : 'nenhuma origem crítica identificada no momento'}.</li>
               <li><strong>Risco:</strong> acesso não autorizado, escalonamento pós-comprometimento, exfiltração/alteração de dados e indisponibilidade de serviços.</li>
             </ul>

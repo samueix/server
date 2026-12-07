@@ -32,12 +32,13 @@ interface AdGuardHomeTabProps {
 
 export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
   const effectiveRole = userRole || getStoredAuth()?.role || 'admin';
-  const isAdmin = true;
+  const isAdmin = effectiveRole === 'admin';
   const [status, setStatus] = useState<AdGuardStatus | null>(null);
   const [stats, setStats] = useState<AdGuardStats | null>(null);
   const [queryLogs, setQueryLogs] = useState<AdGuardQueryLogItem[]>([]);
   const [isLoading, setIsLoading] = useState<boolean>(true);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
+  const [fetchError, setFetchError] = useState<string | null>(null);
   const [lastUpdated, setLastUpdated] = useState<string>('--:--:--');
   const [searchTerm, setSearchTerm] = useState<string>('');
   const [activeSubTab, setActiveSubTab] = useState<'overview' | 'queries' | 'blocked' | 'clients' | 'upstreams'>('overview');
@@ -161,8 +162,12 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
       setStatus(data.status);
       setStats(data.stats);
       setQueryLogs(data.queryLogs);
+      setFetchError(null);
       setLastUpdated(new Date().toLocaleTimeString('pt-BR'));
-    } catch {
+    } catch (e: any) {
+      if (e?.name !== 'AbortError') {
+        setFetchError(e?.message || 'Falha ao consultar API do AdGuard Home');
+      }
     } finally {
       setIsLoading(false);
       setIsRefreshing(false);
@@ -224,8 +229,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
     );
   }, [queryLogs, searchTerm]);
 
-  void effectiveRole;
-  void isAdmin;
+  // Sem supressão de papel — isAdmin controla ações administrativas
 
   const cardBase = "bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl";
 
@@ -278,14 +282,16 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             <span className="text-[10px] text-[#9CA3AF] font-mono font-bold block">Atualização</span>
             <span className="text-xs text-[#F3F4F6] font-mono font-bold tabular-nums">{lastUpdated}</span>
           </div>
-          <button
-            onClick={openClearModal}
-            className="min-h-[38px] flex items-center gap-1.5 px-3 py-2 bg-[#EF4444]/12 hover:bg-[#EF4444]/22 border border-[#EF4444]/35 rounded-xl text-xs font-mono font-bold text-[#FCA5A5] transition-colors cursor-pointer"
-            title="Limpar histórico de consultas e resetar estatísticas no AdGuard"
-          >
-            <Trash2 className="w-3.5 h-3.5 text-[#FCA5A5]" />
-            <span>Limpar Histórico</span>
-          </button>
+          {isAdmin && (
+            <button
+              onClick={openClearModal}
+              className="min-h-[38px] flex items-center gap-1.5 px-3 py-2 bg-[#EF4444]/12 hover:bg-[#EF4444]/22 border border-[#EF4444]/35 rounded-xl text-xs font-mono font-bold text-[#FCA5A5] transition-colors cursor-pointer"
+              title="Limpar histórico de consultas e resetar estatísticas no AdGuard"
+            >
+              <Trash2 className="w-3.5 h-3.5 text-[#FCA5A5]" />
+              <span>Limpar Histórico</span>
+            </button>
+          )}
 
           <button
             onClick={() => fetchAdGuardData(true)}
@@ -339,7 +345,28 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
         </div>
       )}
 
-      {/* KPI Cards Grid */}
+      {/* Loading / Erro de conexão */}
+      {isLoading && !stats && (
+        <div className={`${cardBase} p-6 flex items-center justify-center gap-2.5 text-xs font-mono text-[#A1A7B3]`}>
+          <RefreshCw className="w-4 h-4 animate-spin text-[#E5E7EB]" />
+          <span>Carregando estatísticas e registros do AdGuard Home...</span>
+        </div>
+      )}
+
+      {fetchError && !isLoading && (
+        <div className="bg-[#EF4444]/14 backdrop-blur-md border border-[#EF4444]/35 rounded-2xl p-3.5 text-xs text-[#FCA5A5] flex items-center justify-between gap-3">
+          <span>{fetchError}</span>
+          <button
+            type="button"
+            onClick={() => fetchAdGuardData(true)}
+            className="px-3 py-1 rounded-lg bg-white/[0.1] hover:bg-white/[0.18] text-white font-mono font-bold border border-white/[0.16] cursor-pointer shrink-0"
+          >
+            Tentar novamente
+          </button>
+        </div>
+      )}
+
+      {/* KPI Cards Grid (Acumulado Global do AdGuard) */}
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
         <div className={`${cardBase} p-4 flex flex-col justify-between`}>
           <div className="flex items-center justify-between text-[#A1A7B3] text-xs font-bold uppercase tracking-wider">
@@ -365,7 +392,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
 
         <div className={`${cardBase} p-4 flex flex-col justify-between`}>
           <div className="flex items-center justify-between text-[#A1A7B3] text-xs font-bold uppercase tracking-wider">
-            <span>Consultas DNS (período)</span>
+            <span>Consultas DNS (acumulado)</span>
             <Globe className="w-4 h-4 text-[#D1D5DB]" />
           </div>
           <div className="mt-3">
@@ -373,14 +400,14 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
               {isOnline && stats ? stats.num_dns_queries.toLocaleString('pt-BR') : '--'}
             </div>
             <div className="text-xs text-[#A1A7B3] mt-1 font-mono font-medium">
-              {isOnline && stats ? 'Consultas totais no período configurado' : 'Desconectado'}
+              {isOnline && stats ? 'Total acumulado na janela do AdGuard' : 'Desconectado'}
             </div>
           </div>
         </div>
 
         <div className={`${cardBase} p-4 flex flex-col justify-between`}>
           <div className="flex items-center justify-between text-[#A1A7B3] text-xs font-bold uppercase tracking-wider">
-            <span>Consultas bloqueadas</span>
+            <span>Bloqueadas (acumulado)</span>
             <Ban className="w-4 h-4 text-[#F87171]" />
           </div>
           <div className="mt-3">
@@ -393,7 +420,7 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
               )}
             </div>
             <div className="text-xs text-[#A1A7B3] mt-1 font-mono font-medium">
-              {isOnline && stats ? 'Filtradas por listas de segurança' : 'Desconectado'}
+              {isOnline && stats ? 'Total filtrado no acumulado global' : 'Desconectado'}
             </div>
           </div>
         </div>
@@ -420,10 +447,10 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.1]">
             <div className="flex items-center gap-2">
               <Activity className="w-4 h-4 text-[#34D399]" />
-              <h3 className="text-sm font-black text-[#F3F4F6] font-title">Histórico de consultas DNS</h3>
+              <h3 className="text-sm font-black text-[#F3F4F6] font-title">Histórico de consultas DNS (intervalo selecionado)</h3>
             </div>
             <div className="text-xs font-mono font-medium text-[#A1A7B3]">
-              Janela ajustável • 1h a 7d
+              Série coletada pelo painel • 1h a 7d
             </div>
           </div>
 
@@ -452,18 +479,18 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
           <div className="flex gap-2 flex-wrap w-full sm:w-auto">
             <button
               onClick={() => handleDomainAction(domainInput, true)}
-              disabled={!isOnline || !domainInput.trim() || domainActionBusy !== null}
+              disabled={!isAdmin || !isOnline || !domainInput.trim() || domainActionBusy !== null}
               className="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] disabled:opacity-50 border border-[#EF4444]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer glass-press"
-              title="Adicionar regra de bloqueio (||dominio^$important)"
+              title={!isAdmin ? 'Disponível apenas para administradores' : 'Adicionar regra de bloqueio (||dominio^$important)'}
             >
               <Ban className="w-3.5 h-3.5" />
               <span>{domainActionBusy === `block:${domainInput.trim()}` ? 'Aplicando...' : 'Bloquear'}</span>
             </button>
             <button
               onClick={() => handleDomainAction(domainInput, false)}
-              disabled={!isOnline || !domainInput.trim() || domainActionBusy !== null}
+              disabled={!isAdmin || !isOnline || !domainInput.trim() || domainActionBusy !== null}
               className="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-[#22C55E]/80 hover:bg-[#22C55E] disabled:opacity-50 border border-[#22C55E]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer glass-press"
-              title="Adicionar regra de permissão/whitelist (@@||dominio^$important)"
+              title={!isAdmin ? 'Disponível apenas para administradores' : 'Adicionar regra de permissão/whitelist (@@||dominio^$important)'}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
               <span>{domainActionBusy === `allow:${domainInput.trim()}` ? 'Aplicando...' : 'Desbloquear/Permitir'}</span>
@@ -838,8 +865,9 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
                 ) : (
                   filteredLogs.map((item, idx) => {
                     const isBlocked = item.status === 'BLOCKED';
-                    const timeFormatted = item.time.includes('T')
-                      ? item.time.split('T')[1].split('.')[0]
+                    const parsedTime = Date.parse(item.time);
+                    const timeFormatted = Number.isFinite(parsedTime)
+                      ? new Date(parsedTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
                       : item.time;
 
                     return (

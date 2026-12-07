@@ -376,8 +376,18 @@ function parseSystemSnapshot(data: any): ApiServerResponse {
     ? cpuObj.por_nucleo.map((c: any) => (typeof c === 'number' ? c : Number(c?.uso_percentual ?? c?.usage_percent ?? 0)))
     : undefined;
 
+  const serverTimestamp =
+    typeof data.timestamp === 'string'
+      ? data.timestamp
+      : typeof data.uptime?.current_time === 'string'
+      ? data.uptime.current_time
+      : undefined;
+
+  const swapObj = data.memory?.swap || {};
+
   return {
     servidor: hostname,
+    timestamp: serverTimestamp,
     sistema: {
       nome,
       versao,
@@ -394,7 +404,9 @@ function parseSystemSnapshot(data: any): ApiServerResponse {
       dias,
       horas,
       minutos,
-      segundos
+      segundos,
+      current_time: typeof data.uptime?.current_time === 'string' ? data.uptime.current_time : undefined,
+      boot_time: typeof data.uptime?.boot_time === 'number' ? data.uptime.boot_time : undefined,
     },
     cpu: {
       uso_percentual,
@@ -413,7 +425,11 @@ function parseSystemSnapshot(data: any): ApiServerResponse {
       usada_gb,
       disponivel_gb,
       livre_gb,
-      uso_percentual: ram_percent
+      uso_percentual: ram_percent,
+      buffers_cache_gb: ramObj.buffers_cache_gb !== undefined ? Number(ramObj.buffers_cache_gb) : undefined,
+      swap_total_gb: Number(swapObj.total_gb ?? ramObj.swap_total_gb ?? 0),
+      swap_usada_gb: Number(swapObj.used_gb ?? ramObj.swap_usada_gb ?? 0),
+      swap_percentual: Number(swapObj.usage_percent ?? ramObj.swap_percentual ?? 0),
     },
     disco: {
       total_gb: disk_total_gb,

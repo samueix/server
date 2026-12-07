@@ -1,15 +1,19 @@
 import React, { useState } from 'react';
 import {
-  Activity, BookOpen, Bot, Check, Copy, Cpu, Folder, GitBranch, Globe, Key, Layers,
-  Lock, Monitor, Network, Radio, RotateCcw, ScrollText, Server, Shield, ShieldAlert,
-  ShieldCheck, Terminal
+  Activity, BookOpen, Bot, Camera, Check, CheckCircle2, Clock, Copy, Cpu, FlaskConical,
+  Folder, GitBranch, Globe, Key, Layers, LayoutDashboard, Lock, Network, Radio, RotateCcw,
+  Router, ScrollText, Server, Shield, ShieldAlert, ShieldCheck, Terminal
 } from 'lucide-react';
 import { ArchitectureDiagram } from '../ArchitectureDiagram';
+
+type MaturityStatus = 'implementado' | 'experimental' | 'planejado';
 
 type DocTab = {
   id: string;
   name: string;
   icon: React.ElementType;
+  status: MaturityStatus;
+  statusNote?: string;
   summary: string;
   purpose: string;
   whatYouCanDo: string[];
@@ -19,24 +23,43 @@ type DocTab = {
   troubleshooting: string;
 };
 
+const MATURITY_META: Record<MaturityStatus, { label: string; cls: string; icon: React.ElementType }> = {
+  implementado: {
+    label: 'Implementado',
+    cls: 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35',
+    icon: CheckCircle2
+  },
+  experimental: {
+    label: 'Experimental',
+    cls: 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35',
+    icon: FlaskConical
+  },
+  planejado: {
+    label: 'Planejado',
+    cls: 'bg-[#38BDF8]/15 text-[#7DD3FC] border-[#38BDF8]/35',
+    icon: Clock
+  }
+};
+
 const TABS_DOCUMENTATION: DocTab[] = [
   {
     id: 'overview',
     name: '1. Visão Geral',
-    icon: Layers,
-    summary: 'Resumo consolidado de saúde do servidor, recursos e status principal.',
-    purpose: 'Apresentar rapidamente o estado geral do samuelserver (CPU, memória, disco, rede, serviços e alertas) em uma única tela.',
+    icon: LayoutDashboard,
+    status: 'implementado',
+    summary: 'Resumo consolidado de saúde do servidor, recursos, câmeras e status principal.',
+    purpose: 'Apresentar rapidamente o estado geral do samuelserver (CPU, memória, disco, rede, MikroTik, segurança, câmeras e Docker) em uma única tela.',
     whatYouCanDo: [
-      'Conferir se o painel/backend está online e há quanto tempo o sistema está ativo.',
-      'Visualizar uso atual de CPU, RAM, disco e tráfego/rede.',
-      'Identificar rapidamente serviços críticos e sinais de degradação.'
+      'Conferir se o painel/backend está online, o relógio sincronizado com o servidor e o uptime do sistema.',
+      'Visualizar uso atual de CPU, RAM (em GB reais), disco, temperatura e tráfego de rede.',
+      'Inspecionar histórico recente de desempenho, miniatura da câmera ao vivo e disponibilidade do Docker.'
     ],
     indicators: [
       { label: 'Online / Offline', desc: 'Indica se o backend do painel responde às consultas de telemetria.' },
-      { label: 'Uso de CPU/RAM/Disco', desc: 'Percentuais atuais de consumo dos principais recursos do host.' },
-      { label: 'Uptime', desc: 'Tempo desde a última inicialização do sistema operacional.' }
+      { label: 'Uso de CPU / RAM / Disco', desc: 'Percentuais e valores em GB reais do host obtidos via GET /api/system.' },
+      { label: 'Uptime & Relógio', desc: 'Tempo ativo desde o boot e horário sincronizado com o timezone do Ubuntu Server.' }
     ],
-    apis: 'Telemetria agregada do backend (ex.: status/saúde, sistema, serviços e rede conforme endpoints disponíveis).',
+    apis: 'GET /api/system, GET /api/services, GET /api/ping, GET /api/cameras, GET /api/mikrotik/status.',
     permissions: 'Visível para usuários autenticados (admin e operador, conforme política da UI).',
     troubleshooting: 'Se ficar offline, verifique: sudo systemctl status server-panel e sudo journalctl -u server-panel -n 80.'
   },
@@ -44,319 +67,371 @@ const TABS_DOCUMENTATION: DocTab[] = [
     id: 'monitoring',
     name: '2. Monitoramento',
     icon: Activity,
-    summary: 'Telemetria detalhada de hardware, temperatura, memória e rede.',
+    status: 'implementado',
+    summary: 'Telemetria detalhada de hardware, núcleos de CPU, temperatura, memória e rede.',
     purpose: 'Acompanhar métricas em tempo real e histórico recente para diagnosticar gargalos de desempenho.',
     whatYouCanDo: [
-      'Observar variação de CPU, RAM, swap e carga do sistema.',
-      'Ver temperatura/sensores (quando disponíveis no hardware).',
-      'Acompanhar uso de disco e interfaces de rede.'
+      'Observar variação de CPU total e por núcleo (CpuCoresChart em linha ou barras com rolagem horizontal).',
+      'Analisar uso de memória RAM, buffers/cache e swap, além de temperatura e partições de disco.',
+      'Acompanhar vazão de download/upload das interfaces de rede.'
     ],
     indicators: [
-      { label: 'Load Average', desc: 'Carga média do sistema em janelas de tempo (processos em espera/execução).' },
-      { label: 'Memória disponível x usada', desc: 'Disponível considera cache/buffers reaproveitáveis; usada é o consumo efetivo.' },
-      { label: 'Temperatura', desc: 'Leitura dos sensores térmicos expostos pelo sistema (se suportado).' }
+      { label: 'Load Average', desc: 'Carga média do sistema em janelas de 1, 5 e 15 minutos.' },
+      { label: 'Memória disponível × usada', desc: 'Disponível considera cache/buffers reaproveitáveis; usada reflete consumo efetivo.' },
+      { label: 'Temperatura', desc: 'Leitura dos sensores térmicos expostos pelo hardware/lm-sensors.' }
     ],
-    apis: 'Rotas de telemetria do backend/monitor de sistema (status, métricas e sensores expostos pelo painel).',
+    apis: 'GET /api/system (telemetria em tempo real) e histórico acumulado no cliente durante a sessão.',
     permissions: 'Visível para usuários autenticados.',
-    troubleshooting: 'Sem dados de temperatura: confirme sensores no host (ex.: lm-sensors) e permissões de leitura.'
+    troubleshooting: 'Sem dados de temperatura: confirme sensores no host (lm-sensors) e permissões de leitura.'
   },
   {
     id: 'adguard',
     name: '3. AdGuard Home',
     icon: Shield,
-    summary: 'DNS, bloqueios, consultas e painel nativo integrado do AdGuard.',
-    purpose: 'Gerenciar e monitorar o AdGuard Home (DNS/bloqueio) e consultar estatísticas/logs/domínios.',
+    status: 'implementado',
+    statusNote: 'Classificação por IA e análise em lote são experimentais',
+    summary: 'DNS, bloqueios, consultas acumuladas × intervalo selecionado e painel integrado.',
+    purpose: 'Gerenciar e monitorar o AdGuard Home (DNS/bloqueio), consultar logs e analisar domínios via banco local.',
     whatYouCanDo: [
-      'Ver status, estatísticas e consultas DNS recentes.',
-      'Abrir/ocultar o painel nativo integrado do AdGuard dentro da aba.',
-      'Sincronizar/consultar domínios analisados e acionar análises suportadas pela API do painel.'
+      'Diferenciar os totais acumulados do AdGuard Home (KPIs globais) da soma exata no intervalo selecionado no gráfico DualQueryChart.',
+      'Inspecionar logs de consultas DNS com paginação, filtros e detecção de origem.',
+      'Sincronizar e classificar domínios consultados (análise IA experimental) ou abrir o painel nativo do AdGuard.'
     ],
     indicators: [
-      { label: 'Consultas / Bloqueios', desc: 'Volume de requisições DNS e quantas foram bloqueadas.' },
-      { label: 'Top domínios', desc: 'Domínios mais consultados ou bloqueados no período.' },
-      { label: 'Upstreams', desc: 'Resolvedores DNS externos configurados e seu comportamento.' }
+      { label: 'Total acumulado (KPIs)', desc: 'Contadores globais reportados pelo AdGuard Home desde o período de retenção configurado.' },
+      { label: 'Total no intervalo (Gráfico)', desc: 'Soma das séries de consultas permitidas e bloqueadas dentro da janela selecionada (30m a 30d).' },
+      { label: 'Upstreams & Top domínios', desc: 'Resolvedores DNS externos e domínios mais consultados/bloqueados.' }
     ],
-    apis: 'GET /api/adguard/status, /api/adguard/stats, /api/adguard/querylog, /api/adguard/domains, POST /api/adguard/analyze, /api/adguard/analyze-batch, /api/adguard/sync, /api/adguard/clear-history (admin), GET/POST /api/adguard/config (admin), proxy /adguard-api/*.',
-    permissions: 'Consulta para usuários autenticados; ações administrativas exigem perfil admin.',
-    troubleshooting: 'Se indisponível: sudo systemctl status AdGuardHome e teste http://127.0.0.1:8081/. UFW deve permitir 8081/tcp se acesso LAN for necessário.'
+    apis: 'GET /api/adguard/status, /api/adguard/stats, /api/adguard/querylog, /api/adguard/domains; POST /api/adguard/analyze, /api/adguard/analyze-batch, /api/adguard/sync, /api/adguard/clear-history (admin); GET/POST /api/adguard/config (admin); proxy /adguard-api/*.',
+    permissions: 'Consulta para usuários autenticados; ações administrativas e limpeza exigem perfil admin.',
+    troubleshooting: 'Se indisponível: sudo systemctl status AdGuardHome e teste http://127.0.0.1:8081/. Confirme credenciais na aba Credenciais & APIs.'
   },
   {
     id: 'ping',
     name: '4. Ping / Latência',
     icon: Radio,
-    summary: 'Medição de latência e disponibilidade de destinos de rede.',
-    purpose: 'Avaliar conectividade e qualidade do enlace com gateway e provedores externos.',
+    status: 'implementado',
+    summary: 'Medição de latência (RTT), perda real e disponibilidade pelo servidor ou pelo MikroTik.',
+    purpose: 'Avaliar conectividade e qualidade do enlace com gateway e provedores externos, com alternância entre sondas do Ubuntu e do roteador.',
     whatYouCanDo: [
-      'Executar/acompanhar medições de latência (RTT) e perda.',
-      'Comparar destinos comuns (gateway, DNS públicos, etc.) conforme implementado na aba.'
+      'Alternar a origem da medição entre Servidor Ubuntu (/api/ping) e Roteador MikroTik (/api/mikrotik/ping).',
+      'Acompanhar sonda atual (RTT em ms, inclusive 0 ms válido em LAN) e estatísticas da janela amostrada (mín, méd, máx e perda %).',
+      'Visualizar histórico de amostras por destino com registro de falhas sem distorcer a média.'
     ],
     indicators: [
-      { label: 'RTT (mín/méd/máx)', desc: 'Tempo de ida e volta das sondas de rede.' },
-      { label: 'Perda (%)', desc: 'Percentual de sondas sem resposta no intervalo medido.' }
+      { label: 'Sonda atual vs Janela amostrada', desc: 'Separa a última leitura de cada alvo das estatísticas calculadas apenas sobre amostras válidas.' },
+      { label: 'Perda de pacotes (%)', desc: 'Calculada sobre sondas respondidas × falhas no período ativo.' }
     ],
-    apis: 'GET /api/ping.',
+    apis: 'GET /api/ping (origem Ubuntu) e POST /api/mikrotik/ping (origem MikroTik RouterOS API 8728).',
     permissions: 'Visível para usuários autenticados.',
-    troubleshooting: 'Perda no gateway pode indicar bloqueio de ICMP/porta no roteador; valide rede local e firewall.'
+    troubleshooting: 'Perda no gateway pode indicar bloqueio de ICMP no roteador; verifique a conectividade LAN e regras do firewall.'
   },
-  {
-    id: 'opencode',
-    name: '5. Lux e Opencode',
-    icon: Bot,
-    summary: 'Assistente IA integrado ao servidor via CLI/modelos Opencode.',
-    purpose: 'Auxiliar administração, diagnóstico e automações com contexto do host (quando autorizado).',
-    whatYouCanDo: [
-      'Conversar com o agente e solicitar diagnósticos/comandos orientados.',
-      'Listar modelos/sessões e retomar conversas (conforme API).',
-      'Acompanhar uso de tokens/sessões.'
-    ],
-    indicators: [
-      { label: 'Modelo ativo', desc: 'Modelo Opencode selecionado para a sessão.' },
-      { label: 'Sessões/Tokens', desc: 'Histórico de sessões e consumo reportado pelo backend.' }
-    ],
-    apis: 'GET /api/opencode/models, /api/opencode/tokens, /api/opencode/sessions, /api/opencode/sessions/:id; POST /api/opencode/sessions/new, /api/opencode/chat; DELETE /api/opencode/sessions/:id (admin).',
-    permissions: 'Restrito a administrador.',
-    troubleshooting: 'Se falhar, confira OPENCODE_BIN/OPENCODE_MODEL e configuração em /opt/server-panel/.env e server-config.json (não versionados).'
-  },
-
   {
     id: 'cameras',
-    name: '7. Câmeras IP',
-    icon: Radio,
-    summary: 'Câmeras RTSP/ONVIF com visualização ao vivo sob demanda, PTZ e áudio.',
-    purpose: 'Gerenciar câmeras IP genéricas (ex.: Yoosee) sem depender do app do fabricante, mantendo gravação apenas na câmera/NVR.',
+    name: '5. Câmeras IP',
+    icon: Camera,
+    status: 'experimental',
+    statusNote: 'Live MJPEG usa subStream (SD); LED/SD proprietário experimental; NVR planejado',
+    summary: 'Câmeras RTSP/ONVIF com visualização MJPEG sob demanda, PTZ, áudio e inspeção de dispositivo.',
+    purpose: 'Gerenciar câmeras IP (ex.: Yoosee e genéricas RTSP/ONVIF) sem depender do app do fabricante.',
     whatYouCanDo: [
-      'Adicionar/remover câmeras e ver capacidades por marca (RTSP/ONVIF/PTZ).',
-      'Assistir ao vivo via MJPEG sob demanda (inicia com viewer, para após desconexão).',
-      'Usar PTZ ONVIF, áudio MP3/WAV sob demanda e sondagem de gravações SD.',
-      'Enviar snapshot para o Telegram pelo bot.'
+      'Adicionar/remover câmeras, verificar metadados reais do dispositivo via ONVIF e visualizar capacidades por marca.',
+      'Assistir ao vivo em MJPEG sob demanda (stream em subStream/SD gerado pelo ffmpeg para baixa latência, com reconexão controlada).',
+      'Acionar PTZ ONVIF, áudio MP3/WAV sob demanda, enviar snapshot ao Telegram e sondar capacidades LED/SD.'
     ],
     indicators: [
-      { label: 'Ao vivo', desc: 'Stream MJPEG gerado por ffmpeg a partir do RTSP.' },
-      { label: 'PTZ/LED/SD', desc: 'PTZ e detalhes via ONVIF; LED/SD proprietários dependem do suporte da câmera.' }
+      { label: 'Perfil de stream ativo (SD / subStream)', desc: 'O endpoint live utiliza o subStream RTSP; alternância para perfil HD no live está planejada.' },
+      { label: 'Identidade ONVIF', desc: 'Fabricante, modelo e serial consultados em /api/cameras/:id/details para validar o dispositivo conectado.' },
+      { label: 'Gravação NVR no servidor', desc: 'Desabilitada intencionalmente nesta versão (Planejado caso haja armazenamento dedicado).' }
     ],
     apis: 'GET /api/cameras, GET/POST /api/cameras/config (admin), DELETE /api/cameras/:id/config (admin), POST /api/cameras/start (admin), GET /api/cameras/:id/details, GET /api/cameras/:id/stream.mjpeg, GET /api/cameras/:id/audio.mp3|.wav, POST /api/cameras/:id/ptz (admin), POST /api/cameras/:id/led (admin), GET /api/cameras/:id/recordings.',
-    permissions: 'Visualização para autenticados; configuração e controles administrativos exigem admin.',
-    troubleshooting: 'Sem imagem: valide RTSP/ONVIF, credenciais e firewall. Gravação no servidor é intencionalmente desabilitada.'
+    permissions: 'Visualização para autenticados; configuração, PTZ e controles administrativos exigem admin.',
+    troubleshooting: 'Sem imagem: valide RTSP/ONVIF, credenciais e rede local. Use o botão "Reconectar agora" se exceder tentativas automáticas.'
   },
   {
     id: 'mikrotik',
-    name: '8. MikroTik / Network Center',
-    icon: Network,
-    summary: 'Topologia, histórico, bloqueio, DHCP fixo e diagnóstico executado no roteador.',
+    name: '6. MikroTik / Network Center',
+    icon: Router,
+    status: 'implementado',
+    summary: 'Topologia interativa, histórico local, bloqueio por MAC, DHCP estático e diagnóstico no roteador.',
     purpose: 'Centralizar a operação da rede no RB951G-2HnD via RouterOS API 8728, reduzindo o processamento no servidor.',
     whatYouCanDo: [
-      'Ver árvore da rede (WAN/LAN/portas/dispositivos), portas físicas (link/velocidade/papel) e banda por dispositivo.',
-      'Bloquear/desbloquear por MAC (firewall filter) e tornar leases DHCP estáticos com confirmação e auditoria.',
-      'Executar ping, traceroute e consulta DNS no próprio roteador (offload do servidor).',
-      'Configurar o DNS do roteador/DHCP para usar o AdGuard e ver histórico local em gráficos (CPU/RAM/clientes/tráfego).'
+      'Explorar a topologia WAN → Roteador → Portas físicas → Dispositivos com zoom, arraste (mouse/toque) e inspeção de cada nó.',
+      'Bloquear/desbloquear por MAC (firewall filter) e fixar leases DHCP com confirmação inline e log de auditoria.',
+      'Executar ping, traceroute e DNS direto no roteador e configurar o DNS LAN/DHCP para apontar ao AdGuard.'
     ],
     indicators: [
-      { label: 'Árvore da rede', desc: 'Montada de bridge ports/hosts, ARP, DHCP, Wi‑Fi e rotas.' },
-      { label: 'DNS do roteador', desc: 'Servidores atuais, allow-remote-requests e DNS entregue via DHCP LAN.' },
-      { label: 'Alertas', desc: 'Eventos de CPU/RAM alta, novo dispositivo e online/offline.' }
+      { label: 'Árvore da rede & Portas', desc: 'Correlaciona bridge ports/hosts, tabela ARP, leases DHCP, Wi-Fi e rotas.' },
+      { label: 'Histórico do roteador', desc: 'Snapshots locais (SQLite) de CPU, RAM, clientes ativos e tráfego.' },
+      { label: 'Eventos & Auditoria', desc: 'Registro de alertas de CPU/RAM, dispositivos novos/offline e ações administrativas.' }
     ],
     apis: 'GET /api/mikrotik/status|devices|events|snapshots|dns-settings|logs|bandwidth; POST /api/mikrotik/poll|ping|traceroute|dns|dns-settings|devices/:mac/block|unblock|make-static|nickname (admin para escrita).',
-    permissions: 'Leitura para autenticados; ações de escrita/DNS exigem admin e são auditadas.',
-    troubleshooting: 'Sem resposta: valide API 8728, regras de firewall e credenciais.'
+    permissions: 'Leitura para autenticados; ações de escrita/DNS/bloqueio exigem perfil admin e são auditadas.',
+    troubleshooting: 'Sem resposta: valide porta API 8728 no MikroTik, firewall e credenciais em Credenciais & APIs.'
+  },
+  {
+    id: 'opencode',
+    name: '7. Lux e Opencode',
+    icon: Bot,
+    status: 'experimental',
+    statusNote: 'Integrado ao CLI/modelos Opencode locais; sujeito à disponibilidade do daemon/chaves',
+    summary: 'Assistente operacional integrado ao servidor via CLI e modelos Opencode.',
+    purpose: 'Auxiliar administração, diagnóstico e automações com contexto do host (exclusivo para administradores).',
+    whatYouCanDo: [
+      'Listar modelos disponíveis, criar/retomar sessões e conversar com o agente com tratamento de erros explícito.',
+      'Acompanhar métricas de tokens, sessões e estado da integração.'
+    ],
+    indicators: [
+      { label: 'Modelo ativo', desc: 'Modelo Opencode selecionado para a sessão corrente.' },
+      { label: 'Sessões / Tokens', desc: 'Histórico de sessões e consumo reportado pelo backend.' }
+    ],
+    apis: 'GET /api/opencode/models, /api/opencode/tokens, /api/opencode/sessions, /api/opencode/sessions/:id; POST /api/opencode/sessions/new, /api/opencode/chat; DELETE /api/opencode/sessions/:id (admin).',
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Se falhar, confira OPENCODE_BIN/OPENCODE_MODEL em /opt/server-panel/.env e credenciais em server-config.json.'
   },
   {
     id: 'files',
-    name: '9. Arquivos',
+    name: '8. Arquivos',
     icon: Folder,
-    summary: 'Gerenciador de arquivos do servidor com leitura/edição controlada.',
-    purpose: 'Navegar e manipular arquivos de forma administrativa sem SSH direto, dentro das regras de segurança do backend.',
+    status: 'implementado',
+    summary: 'Gerenciador de arquivos do servidor com navegação, leitura e edição controlada.',
+    purpose: 'Navegar e manipular arquivos administrativos sem SSH direto, respeitando bloqueios de segurança do backend.',
     whatYouCanDo: [
-      'Listar diretórios, ler/visualizar arquivos (texto/imagem/raw conforme suporte).',
-      'Criar e salvar arquivos quando permitido.'
+      'Listar diretórios, ler/visualizar arquivos de texto, código e imagens.',
+      'Criar diretórios/arquivos e salvar edições quando permitido pelo sistema.'
     ],
     indicators: [
-      { label: 'Permissões e tamanho', desc: 'Metadados básicos do item no sistema de arquivos.' },
-      { label: 'Tipo', desc: 'Pasta, texto/código, imagem ou binário conforme detecção.' }
+      { label: 'Permissões & Tamanho', desc: 'Metadados de posse, modo e tamanho no sistema de arquivos.' },
+      { label: 'Tipo de conteúdo', desc: 'Pasta, texto/código, imagem ou binário conforme detecção.' }
     ],
     apis: 'GET /api/files/list, /api/files/read, /api/files/raw; POST /api/files/create, /api/files/save (admin).',
-    permissions: 'Restrito a administrador.',
-    troubleshooting: 'Falhas de escrita/leitura geralmente são permissão do usuário do serviço ou caminho inválido/protegido.'
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Falhas de leitura/escrita indicam restrição de permissão ou caminho protegido pelo fileExplorer.'
   },
   {
     id: 'security',
-    name: '10. Segurança & Ataques',
+    name: '9. Segurança & Ataques',
     icon: ShieldAlert,
-    summary: 'Monitoramento de tentativas de acesso, eventos e regras de bloqueio.',
-    purpose: 'Auditar atividade suspeita (ex.: SSH/web), classificar risco e apoiar resposta com firewall.',
+    status: 'implementado',
+    summary: 'Monitoramento de tentativas de acesso, mapa geográfico de origens e bloqueio via UFW.',
+    purpose: 'Auditar atividade suspeita (SSH/HTTP/scan), classificar risco e aplicar bloqueios de IP no firewall.',
     whatYouCanDo: [
-      'Visualizar eventos/ataques detectados e indicadores de ameaça.',
-      'Bloquear/desbloquear IPs e limpar histórico (ações admin, conforme disponível).',
-      'Consultar estado relacionado ao UFW/regras.'
+      'Visualizar eventos de intrusão, distribuição horária real (com baseline fiel em zero) e mapa geográfico (SecurityAccessMap).',
+      'Bloquear/desbloquear IPs no UFW e limpar histórico com perfil admin.',
+      'Inspecionar estado das regras UFW e portas expostas.'
     ],
     indicators: [
-      { label: 'Nível de ameaça', desc: 'Classificação baseada em eventos recentes detectados.' },
-      { label: 'IP/Origem/Motivo', desc: 'Origem geográfica estimada e tipo de tentativa registrada.' }
+      { label: 'Nível de ameaça', desc: 'Classificação baseada na frequência e severidade dos eventos recentes.' },
+      { label: 'Origem & GeoIP', desc: 'IP, país/cidade estimados, serviço alvo e motivo do evento.' }
     ],
     apis: 'GET /api/security, /api/security/status, /api/security/attack-monitor; POST /api/security/block-ip, /api/security/unblock-ip, /api/security/clear-history (admin).',
-    permissions: 'Visualização autenticada; ações de bloqueio/limpeza restritas a admin.',
-    troubleshooting: 'Confirme UFW ativo (sudo ufw status) e fontes de log; alguns eventos dependem de permissões de leitura do backend.'
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Confirme UFW ativo (sudo ufw status) e permissões de leitura do auth.log / journal pelo backend.'
   },
   {
     id: 'credentials',
-    name: '11. Credenciais & APIs',
+    name: '10. Credenciais & APIs',
     icon: Key,
-    summary: 'Configuração de credenciais e integrações do painel.',
-    purpose: 'Centralizar parâmetros de autenticação e chaves de integração usadas pelo servidor/painel.',
+    status: 'implementado',
+    summary: 'Gerenciamento centralizado de credenciais e integrações do painel.',
+    purpose: 'Configurar parâmetros de autenticação do painel e integrações (AdGuard, n8n, MikroTik, Telegram, Opencode) sem editar JSON manualmente.',
     whatYouCanDo: [
-      'Consultar e atualizar credenciais/configurações suportadas (admin).',
-      'Ajustar integrações como AdGuard/n8n/Opencode conforme campos disponíveis.'
+      'Consultar estado das integrações configuradas com feedback claro em falhas de carregamento.',
+      'Atualizar tokens, senhas e endpoints persistidos em configuração local não versionada.'
     ],
     indicators: [
-      { label: 'Estado de configuração', desc: 'Presença/validade aparente das credenciais configuradas.' }
+      { label: 'Estado de configuração', desc: 'Indica campos preenchidos/mascarados para cada serviço integrado.' }
     ],
     apis: 'GET /api/credentials, POST /api/credentials (admin).',
-    permissions: 'Restrito a administrador.',
-    troubleshooting: 'Alterações persistem em arquivos locais não versionados (ex.: server-config.json/.env). Nunca exponha segredos em commits/logs.'
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Alterações persistem em server-config.json/.env (não versionados). Nunca exponha segredos em commits ou logs.'
   },
   {
     id: 'processes',
-    name: '12. Processos',
+    name: '11. Processos',
     icon: Cpu,
-    summary: 'Lista de processos em execução e consumo de recursos.',
-    purpose: 'Identificar processos com alto uso de CPU/RAM e apoiar diagnóstico operacional.',
+    status: 'implementado',
+    summary: 'Lista de processos em execução e consumo instantâneo de CPU e memória.',
+    purpose: 'Identificar processos com maior consumo de recursos e apoiar diagnóstico operacional em tempo real.',
     whatYouCanDo: [
-      'Listar e filtrar processos por nome/usuário/PID.',
-      'Ordenar por consumo de recursos (conforme UI).'
+      'Listar e filtrar processos por nome, usuário ou PID.',
+      'Ordenar por uso de CPU ou RAM e acompanhar resumo no topo.'
     ],
     indicators: [
-      { label: 'PID / Usuário', desc: 'Identificador e dono do processo.' },
-      { label: 'CPU / Memória', desc: 'Consumo relativo/absoluto reportado pelo sistema.' }
+      { label: 'PID / Usuário', desc: 'Identificador e usuário proprietário do processo.' },
+      { label: 'CPU % / Memória', desc: 'Consumo percentual e residente reportado pelo sistema.' }
     ],
-    apis: 'Monitoramento de processos via GET /api/processes (consulta em tempo real).',
-    permissions: 'Restrito a administrador (conforme sidebar/UI).',
-    troubleshooting: 'Dados ausentes podem indicar restrição de leitura em /proc ou falha temporária do coletor.'
+    apis: 'GET /api/processes.',
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Dados ausentes podem indicar falha temporária do coletor ou restrição de leitura em /proc.'
   },
   {
     id: 'services',
-    name: '13. Serviços',
+    name: '12. Serviços',
     icon: ShieldCheck,
-    summary: 'Status dos serviços/daemons do servidor + card do roteador MikroTik.',
-    purpose: 'Exibir estado operacional dos serviços relevantes instalados no servidor.',
+    status: 'implementado',
+    summary: 'Status dos serviços/daemons do servidor e card resumido do roteador MikroTik.',
+    purpose: 'Exibir o estado operacional dos serviços críticos instalados no host.',
     whatYouCanDo: [
-      'Ver status (online/offline/erro), boot, porta e infos básicas.',
-      'Acompanhar o card do roteador MikroTik (uptime, CPU/RAM, dispositivos e DNS).',
-      'Copiar comandos systemctl de status/restart para uso no terminal.'
+      'Ver status (online/offline/erro), inicialização no boot, portas e detalhes da unidade systemd.',
+      'Acompanhar o resumo do MikroTik e copiar comandos systemctl prontos para diagnóstico.'
     ],
     indicators: [
-      { label: 'ONLINE / OFFLINE', desc: 'Estado atual detectado via systemd/porta/processo conforme heurística do monitor.' },
-      { label: 'Habilitado no boot', desc: 'Se a unidade está configurada para iniciar automaticamente.' }
+      { label: 'ONLINE / OFFLINE', desc: 'Estado detectado via systemd/porta/processo pelo servicesMonitor.' },
+      { label: 'Boot habilitado', desc: 'Indica se a unidade está configurada com systemctl enable.' }
     ],
-    apis: 'GET /api/services (servicesMonitor) + GET /api/mikrotik/status para o card do roteador. Monitorados: OpenSSH (22), AdGuardHome (53, 8081), Server Panel (3000), Nginx (80, 443), Cron, systemd-resolved (53), UFW, Docker e Tailscale.',
-    permissions: 'Restrito a administrador (conforme sidebar/UI).',
-    troubleshooting: 'Para investigar: sudo systemctl status <unidade> --no-pager e sudo journalctl -u <unidade> -n 80. n8n roda em Docker e tem aba própria.'
+    apis: 'GET /api/services e GET /api/mikrotik/status. Monitora OpenSSH (22), AdGuardHome (53, 8081), Server Panel (3000), Nginx (80, 443), Cron, systemd-resolved (53), UFW, Docker e Tailscale.',
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Use: sudo systemctl status <unidade> --no-pager e sudo journalctl -u <unidade> -n 80.'
   },
   {
     id: 'network',
-    name: '14. Rede & MAC',
+    name: '13. Rede & MAC',
     icon: Network,
-    summary: 'Interfaces, Wi-Fi, conexões e identificação de fabricantes por MAC.',
-    purpose: 'Inspecionar configuração de rede do host, sinal Wi-Fi e resolver fabricante de endereços MAC.',
+    status: 'implementado',
+    summary: 'Interfaces de rede, Wi-Fi (wlo1), escaneamento e consulta de fabricante por MAC (OUI).',
+    purpose: 'Inspecionar endereçamento do host, sinal Wi-Fi, conexões ativas e resolver vendors OUI.',
     whatYouCanDo: [
-      'Ver interfaces/endereços (IPv4/IPv6), gateway, métricas e sinal Wi-Fi (wlo1).',
-      'Escanear redes vizinhas Wi-Fi e alterar configuração via netplan (admin).',
-      'Consultar fabricante via lookup de MAC (OUI).'
+      'Ver interfaces e endereços IPv4/IPv6 (wlo1, tailscale0, docker0, bridges) e métricas de link.',
+      'Escanear redes Wi-Fi vizinhas e conectar via netplan (admin).',
+      'Consultar fabricante de endereços MAC (lookup OUI).'
     ],
     indicators: [
-      { label: 'Interfaces ativas', desc: 'Links e endereços em uso (ex.: wlo1, tailscale0, docker bridges).' },
-      { label: 'Fabricante (OUI)', desc: 'Identificação do vendor pelo prefixo do MAC; aleatórios/privados podem não ter vendor.' }
+      { label: 'Interfaces ativas', desc: 'Estado UP/DOWN, IP, máscara e taxa de tráfego.' },
+      { label: 'Fabricante (OUI)', desc: 'Identificação do fabricante pelo prefixo MAC (MACs aleatórios/privados não possuem vendor público).' }
     ],
     apis: 'GET /api/network, GET /api/wifi, POST /api/wifi/scan, POST /api/wifi/connect (admin); GET /api/mac-vendor/:mac.',
-    permissions: 'Acesso conforme política da UI (módulo administrativo).',
-    troubleshooting: 'MAC aleatório (locally administered) não possui fabricante público. Em 429 aguarde Retry-After/1s.'
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'MAC localmente administrado (bit LAA) não possui vendor OUI registrado.'
   },
   {
     id: 'logs',
-    name: '15. Logs do Sistema',
+    name: '14. Logs do Sistema',
     icon: ScrollText,
-    summary: 'Visualização de logs/journal de componentes do servidor.',
-    purpose: 'Apoiar diagnóstico de falhas e auditoria operacional.',
+    status: 'implementado',
+    summary: 'Visualização unificada de logs do systemd/journal do Ubuntu e do RouterOS MikroTik.',
+    purpose: 'Apoiar diagnóstico rápido de falhas, reinícios de serviço e eventos de rede.',
     whatYouCanDo: [
-      'Consultar registros recentes por origem/serviço (inclui logs do RouterOS via API 8728).',
-      'Buscar mensagens e acompanhar eventos em tempo de atualização.'
+      'Filtrar registros por origem/serviço (systemd, nginx, kernel, painel e RouterOS via API 8728).',
+      'Pesquisar mensagens por texto e acompanhar eventos recentes.'
     ],
     indicators: [
-      { label: 'Severidade', desc: 'Nível do evento (info/warn/error) quando fornecido pela fonte.' },
-      { label: 'Origem', desc: 'Unidade/serviço que gerou o registro (systemd, nginx, RouterOS, etc.).' }
+      { label: 'Severidade', desc: 'Classificação do evento (info, warn, error) quando fornecida pela fonte.' },
+      { label: 'Origem', desc: 'Serviço ou dispositivo emissor do registro.' }
     ],
-    apis: 'GET /api/logs (journal/fontes locais) e GET /api/mikrotik/logs (RouterOS /log).',
-    permissions: 'Restrito a administrador.',
-    troubleshooting: 'Se vazio, verifique permissões de leitura do journal e se o serviço/arquivo de log existe.'
+    apis: 'GET /api/logs (fontes locais/journald) e GET /api/mikrotik/logs (RouterOS /log).',
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Se vazio, confirme permissões do serviço para ler systemd-journald ou conectividade com a API 8728.'
   },
   {
     id: 'n8n',
-    name: '16. n8n Workflows',
+    name: '15. n8n Workflows',
     icon: GitBranch,
-    summary: 'Status e controle básico da integração com n8n.',
-    purpose: 'Monitorar o n8n (container Docker) e acionar operações suportadas pela API do painel.',
+    status: 'implementado',
+    summary: 'Monitoramento e controle de workflows do n8n em execução via Docker.',
+    purpose: 'Acompanhar disponibilidade do container n8n e ativar/pausar workflows pela interface do painel.',
     whatYouCanDo: [
-      'Ver status/conectividade e informações do n8n.',
-      'Atualizar configuração e alternar estado de workflows (quando suportado).'
+      'Verificar conectividade com a instância n8n (:5678) e validade da chave API.',
+      'Listar workflows e alternar o estado ativo/inativo quando permitido.'
     ],
     indicators: [
-      { label: 'Online/API conectada', desc: 'Disponibilidade do serviço n8n e validade da chave de API configurada.' },
-      { label: 'Workflows', desc: 'Estado/execução conforme dados retornados pela integração.' }
+      { label: 'Online / API conectada', desc: 'Disponibilidade do n8n e resposta autenticada da API REST.' },
+      { label: 'Workflows ativos', desc: 'Contagem e status individual de cada fluxo cadastrado.' }
     ],
-    apis: 'GET /api/n8n/status; POST /api/n8n/config, POST /api/n8n/workflows/:id/toggle (admin). n8n em http://127.0.0.1:5678 (container Docker "n8n").',
-    permissions: 'Restrito a administrador.',
-    troubleshooting: 'Confira container: docker ps (n8n Up) e chave API em server-config.json (não versionado).'
+    apis: 'GET /api/n8n/status; POST /api/n8n/config, POST /api/n8n/workflows/:id/toggle (admin). Container em http://127.0.0.1:5678.',
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Confira container: docker ps --filter name=n8n e a chave API em Credenciais & APIs.'
   },
   {
     id: 'commands',
-    name: '17. Terminal & Shell',
+    name: '16. Terminal & Shell',
     icon: Terminal,
+    status: 'implementado',
     summary: 'Terminal bash interativo no navegador para execução de comandos no servidor.',
-    purpose: 'Permitir operações administrativas diretamente pelo painel com acesso completo ao shell do host.',
+    purpose: 'Permitir operações administrativas e manutenção diretamente pelo painel web.',
     whatYouCanDo: [
-      'Executar comandos bash livres (scripts, pipelines, manutenção, deploy, diagnóstico).',
-      'Visualizar stdout/stderr, código de saída e tempo de execução.',
-      'Usar presets e anatomia de comandos como auxílio.'
+      'Executar comandos bash livres, pipelines e scripts administrativos com histórico local.',
+      'Visualizar stdout, stderr, código de saída e tempo de execução.',
+      'Usar presets rápidos de diagnóstico do servidor.'
     ],
     indicators: [
-      { label: 'CWD persistente', desc: 'O diretório de trabalho é rastreado entre execuções (suporte a cd).' },
-      { label: 'Código de saída', desc: 'Resultado da execução (sucesso/falha) e saída retornada.' }
+      { label: 'Diretório de trabalho (CWD)', desc: 'Rastreamento persistente de pasta entre execuções (suporte a cd).' },
+      { label: 'Código de saída', desc: 'Status numérico de retorno do processo executado.' }
     ],
     apis: 'POST /api/terminal/exec (admin).',
     permissions: 'Exclusivo para administrador.',
-    troubleshooting: 'Falhas podem ser permissão, binário ausente, timeout ou erro do comando; verifique stderr e logs do serviço.'
+    troubleshooting: 'Erros de permissão ou timeout aparecem diretamente no stderr; verifique limites no terminalRunner.'
   },
   {
     id: 'system',
-    name: '18. Sistema',
+    name: '17. Sistema',
     icon: Server,
-    summary: 'Informações do sistema operacional, host e ambiente.',
-    purpose: 'Consultar detalhes do Ubuntu/kernel/host e dados reais de hardware/sistema expostos.',
+    status: 'implementado',
+    summary: 'Detalhes do sistema operacional Ubuntu, kernel, hostname, fuso horário e hardware.',
+    purpose: 'Consultar identidade do host, relógio em tempo real no fuso do servidor, partições e recursos disponíveis.',
     whatYouCanDo: [
-      'Ver versão do SO, kernel, hostname, partição raiz e dados de hardware disponíveis no host.'
+      'Conferir distribuição, kernel, hostname, arquitetura, IP local e fuso horário real.',
+      'Validar uptime e horário sincronizado do servidor a cada segundo.'
     ],
     indicators: [
-      { label: 'OS / Kernel', desc: 'Distribuição e versão do kernel em execução.' },
-      { label: 'Hostname', desc: 'Identidade real do host na rede.' }
+      { label: 'OS / Kernel', desc: 'Distribuição Ubuntu e versão do kernel Linux em execução.' },
+      { label: 'Horário do servidor', desc: 'Calculado com offset real recebido do backend e timezone do sistema.' }
     ],
-    apis: 'GET /api/system (telemetria de sistema do painel).',
-    permissions: 'Restrito a administrador (conforme sidebar/UI).',
-    troubleshooting: 'Dados inconsistentes: reinicie o painel (sudo systemctl restart server-panel) e verifique coletores.'
+    apis: 'GET /api/system.',
+    permissions: 'Exclusivo para administrador.',
+    troubleshooting: 'Caso o horário não atualize, reinicie o painel (sudo systemctl restart server-panel) e valide NTP no host.'
   },
   {
     id: 'documentation',
-    name: '19. Documentação',
+    name: '18. Documentação',
     icon: BookOpen,
-    summary: 'Manual técnico-operacional do painel e do servidor.',
-    purpose: 'Centralizar referência confiável de abas, APIs, acessos, serviços e procedimentos.',
+    status: 'implementado',
+    summary: 'Manual técnico-operacional vivo do painel, arquitetura e procedimentos.',
+    purpose: 'Centralizar referência fiel das 18 abas, maturidade das funcionalidades, arquitetura, APIs e comandos de operação.',
     whatYouCanDo: [
-      'Consultar função de cada aba, permissões e pontos de diagnóstico.',
-      'Copiar comandos de atualização, verificação e recuperação.'
+      'Explorar o diagrama interativo de arquitetura com zoom, camadas e detalhes por módulo.',
+      'Distinguir funcionalidades Implementadas, Experimentais e Planejadas em cada aba.',
+      'Copiar comandos de atualização segura, diagnóstico e rollback.'
     ],
     indicators: [
-      { label: 'Base de referência', desc: 'Conteúdo versionado com o frontend; valide contra o estado real do host quando houver mudanças.' }
+      { label: 'Matriz de Maturidade', desc: 'Classificação transparente do estágio atual de cada recurso do painel.' }
     ],
-    apis: 'N/A (conteúdo estático no frontend).',
-    permissions: 'Disponível para usuários autenticados.',
+    apis: 'N/A (documentação versionada no frontend).',
+    permissions: 'Disponível na seção administrativa (conforme configuração da barra lateral).',
     troubleshooting: 'Após atualizar o painel, faça hard refresh (Ctrl+F5) para carregar a versão mais recente.'
+  }
+];
+
+const MATURITY_SUMMARY: { status: MaturityStatus; title: string; items: string[] }[] = [
+  {
+    status: 'implementado',
+    title: 'Em produção (16 módulos principais)',
+    items: [
+      'Telemetria em tempo real (Visão Geral, Monitoramento, Processos, Serviços, Sistema, Rede & MAC).',
+      'AdGuard Home: métricas acumuladas × janela temporal (DualQueryChart), logs e painel nativo via proxy.',
+      'Ping/Latência com origem selecionável (Ubuntu ou MikroTik), perda real e histórico por destino.',
+      'MikroTik Network Center (topologia, bloqueio MAC, DHCP fixo, ping/traceroute/DNS e histórico SQLite).',
+      'Segurança & Ataques (UFW, GeoIP, SecurityAccessMap), Arquivos, Credenciais, Logs, n8n e Terminal.'
+    ]
+  },
+  {
+    status: 'experimental',
+    title: 'Experimental (sujeito a hardware/API externa)',
+    items: [
+      'Câmeras IP: stream live MJPEG via subStream (SD), inspeção ONVIF e sondagem proprietária LED/SD.',
+      'AdGuard IA: classificação automática/em lote de domínios com persistência em SQLite local.',
+      'Lux & Opencode: integração via CLI/modelos locais dependente da configuração do host.',
+      'Fallback opcional em Python FastAPI (:8000, diretório backend/) mantido apenas como alternativa leve.'
+    ]
+  },
+  {
+    status: 'planejado',
+    title: 'Planejado (não ativo na versão atual)',
+    items: [
+      'Seleção dinâmica de perfil HD no stream live MJPEG de câmeras (atualmente fixado no subStream SD).',
+      'Gravação contínua NVR de câmeras diretamente no servidor Ubuntu (desabilitada por projeto).',
+      'Contabilização histórica de banda por aplicação/L7 no MikroTik além das filas e interfaces atuais.'
+    ]
   }
 ];
 
@@ -364,13 +439,14 @@ export const DocumentationTab: React.FC = () => {
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
   const [activeSection, setActiveSection] = useState<string>('all');
   const [expandedTab, setExpandedTab] = useState<string | null>('overview');
+  const [statusFilter, setStatusFilter] = useState<'all' | MaturityStatus>('all');
 
   const copyTextSafe = async (text: string) => {
     try {
       if (navigator.clipboard?.writeText) { await navigator.clipboard.writeText(text); return true; }
     } catch {}
     try {
-      const ta = document.createElement('textarea'); ta.value = text; ta.style.position='fixed'; ta.style.opacity='0';
+      const ta = document.createElement('textarea'); ta.value = text; ta.style.position = 'fixed'; ta.style.opacity = '0';
       document.body.appendChild(ta); ta.focus(); ta.select(); const ok = document.execCommand('copy'); document.body.removeChild(ta); return ok;
     } catch { return false; }
   };
@@ -382,6 +458,7 @@ export const DocumentationTab: React.FC = () => {
   };
 
   const updateCmd = 'cd /opt/server-panel && git fetch origin main && git checkout main && git pull origin main && chmod +x deploy-update.sh && ./deploy-update.sh';
+  const filteredTabs = TABS_DOCUMENTATION.filter((t) => statusFilter === 'all' || t.status === statusFilter);
 
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
@@ -393,17 +470,17 @@ export const DocumentationTab: React.FC = () => {
             </div>
             <div className="min-w-0">
               <h1 className="text-base font-black font-title text-white">Manual Operacional & Documentação Técnica</h1>
-              <p className="text-xs text-[#A1A7B3] font-medium">samuelserver • Ubuntu 26.04.1 LTS (kernel 7.0.0) • Nginx • AdGuard Home • Docker/n8n • Tailscale • Opencode</p>
+              <p className="text-xs text-[#A1A7B3] font-medium">samuelserver • Ubuntu Server • Node.js/Express (:3000) • Nginx • AdGuard Home • MikroTik • Docker/n8n • Tailscale</p>
             </div>
           </div>
-          <span className="text-xs font-mono font-bold text-[#E5E7EB] bg-white/[0.08] border border-white/[0.14] px-3 py-1.5 rounded-xl self-start sm:self-auto shrink-0">Revisão: 2026-11-27</span>
+          <span className="text-xs font-mono font-bold text-[#E5E7EB] bg-white/[0.08] border border-white/[0.14] px-3 py-1.5 rounded-xl self-start sm:self-auto shrink-0">Revisão: 2026-12-06</span>
         </div>
         <div className="flex items-center gap-2 flex-wrap pt-3 text-xs">
           <span className="text-[#A1A7B3] font-bold mr-1">Seções:</span>
           {[
             { id: 'all', label: 'Tudo' },
-            { id: 'overview', label: 'Visão Geral' },
-            { id: 'tabs', label: 'Abas (1-19)' },
+            { id: 'overview', label: 'Visão Geral & Maturidade' },
+            { id: 'tabs', label: 'Abas (1-18)' },
             { id: 'ops', label: 'Operação & Recuperação' },
             { id: 'update', label: 'Atualização' }
           ].map(s => (
@@ -422,7 +499,7 @@ export const DocumentationTab: React.FC = () => {
           </div>
           <p className="text-xs text-[#A1A7B3]">Execute em <code className="font-mono font-bold text-white">samuelserver</code> como usuário com sudo. O script preserva configs locais (.env/server-config.json), cria backup em <code className="font-mono font-bold text-white">/var/backups/server-panel</code>, compila e publica em <code className="font-mono font-bold text-white">/var/www/server-panel</code>, valida nginx/API e faz rollback em falha.</p>
           <pre className="p-4 rounded-xl bg-[#0D0F13]/90 border border-white/[0.12] text-xs font-mono font-bold text-[#E5E7EB] overflow-x-auto">{updateCmd}</pre>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 text-xs">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
             {[['1. Backup','Snapshot em /var/backups/server-panel e .bak'],['2. Sync & Build','git pull + npm install/build (frontend e dist/server.cjs)'],['3. Publicação','Copia dist para /var/www/server-panel, nginx -t, restart/reload'],['4. Validação','Health-check API e rollback automático em erro']].map(([t,d])=> (
               <div key={t} className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="font-bold text-white block">{t}</span><p className="text-[#A1A7B3] mt-0.5 font-sans">{d}</p></div>
             ))}
@@ -432,27 +509,52 @@ export const DocumentationTab: React.FC = () => {
 
       {(activeSection === 'all' || activeSection === 'overview') && (
         <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-4">
-          <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]"><Layers className="w-5 h-5 text-[#7DD3FC] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider text-white">Visão Geral da Arquitetura</h2></div>
+          <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]"><Layers className="w-5 h-5 text-[#7DD3FC] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider text-white">Visão Geral da Arquitetura & Maturidade</h2></div>
 
           <ArchitectureDiagram />
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
             <div className="p-4 rounded-xl bg-white/[0.045] border border-white/[0.1] space-y-2">
               <h3 className="font-bold text-sm text-white flex items-center gap-2"><Server className="w-4 h-4 text-[#E5E7EB]" />Stack e execução</h3>
-              <p className="text-[#A1A7B3] leading-relaxed">Frontend React + Vite (SPA) servido pelo Nginx a partir de <code className="font-mono text-white">/var/www/server-panel</code>. Backend Node.js/Express (<code className="font-mono text-white">node dist/server.cjs</code>) na porta <b>3000</b>, gerido pelo systemd (<code className="font-mono text-white">server-panel.service</code>, usuário root, <code className="font-mono text-white">NODE_ENV=production</code>).</p>
+              <p className="text-[#A1A7B3] leading-relaxed">Frontend React + Vite (SPA com 18 abas) servido pelo Nginx a partir de <code className="font-mono text-white">/var/www/server-panel</code>. Backend Node.js/Express (<code className="font-mono text-white">server.ts</code> / <code className="font-mono text-white">dist/server.cjs</code>) na porta <b>3000</b> com persistência local em SQLite/JSON (<code className="font-mono text-white">data/</code>) e <code className="font-mono text-white">server-config.json</code>.</p>
             </div>
             <div className="p-4 rounded-xl bg-white/[0.045] border border-white/[0.1] space-y-2">
               <h3 className="font-bold text-sm text-white flex items-center gap-2"><Network className="w-4 h-4 text-[#6EE7B7]" />Proxy e integrações</h3>
-              <p className="text-[#A1A7B3] leading-relaxed">Nginx publica o painel e faz proxy de <code className="font-mono text-white">/api/</code> para <code className="font-mono text-white">127.0.0.1:3000</code> e <code className="font-mono text-white">/adguard-api/</code> para <code className="font-mono text-white">127.0.0.1:8081</code>. AdGuard Home em :53/:8081; n8n em container Docker (host :5678).</p>
+              <p className="text-[#A1A7B3] leading-relaxed">Nginx publica o painel e faz proxy de <code className="font-mono text-white">/api/</code> para <code className="font-mono text-white">127.0.0.1:3000</code> e <code className="font-mono text-white">/adguard-api/</code> para <code className="font-mono text-white">127.0.0.1:8081</code>. Integra MikroTik (:8728), Câmeras RTSP/ONVIF, AdGuard Home (:53/:8081) e n8n em Docker (:5678).</p>
             </div>
           </div>
+
+          <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.1] space-y-3">
+            <h3 className="text-xs font-bold uppercase tracking-wider text-white">Matriz de Maturidade: Implementado × Experimental × Planejado</h3>
+            <div className="grid grid-cols-1 lg:grid-cols-3 gap-3 text-xs">
+              {MATURITY_SUMMARY.map((block) => {
+                const meta = MATURITY_META[block.status];
+                const Icon = meta.icon;
+                return (
+                  <div key={block.status} className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-2">
+                    <div className="flex items-center justify-between gap-2 flex-wrap">
+                      <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[11px] font-bold border ${meta.cls}`}>
+                        <Icon className="w-3.5 h-3.5" />
+                        {meta.label}
+                      </span>
+                      <span className="text-[11px] font-bold text-white">{block.title}</span>
+                    </div>
+                    <ul className="list-disc pl-4 space-y-1 text-[#A1A7B3] leading-relaxed">
+                      {block.items.map((item, i) => <li key={i}>{item}</li>)}
+                    </ul>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+
           <div className="p-4 rounded-xl bg-white/[0.03] border border-white/[0.1] space-y-3">
             <h3 className="text-xs font-bold uppercase tracking-wider text-white">Identidade e conectividade do host</h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 font-mono text-xs">
               <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[#9CA3AF] text-[10px] block font-bold">Hostname</span><span className="font-bold text-sm text-white">samuelserver</span></div>
               <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[#9CA3AF] text-[10px] block font-bold">IPv4 LAN (wlo1)</span><span className="font-bold text-sm text-white">192.168.100.23/24</span></div>
               <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[#9CA3AF] text-[10px] block font-bold">Tailscale</span><span className="text-[#7DD3FC] font-bold text-sm">100.97.208.102</span></div>
-              <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[#9CA3AF] text-[10px] block font-bold">SO / Kernel</span><span className="text-[#6EE7B7] font-bold text-[11px]">Ubuntu 26.04.1 • 7.0.0-43</span></div>
+              <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]"><span className="text-[#9CA3AF] text-[10px] block font-bold">Backend Principal</span><span className="text-[#6EE7B7] font-bold text-[11px]">Node.js :3000 (Fallback Py :8000)</span></div>
             </div>
             <p className="text-xs text-[#A1A7B3]"><b>Serviços monitorados:</b> OpenSSH (22), AdGuard Home (53, 8081), Server Panel (3000), Nginx (80, 443), Cron, systemd-resolved (53), UFW, Docker e Tailscale (além da aba n8n Workflows para o container Docker :5678 e card MikroTik RouterOS :8728).</p>
           </div>
@@ -462,37 +564,82 @@ export const DocumentationTab: React.FC = () => {
       {(activeSection === 'all' || activeSection === 'tabs') && (
         <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-4">
           <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.1] flex-wrap gap-2">
-            <div className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#E5E7EB] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider text-white">Manual das Abas (1–19, ordem real do painel)</h2></div>
-            <span className="text-xs font-mono font-bold text-[#A1A7B3]">Clique para expandir</span>
+            <div className="flex items-center gap-2"><BookOpen className="w-5 h-5 text-[#E5E7EB] shrink-0" /><h2 className="text-xs font-black font-title uppercase tracking-wider text-white">Manual das Abas (1–18, ordem real do painel)</h2></div>
+            <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
+              {([
+                { id: 'all', label: `Todas (${TABS_DOCUMENTATION.length})` },
+                { id: 'implementado', label: `Implementado (${TABS_DOCUMENTATION.filter(t => t.status === 'implementado').length})` },
+                { id: 'experimental', label: `Experimental (${TABS_DOCUMENTATION.filter(t => t.status === 'experimental').length})` },
+                { id: 'planejado', label: `Planejado (${TABS_DOCUMENTATION.filter(t => t.status === 'planejado').length})` }
+              ] as const).map(f => (
+                <button
+                  key={f.id}
+                  onClick={() => setStatusFilter(f.id)}
+                  className={`min-h-[34px] px-2.5 py-1 rounded-lg border font-bold transition-colors cursor-pointer ${
+                    statusFilter === f.id
+                      ? 'bg-white/[0.18] text-white border-white/[0.28]'
+                      : 'bg-white/[0.05] text-[#A1A7B3] hover:text-white border-white/[0.1]'
+                  }`}
+                >
+                  {f.label}
+                </button>
+              ))}
+            </div>
           </div>
-          <div className="space-y-3">
-            {TABS_DOCUMENTATION.map((tab) => {
-              const Icon = tab.icon; const open = expandedTab === tab.id;
-              return (
-                <div key={tab.id} className="rounded-xl border border-white/[0.12] bg-white/[0.03] overflow-hidden">
-                  <button onClick={() => setExpandedTab(open ? null : tab.id)} className="w-full p-3.5 bg-white/[0.04] hover:bg-white/[0.08] text-left flex items-center justify-between flex-wrap sm:flex-nowrap gap-2.5 transition-colors cursor-pointer">
-                    <div className="flex items-center gap-3 min-w-0 flex-1">
-                      <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0"><Icon className="w-4 h-4 text-[#E5E7EB]" /></div>
-                      <div className="min-w-0"><span className="font-bold font-title text-sm text-white block">{tab.name}</span><span className="text-xs text-[#A1A7B3] font-medium block">{tab.summary}</span></div>
-                    </div>
-                    <span className="text-xs font-mono font-bold bg-white/[0.08] text-[#E5E7EB] px-2.5 py-1.5 rounded-lg border border-white/[0.14] shrink-0">{open ? 'Recolher ▲' : 'Detalhes ▼'}</span>
-                  </button>
-                  {open && (
-                    <div className="p-3.5 sm:p-4 space-y-3.5 text-xs border-t border-white/[0.1]">
-                      <div><strong className="text-[#A1A7B3] uppercase tracking-wider block mb-1">Finalidade</strong><p className="leading-relaxed bg-white/[0.045] p-2.5 rounded-lg border border-white/[0.1] text-[#E5E7EB]">{tab.purpose}</p></div>
-                      <div><strong className="text-[#A1A7B3] uppercase tracking-wider block mb-1">O que você pode fazer</strong><ul className="list-disc pl-5 space-y-1 text-[#D1D5DB]">{tab.whatYouCanDo.map((i, idx) => <li key={idx}>{i}</li>)}</ul></div>
-                      <div><strong className="text-[#A1A7B3] uppercase tracking-wider block mb-1">Indicadores</strong><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{tab.indicators.map((ind, idx) => (<div key={idx} className="p-2.5 rounded-lg bg-white/[0.045] border border-white/[0.1]"><span className="font-bold text-white block">{ind.label}</span><span className="text-[#A1A7B3]">{ind.desc}</span></div>))}</div></div>
-                      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/[0.1] font-mono text-[11px]">
-                        <div className="p-2.5 rounded-lg bg-[#38BDF8]/12 border border-[#38BDF8]/30 text-[#7DD3FC] min-w-0"><strong className="block text-[10px] uppercase">APIs / Fonte</strong><span className="text-[#E5E7EB] font-medium break-words break-all sm:break-words">{tab.apis}</span></div>
-                        <div className="p-2.5 rounded-lg bg-[#22C55E]/12 border border-[#22C55E]/30 text-[#6EE7B7] min-w-0"><strong className="block text-[10px] uppercase">Permissões</strong><span className="text-[#E5E7EB] font-medium break-words">{tab.permissions}</span></div>
-                        <div className="p-2.5 rounded-lg bg-[#EF4444]/12 border border-[#EF4444]/30 text-[#FCA5A5] min-w-0"><strong className="block text-[10px] uppercase">Diagnóstico</strong><span className="text-[#E5E7EB] font-medium break-words">{tab.troubleshooting}</span></div>
+          {filteredTabs.length === 0 ? (
+            <div className="p-6 rounded-xl bg-white/[0.03] border border-white/[0.1] text-center space-y-2">
+              <p className="text-xs text-[#A1A7B3]">Nenhuma aba inteira está classificada como <b className="text-white">Planejado</b>; itens planejados individuais (stream HD MJPEG, gravação NVR e banda L7) estão detalhados na Matriz de Maturidade acima.</p>
+              <button onClick={() => setStatusFilter('all')} className="min-h-[36px] px-3 py-1.5 rounded-lg bg-white/[0.12] hover:bg-white/[0.2] text-white text-xs font-bold border border-white/[0.2] cursor-pointer">
+                Mostrar todas as 18 abas
+              </button>
+            </div>
+          ) : (
+            <div className="space-y-3">
+              {filteredTabs.map((tab) => {
+                const Icon = tab.icon;
+                const open = expandedTab === tab.id;
+                const meta = MATURITY_META[tab.status];
+                const StatusIcon = meta.icon;
+                return (
+                  <div key={tab.id} className="rounded-xl border border-white/[0.12] bg-white/[0.03] overflow-hidden">
+                    <button onClick={() => setExpandedTab(open ? null : tab.id)} className="w-full p-3.5 bg-white/[0.04] hover:bg-white/[0.08] text-left flex items-center justify-between flex-wrap sm:flex-nowrap gap-2.5 transition-colors cursor-pointer">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0"><Icon className="w-4 h-4 text-[#E5E7EB]" /></div>
+                        <div className="min-w-0">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-bold font-title text-sm text-white">{tab.name}</span>
+                            <span className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-bold border ${meta.cls}`}>
+                              <StatusIcon className="w-3 h-3" />
+                              {meta.label}
+                            </span>
+                          </div>
+                          <span className="text-xs text-[#A1A7B3] font-medium block mt-0.5">{tab.summary}</span>
+                        </div>
                       </div>
-                    </div>
-                  )}
-                </div>
-              );
-            })}
-          </div>
+                      <span className="text-xs font-mono font-bold bg-white/[0.08] text-[#E5E7EB] px-2.5 py-1.5 rounded-lg border border-white/[0.14] shrink-0">{open ? 'Recolher ▲' : 'Detalhes ▼'}</span>
+                    </button>
+                    {open && (
+                      <div className="p-3.5 sm:p-4 space-y-3.5 text-xs border-t border-white/[0.1]">
+                        {tab.statusNote && (
+                          <div className="px-3 py-2 rounded-lg bg-[#F59E0B]/10 border border-[#F59E0B]/30 text-[#FDE68A] font-medium">
+                            Observação de maturidade: {tab.statusNote}
+                          </div>
+                        )}
+                        <div><strong className="text-[#A1A7B3] uppercase tracking-wider block mb-1">Finalidade</strong><p className="leading-relaxed bg-white/[0.045] p-2.5 rounded-lg border border-white/[0.1] text-[#E5E7EB]">{tab.purpose}</p></div>
+                        <div><strong className="text-[#A1A7B3] uppercase tracking-wider block mb-1">O que você pode fazer</strong><ul className="list-disc pl-5 space-y-1 text-[#D1D5DB]">{tab.whatYouCanDo.map((i, idx) => <li key={idx}>{i}</li>)}</ul></div>
+                        <div><strong className="text-[#A1A7B3] uppercase tracking-wider block mb-1">Indicadores</strong><div className="grid grid-cols-1 sm:grid-cols-2 gap-2">{tab.indicators.map((ind, idx) => (<div key={idx} className="p-2.5 rounded-lg bg-white/[0.045] border border-white/[0.1]"><span className="font-bold text-white block">{ind.label}</span><span className="text-[#A1A7B3]">{ind.desc}</span></div>))}</div></div>
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 pt-2 border-t border-white/[0.1] font-mono text-[11px]">
+                          <div className="p-2.5 rounded-lg bg-[#38BDF8]/12 border border-[#38BDF8]/30 text-[#7DD3FC] min-w-0"><strong className="block text-[10px] uppercase">APIs / Fonte</strong><span className="text-[#E5E7EB] font-medium break-words break-all sm:break-words">{tab.apis}</span></div>
+                          <div className="p-2.5 rounded-lg bg-[#22C55E]/12 border border-[#22C55E]/30 text-[#6EE7B7] min-w-0"><strong className="block text-[10px] uppercase">Permissões</strong><span className="text-[#E5E7EB] font-medium break-words">{tab.permissions}</span></div>
+                          <div className="p-2.5 rounded-lg bg-[#EF4444]/12 border border-[#EF4444]/30 text-[#FCA5A5] min-w-0"><strong className="block text-[10px] uppercase">Diagnóstico</strong><span className="text-[#E5E7EB] font-medium break-words">{tab.troubleshooting}</span></div>
+                        </div>
+                      </div>
+                    )}
+                  </div>
+                );
+              })}
+            </div>
+          )}
         </div>
       )}
 
