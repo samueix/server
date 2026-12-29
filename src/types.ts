@@ -4,7 +4,6 @@ export type TransportType = 'websocket' | 'polling';
 export type NavigationTab = 
   | 'overview' 
   | 'monitoring' 
-  | 'opencode' 
   | 'cameras'
   | 'mikrotik'
   | 'files' 
@@ -19,7 +18,9 @@ export type NavigationTab =
   | 'n8n'
   | 'commands' 
   | 'system'
-  | 'documentation';
+  | 'documentation'
+  | 'bills'
+  | 'movies';
 
 export interface FileItem {
   name: string;

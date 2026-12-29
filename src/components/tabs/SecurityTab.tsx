@@ -195,12 +195,13 @@ export const SecurityTab: React.FC = () => {
   useEffect(() => {
     fetchSecurityStatus();
     if (!autoRefresh) return;
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        fetchSecurityStatus();
-      }
-    }, 6000);
-    return () => clearInterval(interval);
+    let interval: any = null;
+    const start = () => { if (!interval) interval = setInterval(() => { if (!document.hidden) fetchSecurityStatus(); }, 6000); };
+    const stop = () => { if (interval) { clearInterval(interval); interval = null; } };
+    const onVis = () => { if (document.hidden) stop(); else { fetchSecurityStatus(); start(); } };
+    start();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { stop(); document.removeEventListener('visibilitychange', onVis); };
   }, [autoRefresh]);
 
   const copyTextSafe = async (text: string) => {
@@ -275,7 +276,7 @@ export const SecurityTab: React.FC = () => {
                   Auditor de Segurança & Ataques
                 </span>
                 <span className="text-xs font-mono text-[#A1A7B3]">
-                  Última checagem: {data?.lastChecked || '--'}
+                  Última checagem: {data?.lastChecked || (error ? 'falha na consulta' : '--')}
                 </span>
               </div>
               <h1 className="text-xl md:text-2xl font-black font-title text-white mt-1.5">
@@ -441,7 +442,7 @@ export const SecurityTab: React.FC = () => {
           <div className="flex items-center gap-2 mt-2">
             <span className={`w-2.5 h-2.5 rounded-full ${data?.ufwActive ? 'bg-[#22C55E]' : data ? 'bg-[#EF4444]' : 'bg-[#F59E0B]'}`} />
             <span className="text-sm font-black font-title text-white">
-              {!data ? 'Verificando UFW...' : data.ufwActive ? 'UFW Ativo & Protegido' : 'UFW Inativo / Verificar'}
+              {!data ? (error ? 'UFW: indisponível (erro na consulta)' : 'Verificando UFW...') : data.ufwActive ? 'UFW Ativo & Protegido' : 'UFW Inativo / Verificar'}
             </span>
           </div>
           <span className="text-[11px] text-[#A1A7B3] mt-1 font-mono font-bold block">

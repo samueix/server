@@ -127,7 +127,16 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
     if (adguard) { const q=Number(adguard.num_dns_queries ?? adguard.dns_queries ?? 0); const b=Number(adguard.num_blocked_filtering ?? adguard.blocked_filtering ?? 0); setAgHist(p=>[...p.slice(-29),{q,b}]); }
     setExtraLoading(false);
   },[]);
-  useEffect(()=>{ fetchExtra(); const t=setInterval(fetchExtra, 15000); return ()=>clearInterval(t); },[fetchExtra]);
+  useEffect(()=>{
+    let t: any = null;
+    const start = () => { if (!t) t = setInterval(() => { if (!document.hidden) fetchExtra(); }, 15000); };
+    const stop = () => { if (t) { clearInterval(t); t = null; } };
+    const onVis = () => { if (document.hidden) stop(); else { fetchExtra(); start(); } };
+    fetchExtra();
+    start();
+    document.addEventListener('visibilitychange', onVis);
+    return ()=>{ stop(); document.removeEventListener('visibilitychange', onVis); };
+  },[fetchExtra]);
 
   const hostname = server?.sistema?.hostname || status?.servidor || 'Servidor';
   const cpu = server?.cpu?.uso_percentual ?? status?.cpu?.uso_percentual ?? 0;
@@ -208,7 +217,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
         <Stat label="Temp" value={tempMain!=null?`${tempMain.toFixed(1)}°C`:'N/D'} sub={temperature?.sensores?.[1]?temperature.sensores[1].nome:'sensor'} icon={<Thermometer className="w-3 h-3"/>} warn={(tempMain||0)>=75}/>
         <Stat label="Rede ↓" value={network?.downloadSpeedFormatted||'—'} sub={`↑ ${network?.uploadSpeedFormatted||'—'}`} icon={<ArrowDown className="w-3 h-3"/>}/>
         <Stat label="MikroTik" value={mk?.ok?`${mkDevs.filter((d:any)=>Number(d.online)).length}/${mkDevs.length}`:'—'} sub={mk?.identity?.name||mk?.host||'RB951G'} icon={<Router className="w-3 h-3"/>} warn={mk && !mk.ok}/>
-        <Stat label="Segurança" value={sec?.threatLevel||'—'} sub={`${sec?.totalFailedAttempts24h ?? 0} falhas/24h`} icon={<Shield className="w-3 h-3"/>} warn={sec?.isUnderAttack}/>
+        <Stat label="Segurança" value={sec?.threatLevel || (extra.ts ? 'Indisponível' : '—')} sub={sec ? `${sec?.totalFailedAttempts24h ?? 0} falhas/24h` : (extra.ts ? 'Erro ao consultar' : 'Carregando...')} icon={<Shield className="w-3 h-3"/>} warn={!!sec?.isUnderAttack || (!!extra.ts && !sec)}/>
         <Stat label="Câmeras" value={`${cams.filter((c:any)=>c.online).length}/${cams.length}`} sub={cams.length? 'online/total':'sem câmeras'} icon={<Camera className="w-3 h-3"/>} warn={cams.some((c:any)=>!c.online)}/>
       </div>
 

@@ -23,7 +23,9 @@ import {
   PanelLeftClose,
   PanelLeftOpen,
   ChevronRight,
-  Bot
+  Bot,
+  Wallet,
+  Film
 } from 'lucide-react';
 import { NavigationTab, ConnectionStatus } from '../types';
 
@@ -57,7 +59,8 @@ const NAV_ITEMS: NavItemConfig[] = [
 
   { id: 'cameras', label: 'Câmeras', icon: Camera },
   { id: 'mikrotik', label: 'MikroTik', icon: Router },
-  { id: 'opencode', label: 'Lux & Opencode', icon: Bot, adminOnly: true },
+  { id: 'bills', label: 'Contas a Pagar', icon: Wallet },
+  { id: 'movies', label: 'Filmes', icon: Film },
   { id: 'files', label: 'Arquivos', icon: Folder, adminOnly: true },
   { id: 'security', label: 'Segurança & Ataques', icon: ShieldAlert, adminOnly: true },
   { id: 'credentials', label: 'Credenciais & APIs', icon: Key, adminOnly: true },
@@ -301,7 +304,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <aside
         aria-label="Navegação Liquid Glass"
         aria-hidden={collapsed}
-        className={`hidden md:flex flex-col justify-between shrink-0 h-[calc(100vh-4.75rem)] sticky top-[4.15rem] z-30 my-2.5 py-2.5 liquid-dock-shell select-none relative transition-[width,border-radius,padding,margin,opacity,transform] duration-[520ms] ease-[var(--ease-smooth)] ${
+        className={`hidden md:flex flex-col justify-between shrink-0 self-stretch min-h-0 z-30 my-2.5 py-2.5 liquid-dock-shell select-none relative transition-[width,border-radius,padding,margin,opacity,transform] duration-[520ms] ease-[var(--ease-smooth)] ${
           collapsed
             ? 'w-0 ml-0 px-0 border-0 opacity-0 -translate-x-6 pointer-events-none overflow-hidden rounded-[37px]'
             : expanded
@@ -351,7 +354,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           ref={dockNavRef}
           onMouseLeave={handleDockMouseLeave}
           onScroll={handleDockMouseLeave}
-          className={`relative flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-1.5 py-1 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden ${
+          className={`relative flex-1 w-full min-h-0 overflow-y-auto overflow-x-hidden flex flex-col gap-1.5 py-1 pr-0.5 [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.28)_transparent] [&::-webkit-scrollbar]:w-1 [&::-webkit-scrollbar-thumb]:bg-white/25 [&::-webkit-scrollbar-thumb]:rounded-full [&::-webkit-scrollbar-track]:bg-transparent ${
             expanded ? 'items-stretch' : 'items-center'
           }`}
         >

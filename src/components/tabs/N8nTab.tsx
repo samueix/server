@@ -71,22 +71,19 @@ export const N8nTab: React.FC = () => {
   };
 
   useEffect(() => {
-    loadData();
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        loadData();
-      }
-    }, 8000);
-
+    let interval: any = null;
+    const start = () => { if (!interval) interval = setInterval(() => { if (!document.hidden) loadData(); }, 8000); };
+    const stop = () => { if (interval) { clearInterval(interval); interval = null; } };
     const handleVisibility = () => {
-      if (!document.hidden) {
-        loadData();
-      }
+      if (!document.hidden) { loadData(); start(); }
+      else { stop(); }
     };
+    loadData();
+    start();
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      clearInterval(interval);
+      stop();
       document.removeEventListener('visibilitychange', handleVisibility);
       if (abortControllerRef.current) abortControllerRef.current.abort();
     };

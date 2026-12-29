@@ -176,19 +176,29 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
   };
 
   useEffect(() => {
+    let interval: any = null;
+    let rulesInterval: any = null;
+    const start = () => {
+      if (!interval) interval = setInterval(() => { if (!document.hidden) fetchAdGuardData(false); }, 3000);
+      if (!rulesInterval) rulesInterval = setInterval(() => { if (!document.hidden) loadFilteringStatus(); }, 15000);
+    };
+    const stop = () => {
+      if (interval) { clearInterval(interval); interval = null; }
+      if (rulesInterval) { clearInterval(rulesInterval); rulesInterval = null; }
+    };
+    const onVis = () => {
+      if (document.hidden) { stop(); }
+      else { fetchAdGuardData(false); loadFilteringStatus(); start(); }
+    };
+
     fetchAdGuardData(true);
     loadFilteringStatus();
-
-    const interval = setInterval(() => {
-      fetchAdGuardData(false);
-    }, 3000);
-    const rulesInterval = setInterval(() => {
-      loadFilteringStatus();
-    }, 15000);
+    start();
+    document.addEventListener('visibilitychange', onVis);
 
     return () => {
-      clearInterval(interval);
-      clearInterval(rulesInterval);
+      stop();
+      document.removeEventListener('visibilitychange', onVis);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
       }

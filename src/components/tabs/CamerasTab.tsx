@@ -52,7 +52,11 @@ const CameraCard: React.FC<{
   onRefresh: () => void;
   active: boolean;
   onActivate: () => void;
-}> = ({ cam, onRefresh, active, onActivate }) => {
+  onRemove?: () => void;
+  removing?: boolean;
+  onConfirmRemove?: () => void;
+  onCancelRemove?: () => void;
+}> = ({ cam, onRefresh, active, onActivate, onRemove, removing, onConfirmRemove, onCancelRemove }) => {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const imgRef = useRef<HTMLImageElement | null>(null);
   const audioRef = useRef<HTMLAudioElement | null>(null);
@@ -527,6 +531,23 @@ const CameraCard: React.FC<{
           >
             {fullscreen ? <Minimize2 className="w-4 h-4" /> : <Maximize2 className="w-4 h-4" />}
           </button>
+          {onRemove && !removing && (
+            <button
+              type="button"
+              onClick={(e) => { e.stopPropagation(); onRemove(); }}
+              className="min-h-[36px] text-[11px] font-mono px-3 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-[#EF4444]/20 hover:text-[#FCA5A5] hover:border-[#EF4444]/35 text-[#D1D5DB] cursor-pointer transition-colors"
+              title="Remover câmera"
+              aria-label="Remover câmera"
+            >
+              Remover
+            </button>
+          )}
+          {removing && (
+            <div className="flex items-center gap-1.5">
+              <button type="button" onClick={(e) => { e.stopPropagation(); onConfirmRemove?.(); }} className="min-h-[36px] text-[11px] font-mono font-bold px-2.5 py-1 rounded-xl border border-[#EF4444]/45 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white cursor-pointer">Remover</button>
+              <button type="button" onClick={(e) => { e.stopPropagation(); onCancelRemove?.(); }} className="min-h-[36px] text-[11px] font-mono px-2.5 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] cursor-pointer">Cancelar</button>
+            </div>
+          )}
         </div>
       </div>
 
@@ -864,9 +885,12 @@ export const CamerasTab: React.FC = () => {
   };
 
   useEffect(() => {
-    refresh();
-    const id = setInterval(refresh, 15000);
-    return () => clearInterval(id);
+    let id: any = null;
+    const start = () => { if (!id) id = setInterval(() => { if (!document.hidden) refresh(); }, 15000); };
+    const stop = () => { if (id) { clearInterval(id); id = null; } };
+    const onVis = () => { if (document.hidden) stop(); else { refresh(); start(); } };
+    refresh(); start(); document.addEventListener('visibilitychange', onVis);
+    return () => { stop(); document.removeEventListener('visibilitychange', onVis); };
   }, [refresh]);
 
   return (
@@ -967,23 +991,16 @@ export const CamerasTab: React.FC = () => {
       ) : (
         <div className="grid grid-cols-1 gap-5">
           {cameras.map((cam) => (
-            <div key={cam.id} className="space-y-2">
-              <div className="flex justify-end items-center gap-2 flex-wrap">
-                {confirmDeleteId === cam.id ? (
-                  <>
-                    <span className="text-[11px] font-mono font-bold text-[#FCA5A5]">Confirmar remoção?</span>
-                    <button type="button" onClick={() => removeCamera(cam.id)} className="min-h-[40px] sm:min-h-[36px] text-[11px] font-mono font-bold px-3 py-1 rounded-xl border border-[#EF4444]/45 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white cursor-pointer transition-colors glass-press">Sim, remover</button>
-                    <button type="button" onClick={() => setConfirmDeleteId(null)} className="min-h-[40px] sm:min-h-[36px] text-[11px] font-mono font-bold px-3 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.15] text-[#F3F4F6] cursor-pointer transition-colors glass-press">Cancelar</button>
-                  </>
-                ) : (
-                  <button type="button" onClick={() => setConfirmDeleteId(cam.id)} className="min-h-[40px] sm:min-h-[36px] text-[11px] font-mono px-3 py-1 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-[#EF4444]/20 hover:text-[#FCA5A5] hover:border-[#EF4444]/35 text-[#D1D5DB] cursor-pointer transition-colors glass-press">Remover</button>
-                )}
-              </div>
+            <div key={cam.id}>
               <CameraCard
                 cam={cam}
                 onRefresh={refresh}
                 active={activeCam === cam.id}
                 onActivate={() => setActiveCam(cam.id)}
+                onRemove={() => setConfirmDeleteId(cam.id)}
+                removing={confirmDeleteId === cam.id}
+                onConfirmRemove={() => removeCamera(cam.id)}
+                onCancelRemove={() => setConfirmDeleteId(null)}
               />
             </div>
           ))}

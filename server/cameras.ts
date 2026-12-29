@@ -355,7 +355,19 @@ export async function proxyWebrtcOffer(req: http.IncomingMessage, res: http.Serv
   req.pipe(proxy);
 }
 
-type LiveStream = { proc: ChildProcess; clients: Set<http.ServerResponse>; lastData: number; stopTimer?: NodeJS.Timeout; boundary: string; firstChunk?: Buffer; watchdog?: NodeJS.Timeout; waiters?: Array<() => void>; lastErr?: string };
+type LiveStream = {
+  proc: ChildProcess;
+  clients: Set<http.ServerResponse>;
+  draining: WeakSet<http.ServerResponse>;
+  lastData: number;
+  stopTimer?: NodeJS.Timeout;
+  boundary: string;
+  firstChunk: Buffer;
+  firstChunkDone?: boolean;
+  watchdog?: NodeJS.Timeout;
+  waiters?: Array<() => void>;
+  lastErr?: string;
+};
 const liveStreams = new Map<string, LiveStream>();
 
 type CamLiveToken = { camId: string; kind: 'main'|'sub'; expiresAt: number };
@@ -363,6 +375,11 @@ const camLiveTokens = new Map<string, CamLiveToken>();
 function cleanCamLiveTokens(){ const now=Date.now(); for(const [k,v] of camLiveTokens) if(v.expiresAt<=now) camLiveTokens.delete(k); }
 export function createCameraLiveToken(camId: string, kind: 'main'|'sub'='sub', ttlMs=5*60*1000){
   cleanCamLiveTokens();
+  // evita acúmulo quando tokens não são consumidos
+  if (camLiveTokens.size > 200) {
+    const oldest = [...camLiveTokens.entries()].sort((a,b)=>a[1].expiresAt-b[1].expiresAt).slice(0, camLiveTokens.size - 100);
+    for (const [k] of oldest) camLiveTokens.delete(k);
+  }
   const token = crypto.randomBytes(18).toString('hex');
   const rec = { camId: safeCamId(camId), kind, expiresAt: Date.now()+Math.max(30000,ttlMs) };
   camLiveTokens.set(token, rec);
@@ -374,10 +391,12 @@ function stopLiveStream(key: string) {
   const s = liveStreams.get(key);
   if (!s) return;
   if (s.stopTimer) clearTimeout(s.stopTimer);
-  if ((s as any).watchdog) clearInterval((s as any).watchdog);
-  for (const c of s.clients) { try { c.end(); } catch {} }
+  if (s.watchdog) clearInterval(s.watchdog);
+  for (const c of s.clients) { try { c.destroy(); } catch {} }
   s.clients.clear();
+  try { s.proc.stdout?.pause(); } catch {}
   try { s.proc.kill('SIGKILL'); } catch {}
+  try { (s as any).firstChunk = Buffer.alloc(0); } catch {}
   liveStreams.delete(key);
 }
 
@@ -394,29 +413,50 @@ export async function serveLiveMjpeg(req: http.IncomingMessage, res: http.Server
     const boundary = 'frameboundary';
     const args = ['-hide_banner','-loglevel','warning','-rtsp_transport','udp','-timeout','5000000','-i',srcUrl,'-an','-c:v','mjpeg','-q:v','7','-r','10','-strict','unofficial','-f','mpjpeg','-boundary_tag',boundary,'pipe:1'];
     const proc = spawnProc('ffmpeg', args, { stdio: ['ignore','pipe','pipe'] });
-    const created: LiveStream = { proc, clients: new Set(), lastData: Date.now(), boundary, firstChunk: Buffer.alloc(0) };
+    const created: LiveStream = { proc, clients: new Set(), draining: new WeakSet(), lastData: Date.now(), boundary, firstChunk: Buffer.alloc(0), firstChunkDone: false };
     stream = created;
     liveStreams.set(key, created);
     const watchdog = setInterval(() => {
-      const s = liveStreams.get(key) as any; if (!s || s.proc !== proc) { clearInterval(watchdog); return; }
+      const s = liveStreams.get(key); if (!s || s.proc !== proc) { clearInterval(watchdog); return; }
       if (s.clients.size > 0 && Date.now() - s.lastData > 15000) { try { proc.kill('SIGKILL'); } catch {} clearInterval(watchdog); }
       if (s.clients.size === 0) { clearInterval(watchdog); }
     }, 5000);
     created.watchdog = watchdog;
     proc.stdout?.on('data', (chunk: Buffer) => {
-      const s = liveStreams.get(key) as any; if (!s) return;
+      const s = liveStreams.get(key); if (!s) return;
       s.lastData = Date.now();
-      if (s.firstChunk.length < 256000) s.firstChunk = Buffer.concat([s.firstChunk, chunk]).subarray(0,256000);
+      // Guarda apenas o início do stream para "late joiners" (uma vez), evitando Buffer.concat infinito
+      if (!s.firstChunkDone) {
+        const remaining = 256000 - s.firstChunk.length;
+        if (remaining > 0) {
+          s.firstChunk = Buffer.concat([s.firstChunk, chunk.subarray(0, remaining)]);
+        }
+        if (s.firstChunk.length >= 256000) s.firstChunkDone = true;
+      }
       if (s.waiters?.length) { const ws = s.waiters.splice(0); for (const w of ws) try { w(); } catch {} }
-      for (const c of s.clients) { try { c.write(chunk); } catch {} }
+      for (const c of s.clients) {
+        try {
+          if (s.draining.has(c) || (c as any).destroyed || (c as any).writableEnded) continue;
+          const ok = c.write(chunk);
+          if (!ok) {
+            s.draining.add(c);
+            c.once('drain', () => { try { s.draining.delete(c); } catch {} });
+          }
+        } catch {
+          try { s.clients.delete(c); } catch {}
+          try { c.destroy(); } catch {}
+        }
+      }
     });
     proc.stderr?.on('data', (d) => { const msg = String(d).slice(0,200); if (msg && /error|fail|invalid|timeout|stall/i.test(msg)) created.lastErr = msg; });
     const cleanup = () => {
       clearInterval(watchdog);
-      const s = liveStreams.get(key) as any;
+      const s = liveStreams.get(key);
       if (s && s.proc === proc) {
         if (s.waiters?.length) { const ws = s.waiters.splice(0); for (const w of ws) try { w(); } catch {} }
-        for (const c of s.clients) { try { c.end(); } catch {} }
+        for (const c of s.clients) { try { c.destroy(); } catch {} }
+        s.clients.clear();
+        s.firstChunk = Buffer.alloc(0);
         liveStreams.delete(key);
       }
     };
@@ -432,13 +472,22 @@ export async function serveLiveMjpeg(req: http.IncomingMessage, res: http.Server
     'Connection': 'close',
     'X-Accel-Buffering': 'no',
   });
-  const s: any = liveStreams.get(key);
-  if (s?.firstChunk?.length) { try { res.write(s.firstChunk); } catch {} }
+  const s = liveStreams.get(key);
+  if (s?.firstChunk?.length) {
+    try {
+      const ok = res.write(s.firstChunk);
+      if (!ok) {
+        s.draining.add(res);
+        res.once('drain', () => { try { s.draining.delete(res); } catch {} });
+      }
+    } catch {}
+  }
   stream.clients.add(res);
 
   const remove = () => {
     const s = liveStreams.get(key); if (!s) return;
     s.clients.delete(res);
+    try { s.draining.delete(res); } catch {}
     if (s.clients.size === 0) {
       s.stopTimer = setTimeout(() => {
         const cur = liveStreams.get(key);
@@ -448,6 +497,7 @@ export async function serveLiveMjpeg(req: http.IncomingMessage, res: http.Server
   };
   req.on('close', remove);
   req.on('error', remove);
+  res.on('close', remove);
 }
 
 export async function serveLiveAudio(req: http.IncomingMessage, res: http.ServerResponse, camId: string) {

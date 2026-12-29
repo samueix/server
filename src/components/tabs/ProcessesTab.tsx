@@ -89,24 +89,24 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
 
   // Polling com pausa em document.hidden e retomada imediata com AbortController
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        fetchProcessesWithSort(sortField);
-      }
-    }, 5000);
-
+    let interval: any = null;
+    const start = () => { if (!interval) interval = setInterval(() => { if (!document.hidden) fetchProcessesWithSort(sortField); }, 5000); };
+    const stop = () => { if (interval) { clearInterval(interval); interval = null; } };
     const handleVisibilityChange = () => {
       if (!document.hidden) {
         fetchProcessesWithSort(sortField);
-      } else if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
+        start();
+      } else {
+        stop();
+        if (abortControllerRef.current) abortControllerRef.current.abort();
       }
     };
 
+    start();
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      clearInterval(interval);
+      stop();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();
@@ -363,8 +363,8 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
 
       {/* 3. Tabela Detalhada de Processos */}
       <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden">
-        <div className="overflow-x-auto">
-          <table className="w-full min-w-[820px] text-xs font-mono text-left text-[#E5E7EB]">
+        <div className="overflow-x-auto [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.28)_transparent]">
+          <table className="w-full min-w-[980px] text-xs font-mono text-left text-[#E5E7EB]">
             <thead className="bg-white/[0.06] text-[#D1D5DB] text-xs font-bold border-b border-white/[0.1] font-sans whitespace-nowrap">
               <tr>
                 <th 
@@ -434,6 +434,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
                 filteredAndSorted.map((proc) => {
                   const s = (proc.status || '').toLowerCase();
                   const isRunning = s === 'running' || s === 'r' || s === 'disk-sleep';
+                  const statusLabel = s === 'running' || s === 'r' ? 'Ativo' : s === 'sleeping' || s === 's' ? 'Dormindo' : s === 'idle' || s === 'i' ? 'Ocioso' : s === 'zombie' || s === 'z' ? 'Zumbi' : s === 'stopped' || s === 't' ? 'Parado' : s === 'disk-sleep' || s === 'd' ? 'Disco' : (proc.status || '—');
 
                   return (
                     <tr key={proc.pid} className="hover:bg-white/[0.04] transition-colors">
@@ -443,16 +444,16 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
                       <td className="py-2.5 px-3.5 font-black text-white font-mono">
                         {proc.nome}
                       </td>
-                      <td className="py-2.5 px-3.5 text-[#A1A7B3]">
+                      <td className="py-2.5 px-3.5 text-[#A1A7B3] whitespace-nowrap">
                         {proc.usuario}
                       </td>
-                      <td className="py-2.5 px-3.5 text-right font-black text-[#F3F4F6] tabular-nums">
+                      <td className="py-2.5 px-3.5 text-right font-black text-[#F3F4F6] tabular-nums whitespace-nowrap">
                         {proc.cpu_percentual.toFixed(1)}%
                       </td>
-                      <td className="py-2.5 px-3.5 text-right font-black text-[#7DD3FC] tabular-nums">
+                      <td className="py-2.5 px-3.5 text-right font-black text-[#7DD3FC] tabular-nums whitespace-nowrap">
                         {proc.memoria_percentual.toFixed(1)}%
                       </td>
-                      <td className="py-2.5 px-3.5 text-right text-[#E5E7EB] font-bold tabular-nums">
+                      <td className="py-2.5 px-3.5 text-right text-[#E5E7EB] font-bold tabular-nums whitespace-nowrap">
                         {formatMem(proc.memoria_mb)}
                       </td>
                       <td className="py-2.5 px-3.5">
@@ -462,7 +463,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
                             : 'bg-white/[0.06] text-[#A1A7B3] border-white/[0.12]'
                         }`}>
                           <span className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-[#22C55E]' : 'bg-[#9CA3AF]'}`} />
-                          {proc.status}
+                          {statusLabel}
                         </span>
                       </td>
                       <td className="py-2.5 px-3.5 text-[#A1A7B3] tabular-nums">

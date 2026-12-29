@@ -108,7 +108,7 @@ const NODES: ArchNode[] = [
     summary: 'Administrador acessando o painel via navegador na LAN ou Tailscale.',
     details: [
       'Autentica-se com credenciais de admin/operador em LoginScreen.tsx.',
-      'Pode operar telemetria, DNS, arquivos, Lux/Opencode e câmeras.',
+      'Pode operar telemetria, DNS, arquivos, terminal, câmeras e usar o chat IA flutuante do painel.',
     ],
     protocols: 'HTTPS / HTTP',
   },
@@ -140,10 +140,10 @@ const NODES: ArchNode[] = [
     y: 164,
     w: 182,
     h: 64,
-    summary: 'Estrutura principal do painel React, navegação entre as 18 abas e barra superior.',
+    summary: 'Estrutura principal do painel React, navegação entre as abas e barra superior.',
     details: [
       'Orquestra troca de abas sem recarregar a página.',
-      'Exibe hostname, status do servidor, ações rápidas e controle de sessão.',
+      'Exibe hostname, status do servidor, ações rápidas e controle de sessão (abas sem recarregar a página).',
     ],
   },
   {
@@ -252,18 +252,18 @@ const NODES: ArchNode[] = [
     ],
   },
   {
-    id: 'tab_opencode',
-    label: 'Lux e Opencode',
-    file: 'OpencodeTab.tsx',
+    id: 'tab_ai',
+    label: 'Chat IA Flutuante',
+    file: 'FloatingAiChat.tsx',
     layer: 'ui',
     x: 444,
     y: 340,
     w: 182,
     h: 64,
-    summary: 'Chat operacional com seleção dinâmica de modelos, histórico de sessões e métricas de tokens.',
+    summary: 'Assistente IA flutuante com contexto da aba atual (Gemini), atalhos rápidos e navegação sugerida.',
     details: [
-      'Lista modelos via GET /api/opencode/models e salva modelo por sessão.',
-      'Exibe prompt/resposta/total de tokens por mensagem, sessão e cota diária.',
+      'Envia prompt + contexto da aba para /api/ai/chat (Gemini) e mantém histórico local da conversa.',
+      'Sugere ações/abas relacionadas e pode indicar quando bloquear domínio com cautela.',
     ],
   },
   {
@@ -275,9 +275,9 @@ const NODES: ArchNode[] = [
     y: 428,
     w: 182,
     h: 64,
-    summary: 'Câmeras IP RTSP/ONVIF ao vivo sob demanda.',
+    summary: 'Câmeras IP RTSP/ONVIF ao vivo sob demanda (HD/SD, zoom e PTZ).',
     details: [
-      'CamerasTab exibe MJPEG via ffmpeg, áudio live, controles PTZ ONVIF e status LED/SD.',
+      'CamerasTab exibe MJPEG ao vivo com seleção HD/SD (padrão HD), zoom digital, áudio, PTZ ONVIF e status LED/SD.',
     ],
   },
   {
@@ -307,7 +307,7 @@ const NODES: ArchNode[] = [
     summary: 'Terminal bash interativo no servidor (admin) e manual técnico com diagrama vivo.',
     details: [
       'CommandsTab executa shell interativo no host via POST /api/terminal/exec.',
-      'DocumentationTab consolida arquitetura, manual das 18 abas e runbooks.',
+      'DocumentationTab consolida arquitetura, manual das abas e runbooks operacionais.',
     ],
   },
 
@@ -452,18 +452,18 @@ const NODES: ArchNode[] = [
     ],
   },
   {
-    id: 'ts_opencode',
-    label: 'Agente Lux / Opencode',
-    file: 'opencode.ts',
+    id: 'ts_ai',
+    label: 'IA Gemini & Telegram Bot',
+    file: 'server.ts (/api/ai/chat) • telegramBot.ts',
     layer: 'server',
     x: 904,
     y: 340,
     w: 180,
     h: 64,
-    summary: 'Orquestra a CLI opencode via spawn, descobre modelos e contabiliza tokens.',
+    summary: 'Backend do chat IA flutuante (Gemini) e bot Telegram com comandos/alertas automáticos.',
     details: [
-      'Executa `opencode models` com cache de 60s e sanitização de IDs.',
-      'Persiste sessões e cotas de tokens em data/opencode_sessions.json e data/opencode_tokens.json.',
+      'Endpoint /api/ai/chat envia contexto da aba para Gemini (Google API) e retorna resposta.',
+      'telegramBot.ts faz polling de comandos e monitora câmera/MikroTik para alertas offline/online.',
     ],
   },
   {
@@ -500,16 +500,16 @@ const NODES: ArchNode[] = [
   {
     id: 'ts_runtime',
     label: 'Terminal & Câmeras',
-    file: 'terminalRunner • cameras • telegramBot',
+    file: 'terminalRunner.ts • cameras.ts',
     layer: 'server',
     x: 1000,
     y: 428,
     w: 280,
     h: 64,
-    summary: 'Gerencia execução bash, streaming RTSP/ONVIF e bot Telegram.',
+    summary: 'Gerencia execução bash no host e streaming/controle de câmeras RTSP/ONVIF.',
     details: [
-      'terminalRunner.ts roda comandos admin com auditoria.',
-      'cameras.ts e telegramBot.ts entregam MJPEG/áudio, PTZ ONVIF e notificações no Telegram.',
+      'terminalRunner.ts executa comandos no host com registro de auditoria.',
+      'cameras.ts gerencia go2rtc/ffmpeg, MJPEG/áudio, PTZ ONVIF e endpoints de câmera.',
     ],
   },
 
@@ -546,17 +546,17 @@ const NODES: ArchNode[] = [
   },
   {
     id: 'host_ai_media',
-    label: 'Opencode & ffmpeg',
-    file: 'opencode CLI • ffmpeg/ONVIF',
+    label: 'Google Gemini API & ffmpeg',
+    file: 'Gemini (API externa) • ffmpeg/ONVIF/RTSP',
     layer: 'host',
     x: 708,
     y: 702,
     w: 280,
     h: 64,
-    summary: 'Executáveis locais acionados sob demanda pelo servidor Node.js.',
+    summary: 'Serviços externos/locais usados sob demanda pelo backend.',
     details: [
-      'CLI `opencode` processa prompts do assistente.',
-      'ffmpeg converte RTSP para MJPEG/áudio ao vivo sob demanda para CamerasTab.',
+      'API Gemini (Google) responde o chat IA do painel (/api/ai/chat).',
+      'ffmpeg/go2rtc convertem RTSP para MJPEG/áudio ao vivo sob demanda para CamerasTab.',
     ],
   },
   {
@@ -570,7 +570,7 @@ const NODES: ArchNode[] = [
     h: 64,
     summary: 'Persistência local SQLite/JSON, roteador RB951G-2HnD e serviços externos.',
     details: [
-      'data/ guarda histórico MikroTik, sessões Opencode, análises DNS e auditoria.',
+      'data/ guarda histórico MikroTik, sessões do bot, métricas, análises DNS e auditoria.',
       'Integra RouterOS API 8728, câmeras RTSP/ONVIF, Bot Telegram e api.macvendors.com.',
     ],
   },
@@ -773,9 +773,9 @@ const EDGES: ArchEdge[] = [
     path: 'M 896 240 L 896 328 L 798 328 L 798 340',
   },
   {
-    id: 'e-ts-opencode',
+    id: 'e-ts-ai',
     from: 'ts_api',
-    to: 'ts_opencode',
+    to: 'ts_ai',
     path: 'M 994 228 L 994 240 L 896 240 L 896 328 L 994 328 L 994 340',
   },
   {
@@ -785,8 +785,8 @@ const EDGES: ArchEdge[] = [
     path: 'M 1092 240 L 1092 328 L 1190 328 L 1190 340',
   },
   {
-    id: 'e-opencode-db',
-    from: 'ts_opencode',
+    id: 'e-ai-db',
+    from: 'ts_ai',
     to: 'ts_db',
     label: 'DNS',
     dashed: true,
@@ -823,8 +823,8 @@ const EDGES: ArchEdge[] = [
     labelY: 558,
   },
   {
-    id: 'e-opencode-cli',
-    from: 'ts_opencode',
+    id: 'e-ai-gemini',
+    from: 'ts_ai',
     to: 'host_ai_media',
     label: 'spawn CLI',
     path: 'M 994 404 L 994 606 L 848 606 L 848 702',
@@ -861,7 +861,7 @@ const MERMAID_SOURCE = `flowchart TD
     system["Sistema, Serviços & Procs\\n[SystemTab • ServicesTab • ProcessesTab]"]
     adguard_ui["AdGuard DNS & IA\\n[AdGuardHomeTab • AdGuardAiDashboard]"]
     logs_n8n["Logs & Workflows\\n[LogsTab • N8nTab]"]
-    opencode_ui["Lux e Opencode\\n[OpencodeTab.tsx]"]
+    ai_ui["Chat IA Flutuante\\n[FloatingAiChat.tsx]"]
     cameras_ui["Câmeras IP\\n[CamerasTab.tsx]"]
     sec_files["Arquivos, Seg. & Senhas\\n[FilesTab • SecurityTab • CredentialsTab]"]
     local_ui["Terminal & Docs\\n[CommandsTab • DocumentationTab]"]
@@ -880,7 +880,7 @@ const MERMAID_SOURCE = `flowchart TD
     ts_net["Ping, Trace, Logs & MikroTik\\n[pingMonitor • logsMonitor • mikrotik • mikrotikMonitor]"]
     ts_sec["Cofre, Audit & Segurança\\n[credentialsManager • auditLog • securityMonitor]"]
     ts_files["Explorador de Arquivos\\n[fileExplorer.ts]"]
-    ts_opencode["Agente Lux / Opencode\\n[opencode.ts]"]
+    ts_ai["IA Gemini & Telegram\\n[/api/ai/chat • telegramBot.ts]"]
     ts_db[("SQLite Análises & MikroTik\\n[db.ts]")]
     ts_integ["AdGuard, n8n & Telegram\\n[adguardClient • n8nClient • telegramBot]"]
     ts_runtime["Terminal & Câmeras\\n[terminalRunner • cameras • telegramBot]"]
@@ -889,7 +889,7 @@ const MERMAID_SOURCE = `flowchart TD
   subgraph group_host["Host Ubuntu (samuelserver), Daemons & Fallback"]
     linux["Kernel & Daemons Linux\\n[/proc • systemctl • journalctl • ufw • ss]"]
     daemons["AdGuard Home & n8n Docker\\n[AdGuard :53/:8081 • n8n :5678]"]
-    cli_bin["Opencode & ffmpeg\\n[opencode • RTSP/ONVIF]"]
+    cli_bin["Gemini API & ffmpeg\\n[Google API • RTSP/ONVIF]"]
     ext[("Persistência, MikroTik & APIs\\n[data/*.db/*.json • RouterOS 8728 • macvendors]")]
     py_api["FastAPI Fallback Opcional (:8000)\\n[backend/ main.py • auth • monitor • adguard • n8n]"]
   end
@@ -907,11 +907,11 @@ const MERMAID_SOURCE = `flowchart TD
   auth_cli -->|"Bearer"| api_cli
   api_cli -->|"REST /api/* & SSE"| ts_api
   api_cli -.->|"fallback :8000"| py_api
-  ts_api --> ts_sys & ts_net & ts_sec & ts_files & ts_opencode & ts_db & ts_integ & ts_runtime
-  ts_opencode -.->|"análises DNS"| ts_db
+  ts_api --> ts_sys & ts_net & ts_sec & ts_files & ts_ai & ts_db & ts_integ & ts_runtime
+  ts_ai -.->|"contexto/alertas"| ts_db
   ts_sys --> linux
   ts_integ --> daemons
-  ts_opencode -->|"spawn CLI"| cli_bin
+  ts_ai -->|"API Gemini / alertas Telegram"| cli_bin
   ts_runtime -.-> cli_bin
   ts_db -.-> ext`;
 

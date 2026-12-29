@@ -23,12 +23,14 @@ import { listMikrotikDevices, listMikrotikEvents } from './db.js';
 import { getMetricsHistory } from './metricsHistory.js';
 import { renderLineChartPng, renderNetworkTopologyPng } from './chartImage.js';
 import { fetchAdGuardStats, fetchAdGuardQueryLog, setAdGuardDomainBlocked } from './adguardClient.js';
+import { searchMoviesTmdb, createMovie, listMovies, updateMovie, deleteMovie, getTmdbConfigStatus } from './moviesStore.js';
 import { execFile, spawn } from 'child_process';
 import dns from 'dns';
 
 type BotMode = 'menu' | 'ai';
 
 type NetTool = 'ping' | 'trace';
+type PendingMovie = 'search' | 'recommend';
 interface ChatState {
   mode: BotMode;
   opencodeSessionId?: string;
@@ -37,6 +39,8 @@ interface ChatState {
   pendingMikrotik?: 'ping' | 'trace' | 'dns' | 'block' | 'unblock' | 'makestatic' | 'dnsset';
   pendingMikrotikTarget?: string;
   pendingAdguard?: 'block' | 'unblock';
+  pendingMovie?: PendingMovie;
+  hideSensitive?: boolean;
 }
 
 interface BotPersisted {
@@ -95,6 +99,36 @@ function getState(chatId: string): ChatState {
   const st = chatStates.get(chatId)!;
   if (st.pendingNetTool !== 'ping' && st.pendingNetTool !== 'trace') st.pendingNetTool = undefined;
   return st;
+}
+
+function maskSensitiveText(text: string): string {
+  const maskIpv6 = (token: string) => {
+    if (!token.includes(':')) return token;
+    if (/^\d{1,2}:\d{2}(:\d{2})?$/.test(token)) return token; // time
+    const parts = token.split(':');
+    const hasLetters = /[a-fA-F]/.test(token);
+    const hasDouble = token.includes('::');
+    if (!hasLetters && !hasDouble && parts.length <= 3) return token;
+    return `<tg-spoiler>${token}</tg-spoiler>`;
+  };
+  return String(text || '')
+    .replace(/\b(100(?:\.\d{1,3}){3})\b/g, '<tg-spoiler>$1</tg-spoiler>')
+    .replace(/\b((?:192\.168|10\.|172\.(?:1[6-9]|2\d|3[0-1]))(?:\.\d{1,3}){1,2})\b/g, '<tg-spoiler>$1</tg-spoiler>')
+    .replace(/\b([A-Fa-f0-9]{0,4}(?::[A-Fa-f0-9]{0,4}){2,7})\b/g, (m) => maskIpv6(m))
+    .replace(/(ssh\s+)([^@\s<]+)@/g, '$1<tg-spoiler>$2</tg-spoiler>@');
+}
+
+function maybeMaskSensitive(chatId: string, text: string): string {
+  const st = getState(chatId);
+  return st.hideSensitive ? maskSensitiveText(text) : text;
+}
+
+function clearPendingInputs(st: ChatState) {
+  st.pendingNetTool = undefined;
+  st.pendingMikrotik = undefined;
+  st.pendingMikrotikTarget = undefined;
+  st.pendingAdguard = undefined;
+  st.pendingMovie = undefined;
 }
 
 function getEffectiveAiModel(chatId: string): string {
@@ -163,6 +197,112 @@ function pickAccessInfo(net: any, hostname?: string) {
   return { lan4, ts4, global6, global6s, ts6, host, user };
 }
 
+async function askGoogleAi(prompt: string): Promise<string> {
+  const cfg = getServerConfig() as any;
+  const apiKey = String(cfg?.ai?.googleApiKey || process.env.GOOGLE_API_KEY || process.env.GEMINI_API_KEY || '').trim();
+  const model = String(cfg?.ai?.model || 'gemini-2.5-flash').trim() || 'gemini-2.5-flash';
+  if (!apiKey) return 'IA do Google não configurada (faltando chave em Configurações > IA / GOOGLE_API_KEY).';
+  const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(apiKey)}`;
+  const body = {
+    contents: [{ role: 'user', parts: [{ text: prompt }]}],
+    generationConfig: { temperature: 0.7, maxOutputTokens: 700 }
+  };
+  const res = await fetch(url, { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify(body), signal: AbortSignal.timeout(20000) });
+  const data: any = await res.json().catch(()=> ({}));
+  if (!res.ok) {
+    const msg = data?.error?.message || JSON.stringify(data).slice(0,180);
+    return `Erro na IA do Google: ${msg}`;
+  }
+  const parts = data?.candidates?.[0]?.content?.parts;
+  const text = Array.isArray(parts) ? parts.map((p:any)=>p?.text||'').join('').trim() : '';
+  return text || 'A IA não retornou resposta.';
+}
+
+function moviesMenuKeyboard(): InlineKeyboardMarkup {
+  return { inline_keyboard: [
+    [{ text: '🔎 Buscar filme (TMDB)', callback_data: 'movie:search' }, { text: '🤖 Pedir sugestão (IA)', callback_data: 'movie:recommend' }],
+    [{ text: '📋 Minha lista', callback_data: 'movie:list:watchlist' }, { text: '✅ Assistidos', callback_data: 'movie:list:watched' }],
+    [{ text: '🔄 Atualizar', callback_data: 'act:movies' }, { text: '⬅️ Menu', callback_data: 'act:menu' }],
+  ]};
+}
+
+function fmtMovieLine(m: any, idx?: number): string {
+  const prefix = idx != null ? `${idx + 1}. ` : '• ';
+  const year = m.year ? ` (${m.year})` : '';
+  const rating = m.rating ? ` ⭐${Number(m.rating).toFixed(1)}` : '';
+  const status = m.status === 'watched' ? ' ✅' : '';
+  return `${prefix}<b>${escapeHtml(m.title || 'Sem título')}</b>${escapeHtml(year + rating + status)}`;
+}
+
+async function sendMoviesList(chatId: string, status: 'watchlist' | 'watched', editMessageId?: number) {
+  const items = listMovies().filter(m => m.status === status).slice(0, 20);
+  const title = status === 'watched' ? '✅ <b>Filmes assistidos</b>' : '📋 <b>Minha lista (quero assistir)</b>';
+  const emptyKb: InlineKeyboardMarkup = { inline_keyboard: [[{text:'🔎 Buscar filme', callback_data:'movie:search'}],[{text:'⬅️ Filmes', callback_data:'act:movies'}]] };
+  if (items.length === 0) {
+    const text = `${title}\n\nNenhum filme aqui ainda.\nUse <b>Buscar filme</b> para salvar pelo TMDB.`;
+    if (editMessageId) { const ed = await editTelegramMessageText(chatId, editMessageId, text, { parseMode:'HTML', replyMarkup: emptyKb }); if (ed.ok) return; }
+    await sendTelegramMessage(text, { chatId, parseMode:'HTML', replyMarkup: emptyKb });
+    return;
+  }
+  const lines = items.map((m, i) => fmtMovieLine(m, i));
+  const keyboard: InlineKeyboardMarkup = { inline_keyboard: [
+    ...items.slice(0, 8).map((m) => ([{ text: `${status==='watched'?'↩️':'✅'} ${m.title.slice(0,28)}`, callback_data: `movie:toggle:${m.id}` }])),
+    [{ text: '🔎 Buscar', callback_data: 'movie:search' }, { text: status==='watched' ? '📋 Quero ver' : '✅ Assistidos', callback_data: status==='watched' ? 'movie:list:watchlist' : 'movie:list:watched' }],
+    [{ text: '⬅️ Filmes', callback_data: 'act:movies' }],
+  ]};
+  const text = `${title}\n\n${lines.join('\n')}`;
+  if (editMessageId) { const ed = await editTelegramMessageText(chatId, editMessageId, text, { parseMode:'HTML', replyMarkup: keyboard }); if (ed.ok) return; }
+  await sendTelegramMessage(text, { chatId, parseMode:'HTML', replyMarkup: keyboard });
+}
+
+async function handleMovieSearchInput(chatId: string, query: string) {
+  const q = String(query || '').trim();
+  if (!q) {
+    await sendTelegramMessage('Digite o nome do filme para buscar. Ex: <code>Matrix</code>', { chatId, parseMode:'HTML', replyMarkup: { inline_keyboard: [[{text:'⬅️ Filmes', callback_data:'act:movies'}]] } });
+    return;
+  }
+  const tmdb = getTmdbConfigStatus();
+  if (!tmdb.configured) {
+    await sendTelegramMessage('⚠️ TMDB não configurado no servidor. Configure TMDB_READ_TOKEN/TMDB_API_KEY.', { chatId, parseMode:'HTML' });
+    return;
+  }
+  await sendTelegramMessage(`🔎 Buscando "<b>${escapeHtml(q)}</b>" no TMDB...`, { chatId, parseMode:'HTML' });
+  const r = await searchMoviesTmdb(q);
+  if (r.error) { await sendTelegramMessage(`❌ ${escapeHtml(r.error)}`, { chatId, parseMode:'HTML' }); return; }
+  const results = (r.results || []).slice(0, 6);
+  if (results.length === 0) {
+    await sendTelegramMessage(`Nenhum filme encontrado para "<b>${escapeHtml(q)}</b>".`, { chatId, parseMode:'HTML', replyMarkup: { inline_keyboard: [[{text:'🔎 Tentar outro', callback_data:'movie:search'}],[{text:'⬅️ Filmes', callback_data:'act:movies'}]] } });
+    return;
+  }
+  const lines = results.map((m, i) => `${i+1}. <b>${escapeHtml(m.title)}</b>${m.year?` (${escapeHtml(m.year)})`:''}${m.rating?` ⭐${m.rating.toFixed(1)}`:''}\n   <i>${escapeHtml((m.overview||'Sem sinopse').slice(0,140))}${(m.overview||'').length>140?'…':''}</i>`);
+  const kb: InlineKeyboardMarkup = { inline_keyboard: [
+    ...results.map((m, i) => ([{ text: `➕ Salvar ${i+1}: ${m.title.slice(0,32)}`, callback_data: `movie:save:${m.tmdbId}` }])),
+    [{ text: '🤖 Pedir sugestão IA', callback_data: 'movie:recommend' }, { text: '⬅️ Filmes', callback_data: 'act:movies' }],
+  ]};
+  // Cache last search results in memory by chat for save buttons
+  lastMovieSearchByChat.set(chatId, { at: Date.now(), results });
+  await sendTelegramMessage(`🎬 Resultados para "<b>${escapeHtml(q)}</b>":\n\n${lines.join('\n\n')}`, { chatId, parseMode:'HTML', replyMarkup: kb });
+}
+
+const lastMovieSearchByChat = new Map<string, { at: number; results: any[] }>();
+
+async function handleMovieRecommendInput(chatId: string, prompt: string) {
+  const q = String(prompt || '').trim();
+  const ask = q || 'Me recomende 5 filmes populares para assistir e explique rapidamente por quê.';
+  await sendTelegramMessage('🤖 Pensando recomendações...', { chatId, parseMode:'HTML' });
+  const aiText = await askGoogleAi(
+    `Você é um assistente de filmes dentro de um bot de Telegram. Responda em português do Brasil, de forma objetiva.
+Usuário pediu: ${ask}
+
+Regras:
+- Sugira 3 a 5 filmes.
+- Para cada um: título (ano), 1 frase curta do porquê, e gênero.
+- Se o usuário pediu para "salvar" um filme específico, diga qual título exato ele deve buscar.
+- Não invente streaming/preço.`
+  );
+  await sendTelegramMessage(`🎬 <b>Sugestões da IA</b>\n\n${escapeHtml(aiText).slice(0,3900)}`, { chatId, parseMode:'HTML', replyMarkup: { inline_keyboard: [[{text:'🔎 Buscar filme', callback_data:'movie:search'}],[{text:'⬅️ Filmes', callback_data:'act:movies'}]] } });
+}
+
 function mainMenuKeyboard(): InlineKeyboardMarkup {
   return {
     inline_keyboard: [
@@ -191,8 +331,11 @@ function mainMenuKeyboard(): InlineKeyboardMarkup {
         { text: '🧭 Trace', callback_data: 'act:trace' },
       ],
       [
-        { text: '🗺️ Topologia', callback_data: 'act:topology' },
+        { text: '🎬 Filmes', callback_data: 'act:movies' },
         { text: '📷 Câmeras/PTZ', callback_data: 'act:camera' },
+      ],
+      [
+        { text: '🗺️ Topologia', callback_data: 'act:topology' },
       ],
       [
         { text: '🔗 Acesso', callback_data: 'act:acesso' },
@@ -205,7 +348,9 @@ function mainMenuKeyboard(): InlineKeyboardMarkup {
 function reportFooterKeyboard(refreshAction: string, backAction = 'act:menu', backLabel = '⬅️ Menu', extra?: InlineKeyboardButton[]): InlineKeyboardMarkup {
   const row1: InlineKeyboardButton[] = [{ text: '🔄 Atualizar', callback_data: refreshAction }];
   if (extra?.length) row1.push(...extra);
-  row1.push({ text: '🤖 IA', callback_data: 'act:ia' });
+  if (!row1.some(b => b.callback_data === 'act:ia')) {
+    row1.push({ text: '🤖 IA', callback_data: 'act:ia' });
+  }
   return { inline_keyboard: [row1, [{ text: backLabel, callback_data: backAction }]] };
 }
 
@@ -383,7 +528,7 @@ async function runTelegramTrace(chatId: string, host: string, editMessageId?: nu
     await sendTelegramMessage('❌ Host inválido.', { chatId, replyMarkup: netToolKeyboard('trace') });
     return;
   }
-  const waiting = `🧭 <b>Traceroute em ${escapeHtml(host)}</b>\nRastreando rota...`;
+  const waiting = `🧭 <b>Traceroute em ${escapeHtml(host)}</b>\n⏳ Rastreando rota...`;
   const markup = netToolKeyboard('trace');
   let msgId = editMessageId;
   if (msgId) await editTelegramMessageText(chatId, msgId, waiting, { parseMode: 'HTML', replyMarkup: markup });
@@ -419,7 +564,8 @@ function buildMainMenuText(receivedMessage?: string): string {
   }
   lines.push(
     '🤖 <b>Server Panel Bot — Painel Rápido</b>',
-    'Escolha o que deseja consultar ou operar nos botões abaixo:'
+    'Escolha uma ação abaixo ou use comandos:',
+    '<code>/status</code> <code>/cameras</code> <code>/mikrotik</code> <code>/rede</code> <code>/alertas</code> <code>/ping</code> <code>/trace</code>'
   );
   return lines.join('\n');
 }
@@ -734,9 +880,11 @@ async function buildDockerText(): Promise<string> {
       });
       out = (r.stdout || '').trim();
     } catch (e: any) {
-      return `🐳 <b>Docker</b>\nIndisponível: <code>${escapeHtml(
-        (e?.stderr || e?.message || '').toString().slice(0, 300)
-      )}</code>`;
+      const raw = String(e?.stderr || e?.message || e || '');
+      const friendly = /docker\.sock|No such file or directory|Cannot connect to the Docker daemon|Is the docker daemon running/i.test(raw)
+        ? 'Docker indisponível neste servidor (daemon/socket não encontrado ou sem permissão).'
+        : raw.slice(0, 220);
+      return `🐳 <b>Docker</b>\n⚠️ ${escapeHtml(friendly)}`;
     }
     if (!out) return '🐳 <b>Docker</b>\nNenhum container encontrado.';
     const lines = out.split('\n').slice(0, 20).map((l) => {
@@ -762,6 +910,17 @@ function mikrotikMenuKeyboard(): InlineKeyboardMarkup {
       [{ text: '🔎 Lookup', callback_data: 'mk:lookup' }, { text: '📜 Logs', callback_data: 'mk:logs' }],
       [{ text: '🔒 Bloquear', callback_data: 'mk:block' }, { text: '🔓 Desbloquear', callback_data: 'mk:unblock' }],
       [{ text: '📌 Make Static', callback_data: 'mk:makestatic' }, { text: '⬅️ Menu', callback_data: 'act:menu' }],
+    ],
+  };
+}
+
+function mikrotikNetToolKeyboard(tool: 'ping'|'trace'): InlineKeyboardMarkup {
+  const prefix = tool === 'ping' ? 'mkping:run:' : 'mktrace:run:';
+  return {
+    inline_keyboard: [
+      ...NET_DEFAULTS.map(d => [{ text: `${tool === 'ping' ? '📡' : '🧭'} ${d.label} (${d.host})`, callback_data: `${prefix}${d.host}` }]),
+      [{ text: '✍️ Digitar IP/host', callback_data: `mk:prompt:${tool}` }],
+      [{ text: '⬅️ MikroTik', callback_data: 'act:mikrotik' }],
     ],
   };
 }
@@ -839,13 +998,85 @@ async function buildMikrotikDnsText(): Promise<string> {
   } catch (e:any) { return `❌ Erro: ${escapeHtml(e?.message || e)}`; }
 }
 
+function isNoisyMikrotikLog(l: any): boolean {
+  const msg = String(l?.message || '');
+  const topics = String(l?.topics || l?.topic || '').toLowerCase();
+  return /logged (in|out)/i.test(msg) && (/via api/i.test(msg) || /192\.168\.100\.23/.test(msg) || topics.includes('account'));
+}
+
 async function buildMikrotikLogsText(): Promise<string> {
   try {
-    const r: any = await mikrotikGetLogs(30);
-    const logs = Array.isArray(r?.logs) ? r.logs : [];
-    if (!logs.length) return '📜 Sem logs MikroTik.';
-    return ['📜 <b>Logs MikroTik</b>', '', ...logs.slice(-20).map((l:any)=>`• <code>${escapeHtml(String(l.timestamp||''))}</code> [${escapeHtml(String(l.process||''))}] ${escapeHtml(String(l.message||'').slice(0,120))}`)].join('\n').slice(0,3900);
+    const r: any = await mikrotikGetLogs(60);
+    const logsRaw = Array.isArray(r?.logs) ? r.logs : [];
+    const logs = logsRaw.filter((l: any) => !isNoisyMikrotikLog(l));
+    if (!logs.length) return '📜 Sem logs MikroTik relevantes (logins da API foram filtrados).';
+    return ['📜 <b>Logs MikroTik</b> <i>(filtrados: sem logins da API)</i>', '', ...logs.slice(-20).map((l:any)=>`• <code>${escapeHtml(String(l.time || l.timestamp || '').slice(-8))}</code> [${escapeHtml(String(l.topics || l.process || ''))}] ${escapeHtml(String(l.message||'').slice(0,140))}`)].join('\n').slice(0,3900);
   } catch (e:any) { return `❌ Erro: ${escapeHtml(e?.message || e)}`; }
+}
+
+async function runMikrotikNetTool(chatId: string, kind: 'ping'|'trace', host: string, editMessageId?: number): Promise<void> {
+  if (!isValidHostInput(host)) { await sendTelegramMessage('❌ Host inválido.', { chatId, replyMarkup: mikrotikNetToolKeyboard(kind) }); return; }
+  const waiting = kind === 'ping'
+    ? `📡 <b>Ping MikroTik → ${escapeHtml(host)}</b>\n⏳ Enviando pacotes pelo roteador...`
+    : `🧭 <b>Traceroute MikroTik → ${escapeHtml(host)}</b>\n⏳ Rastreando rota pelo roteador...`;
+  const markup = mikrotikNetToolKeyboard(kind);
+  let msgId = editMessageId;
+  if (msgId) await editTelegramMessageText(chatId, msgId, waiting, { parseMode:'HTML', replyMarkup: markup });
+  else { const sent = await sendTelegramMessage(waiting, { chatId, parseMode:'HTML', replyMarkup: markup }); msgId = sent?.data?.message_id; }
+
+  try {
+    if (kind === 'ping') {
+      const r: any = await mikrotikRunPing(host, 4);
+      const rows = Array.isArray(r?.results) ? r.results : (Array.isArray(r) ? r : []);
+      const replies = rows.filter((x:any) => x && (x.time || x.avg || x['avg-rtt'] || x.host || x.seq != null));
+      const summary = rows.find((x:any)=>x && (x.sent != null || x['packet-loss'] != null || x.received != null));
+      const lines = [`${replies.length ? '📡' : '⚠️'} <b>Ping MikroTik</b> <code>${escapeHtml(host)}</code>`];
+      if (replies.length) {
+        for (const row of replies.slice(0,6)) {
+          const seq = row.seq ?? row['.id']?.replace('*','') ?? '';
+          const time = row.time ?? row['avg-rtt'] ?? row.avg ?? '-';
+          const ttl = row.ttl ?? '-';
+          const from = row.host || row.address || host;
+          const status = row.status ? ` ${escapeHtml(String(row.status))}` : '';
+          lines.push(`• seq=${escapeHtml(String(seq))} from=${escapeHtml(String(from))} ttl=${escapeHtml(String(ttl))} time=${escapeHtml(String(time))}${status}`);
+        }
+      } else {
+        lines.push('• Nenhuma resposta recebida.');
+      }
+      if (summary) {
+        const sentN = summary.sent ?? '-';
+        const recvN = summary.received ?? '-';
+        const loss = summary['packet-loss'] ?? summary.loss ?? '-';
+        const avg = summary['avg-rtt'] ?? summary.avg ?? '-';
+        lines.push('', `<b>Resumo:</b> sent=${escapeHtml(String(sentN))} recv=${escapeHtml(String(recvN))} loss=${escapeHtml(String(loss))} avg=${escapeHtml(String(avg))}`);
+      }
+      const text = lines.join('\n').slice(0,3900);
+      if (msgId) { const ed = await editTelegramMessageText(chatId, msgId, text, { parseMode:'HTML', replyMarkup: markup }); if (ed.ok) return; }
+      await sendTelegramMessage(text, { chatId, parseMode:'HTML', replyMarkup: markup });
+      return;
+    }
+
+    // trace
+    const r: any = await mikrotikTraceroute(host);
+    const rows = Array.isArray(r?.results) ? r.results : (Array.isArray(r) ? r : []);
+    const lines = [`🧭 <b>Traceroute MikroTik</b> <code>${escapeHtml(host)}</code>`];
+    if (!rows.length) lines.push('• Sem resposta/rota.');
+    for (const row of rows.slice(0,25)) {
+      const hop = row.hop ?? row['#'] ?? row.seq ?? '';
+      const addr = row.address || row.last || '*';
+      const avg = row.avg ?? row.last ?? row.time ?? '';
+      const loss = (row.loss != null && row.loss !== 0) ? ` loss=${row.loss}` : '';
+      const status = row.status ? ` ${row.status}` : '';
+      lines.push(`• ${escapeHtml(String(hop))} ${escapeHtml(String(addr))} ${escapeHtml(String(avg))}${escapeHtml(String(loss))}${escapeHtml(String(status))}`.trim());
+    }
+    const text = lines.join('\n').slice(0,3900);
+    if (msgId) { const ed = await editTelegramMessageText(chatId, msgId, text, { parseMode:'HTML', replyMarkup: markup }); if (ed.ok) return; }
+    await sendTelegramMessage(text, { chatId, parseMode:'HTML', replyMarkup: markup });
+  } catch (e:any) {
+    const text = `❌ MikroTik ${kind}: ${escapeHtml(e?.message || e)}`;
+    if (msgId) { const ed = await editTelegramMessageText(chatId, msgId, text, { parseMode:'HTML', replyMarkup: markup }); if (ed.ok) return; }
+    await sendTelegramMessage(text, { chatId, parseMode:'HTML', replyMarkup: markup });
+  }
 }
 
 async function sendMikrotikMenu(chatId: string, editMessageId?: number): Promise<void> {
@@ -1213,11 +1444,12 @@ async function handleAction(
   const st = getState(chatId);
 
   if (action === 'act:menu') {
-    st.pendingMikrotik = undefined; st.pendingNetTool = undefined; persistState();
+    clearPendingInputs(st); st.mode='menu'; persistState();
     await sendMainMenu(chatId, undefined, editMessageId);
     return {};
   }
   if (action === 'act:ia') {
+    clearPendingInputs(st);
     await sendAiIntro(chatId, editMessageId);
     return {};
   }
@@ -1261,8 +1493,87 @@ async function handleAction(
     return { toast: `Modelo: ${chosen}` };
   }
 
+  if (action === 'act:movies') {
+    clearPendingInputs(st); st.mode = 'menu'; persistState();
+    const tmdb = getTmdbConfigStatus();
+    const total = listMovies().length;
+    const watched = listMovies().filter(m=>m.status==='watched').length;
+    const text = [
+      '🎬 <b>Filmes</b>',
+      '',
+      `TMDB: ${tmdb.configured ? '✅ configurado' : '⚠️ não configurado'}`,
+      `Salvos: <b>${total}</b> (assistidos: ${watched})`,
+      '',
+      'Você pode:',
+      '• Buscar e salvar filme do TMDB',
+      '• Pedir sugestão para a IA do Google',
+      '• Ver sua lista / assistidos',
+      '',
+      'Dica: envie <code>/filme matrix</code> ou clique em "Buscar filme".',
+    ].join('\n');
+    if (editMessageId) {
+      const ed = await editTelegramMessageText(chatId, editMessageId, text, { parseMode:'HTML', replyMarkup: moviesMenuKeyboard() });
+      if (ed.ok) return {};
+    }
+    await sendTelegramMessage(text, { chatId, parseMode:'HTML', replyMarkup: moviesMenuKeyboard() });
+    return {};
+  }
+  if (action === 'movie:search') {
+    clearPendingInputs(st);
+    st.pendingMovie = 'search';
+    st.mode = 'menu';
+    persistState();
+    await sendTelegramMessage('🔎 Envie o nome do filme para buscar no TMDB.\nExemplo: <code>Interestelar</code>\n\n(ou use <code>/filme nome</code>)', { chatId, parseMode:'HTML', replyMarkup: { inline_keyboard: [[{text:'⬅️ Filmes', callback_data:'act:movies'}]] } });
+    return { toast: 'Digite o nome do filme' };
+  }
+  if (action === 'movie:recommend') {
+    clearPendingInputs(st);
+    st.pendingMovie = 'recommend';
+    st.mode = 'menu';
+    persistState();
+    await sendTelegramMessage('🤖 Diga que tipo de filme você quer (gênero, clima, parecido com...).\nExemplo: <code>um suspense tipo Ilha do Medo</code>', { chatId, parseMode:'HTML', replyMarkup: { inline_keyboard: [[{text:'⬅️ Filmes', callback_data:'act:movies'}]] } });
+    return { toast: 'Digite o que você quer assistir' };
+  }
+  if (action === 'movie:list:watchlist') {
+    await sendMoviesList(chatId, 'watchlist', editMessageId);
+    return {};
+  }
+  if (action === 'movie:list:watched') {
+    await sendMoviesList(chatId, 'watched', editMessageId);
+    return {};
+  }
+  if (action.startsWith('movie:toggle:')) {
+    const id = action.slice('movie:toggle:'.length);
+    const all = listMovies();
+    const item = all.find(m => m.id === id);
+    if (!item) return { toast: 'Filme não encontrado' };
+    const next = item.status === 'watched' ? 'watchlist' : 'watched';
+    updateMovie(id, { status: next as any });
+    await sendMoviesList(chatId, next === 'watched' ? 'watched' : 'watchlist', editMessageId);
+    return { toast: next === 'watched' ? 'Marcado como assistido' : 'Voltou para lista' };
+  }
+  if (action.startsWith('movie:save:')) {
+    const tmdbId = Number(action.slice('movie:save:'.length));
+    const cache = lastMovieSearchByChat.get(chatId);
+    const found = cache?.results?.find((r:any) => Number(r.tmdbId) === tmdbId);
+    if (!found) return { toast: 'Faça a busca novamente' };
+    const saved = createMovie({
+      tmdbId: found.tmdbId,
+      title: found.title,
+      overview: found.overview,
+      posterUrl: found.posterUrl,
+      backdropUrl: found.backdropUrl,
+      year: found.year,
+      rating: found.rating,
+      status: 'watchlist',
+      source: 'tmdb',
+    });
+    const msg = `✅ <b>${escapeHtml(saved.title)}</b> salvo na sua lista de filmes.`;
+    await sendTelegramMessage(msg, { chatId, parseMode:'HTML', replyMarkup: { inline_keyboard: [[{text:'📋 Ver lista', callback_data:'movie:list:watchlist'}],[{text:'🔎 Buscar outro', callback_data:'movie:search'}],[{text:'⬅️ Filmes', callback_data:'act:movies'}]] } });
+    return { toast: 'Filme salvo!' };
+  }
   if (action === 'act:status') {
-    const updated = await sendOrEditReport(chatId, 'act:status', buildStatusText, editMessageId, { extra:[{text:'📈 Gráfico', callback_data:'chart:all'}] });
+    const updated = await sendOrEditReport(chatId, 'act:status', () => buildStatusText().then(t=>maybeMaskSensitive(chatId,t)), editMessageId, { extra:[{text:'📈 Gráfico', callback_data:'chart:all'},{text:'🤖 IA', callback_data:'act:ia'}] });
     return updated ? {} : { toast: 'Status já está atualizado.' };
   }
   if (action === 'act:servicos') {
@@ -1278,7 +1589,7 @@ async function handleAction(
     return updated ? {} : { toast: 'Processos já estão atualizados.' };
   }
   if (action === 'act:rede') {
-    const updated = await sendOrEditReport(chatId, 'act:rede', buildNetworkText, editMessageId);
+    const updated = await sendOrEditReport(chatId, 'act:rede', () => buildNetworkText().then(t=>maybeMaskSensitive(chatId,t)), editMessageId);
     return updated ? {} : { toast: 'Rede já está atualizada.' };
   }
   if (action === 'act:disco') {
@@ -1290,8 +1601,13 @@ async function handleAction(
     return updated ? {} : { toast: 'Docker já está atualizado.' };
   }
   if (action === 'act:acesso') {
-    const updated = await sendOrEditReport(chatId, 'act:acesso', buildAccessText, editMessageId);
+    const hide = !!getState(chatId).hideSensitive;
+    const updated = await sendOrEditReport(chatId, 'act:acesso', () => buildAccessText().then(t=>maybeMaskSensitive(chatId,t)), editMessageId, { extra:[{text: hide ? '👁️ Mostrar IPs' : '🙈 Ocultar IPs', callback_data:'act:toggle_sensitive'}] });
     return updated ? {} : { toast: 'Links de acesso já estão atualizados.' };
+  }
+  if (action === 'act:toggle_sensitive') {
+    const stt = getState(chatId); stt.hideSensitive = !stt.hideSensitive; persistState();
+    return handleAction(chatId, 'act:acesso', editMessageId);
   }
   if (action === 'act:ping') {
     await sendNetToolPrompt(chatId, 'ping', editMessageId);
@@ -1334,6 +1650,7 @@ async function handleAction(
     return {};
   }
   if (action === 'act:topology') {
+    if (editMessageId) await editTelegramMessageText(chatId, editMessageId, '🗺️ <b>Topologia da Rede</b>\n⏳ Gerando mapa em tempo real...', { parseMode:'HTML' });
     await sendTopologyToTelegram(chatId, editMessageId);
     return {};
   }
@@ -1385,8 +1702,36 @@ async function handleAction(
   if (action === 'mk:logs') { const updated = await sendOrEditReport(chatId, 'mk:logs', buildMikrotikLogsText, editMessageId, mkBack); return updated ? {} : { toast:'Já atualizado' }; }
   if (action === 'mk:dnsset') { await promptMikrotikInput(chatId, 'dnsset', editMessageId); return { toast:'Envie DNS' }; }
   if (action === 'mk:makestatic') { await promptMikrotikInput(chatId, 'makestatic', editMessageId); return { toast:'Envie MAC' }; }
-  if (action === 'mk:ping') { await promptMikrotikInput(chatId, 'ping', editMessageId); return { toast:'Envie IP/host' }; }
-  if (action === 'mk:trace') { st.pendingMikrotik = 'trace' as any; st.pendingNetTool = undefined; st.mode='menu'; persistState(); const text='✍️ <b>MikroTik Traceroute</b>\nEnvie IP/host para rastrear pelo roteador.'; const markup:InlineKeyboardMarkup={inline_keyboard:[[{text:'⬅️ MikroTik',callback_data:'act:mikrotik'}]]}; if(editMessageId){const ed=await editTelegramMessageText(chatId,editMessageId,text,{parseMode:'HTML',replyMarkup:markup}); if(ed.ok) return {toast:'Envie IP/host'};} await sendTelegramMessage(text,{chatId,parseMode:'HTML',replyMarkup:markup}); return {toast:'Envie IP/host'}; }
+  if (action === 'mk:ping') {
+    clearPendingInputs(st); st.pendingMikrotik = 'ping'; st.mode='menu'; persistState();
+    const text='📡 <b>Ping (MikroTik)</b>\nEscolha um alvo ou digite o IP/host.';
+    const markup=mikrotikNetToolKeyboard('ping');
+    if (editMessageId) { const ed = await editTelegramMessageText(chatId, editMessageId, text, { parseMode:'HTML', replyMarkup: markup }); if (ed.ok) return {}; }
+    await sendTelegramMessage(text,{chatId,parseMode:'HTML',replyMarkup:markup}); return {};
+  }
+  if (action === 'mk:trace') {
+    clearPendingInputs(st); st.pendingMikrotik = 'trace'; st.mode='menu'; persistState();
+    const text='🧭 <b>Traceroute (MikroTik)</b>\nEscolha um alvo ou digite o IP/host.';
+    const markup=mikrotikNetToolKeyboard('trace');
+    if (editMessageId) { const ed = await editTelegramMessageText(chatId, editMessageId, text, { parseMode:'HTML', replyMarkup: markup }); if (ed.ok) return {}; }
+    await sendTelegramMessage(text,{chatId,parseMode:'HTML',replyMarkup:markup}); return {};
+  }
+  if (action === 'mk:prompt:ping' || action === 'mk:prompt:trace') {
+    const kind = action.endsWith('trace') ? 'trace' : 'ping';
+    clearPendingInputs(st); st.pendingMikrotik = kind as any; st.mode='menu'; persistState();
+    const text = kind==='ping' ? '✍️ <b>Ping MikroTik</b>\nEnvie o IP/host para ping pelo roteador.' : '✍️ <b>Traceroute MikroTik</b>\nEnvie o IP/host para rastrear pelo roteador.';
+    const markup = mikrotikNetToolKeyboard(kind as any);
+    if (editMessageId) { const ed = await editTelegramMessageText(chatId, editMessageId, text, { parseMode:'HTML', replyMarkup: markup }); if (ed.ok) return { toast:'Digite o IP/host' }; }
+    await sendTelegramMessage(text,{chatId,parseMode:'HTML',replyMarkup:markup}); return { toast:'Digite o IP/host' };
+  }
+  if (action.startsWith('mkping:run:') || action.startsWith('mktrace:run:')) {
+    const kind = action.startsWith('mkping:run:') ? 'ping' : 'trace';
+    const host = action.slice((kind==='ping'?'mkping:run:':'mktrace:run:').length).trim();
+    clearPendingInputs(st); persistState();
+    if (!isValidHostInput(host)) return { toast:'Host inválido' };
+    await runMikrotikNetTool(chatId, kind as any, host, editMessageId);
+    return {};
+  }
   if (action === 'mk:lookup') { await promptMikrotikInput(chatId, 'dns', editMessageId); return { toast:'Envie nome DNS' }; }
   if (action === 'mk:block') { await promptMikrotikInput(chatId, 'block', editMessageId); return { toast:'Envie MAC' }; }
   if (action === 'mk:unblock') { await promptMikrotikInput(chatId, 'unblock', editMessageId); return { toast:'Envie MAC' }; }
@@ -1439,6 +1784,19 @@ async function handleCommand(chatId: string, raw: string): Promise<void> {
   if (lower.startsWith('/ping ')) { const h=text.split(/\s+/)[1]; if(h&&isValidHostInput(h)) return runTelegramPing(chatId,h); }
   if (lower === '/trace' || lower === '/traceroute' || lower === 'traceroute' || lower === 'trace') { await sendNetToolPrompt(chatId, 'trace'); return; }
   if (lower.startsWith('/trace ') || lower.startsWith('/traceroute ')) { const h=text.split(/\s+/)[1]; if(h&&isValidHostInput(h)) return runTelegramTrace(chatId,h); }
+
+  // Atalhos de filmes funcionam mesmo fora do menu filmes
+  if (lower === '/filmes' || lower === 'filmes' || lower === '/movies' || lower === 'movies') { await handleAction(chatId, 'act:movies'); return; }
+  if (lower.startsWith('/filme ') || lower.startsWith('filme ')) {
+    const q = text.replace(/^\/?filme\s+/i, '').trim();
+    if (q) { clearPendingInputs(st); st.mode='menu'; persistState(); await handleMovieSearchInput(chatId, q); return; }
+    await handleAction(chatId, 'act:movies'); return;
+  }
+  if (lower.startsWith('/recomendar ') || lower === '/recomendar' || lower.startsWith('recomendar filme')) {
+    const q = text.replace(/^\/?recomendar(\s+filme)?\s*/i, '').trim();
+    clearPendingInputs(st); st.mode='menu'; persistState();
+    await handleMovieRecommendInput(chatId, q || 'me recomende bons filmes para assistir'); return;
+  }
 
   if (st.mode === 'ai') {
     if (
@@ -1514,14 +1872,46 @@ async function handleCommand(chatId: string, raw: string): Promise<void> {
     await handleAction(chatId, 'act:topology');
     return;
   }
-  if (lower === '/camera' || lower === 'camera' || lower === 'câmera' || lower === 'foto camera' || lower === 'foto câmera') {
+  if (lower === '/camera' || lower === '/cameras' || lower === 'camera' || lower === 'cameras' || lower === 'câmera' || lower === 'câmeras' || lower === 'foto camera' || lower === 'foto câmera') {
     await handleAction(chatId, 'act:camera');
     return;
   }
   if (lower === '/mikrotik' || lower === 'mikrotik' || lower === 'mikrotik status') { await handleAction(chatId, 'act:mikrotik'); return; }
+  if (lower === '/alertas' || lower === 'alertas') {
+    await sendTelegramMessage('🔔 <b>Alertas automáticos</b>\n\nAtivos quando o bot está configurado:\n• Câmera ficou <b>offline</b> / voltou <b>online</b>\n• MikroTik ficou <b>offline/sem conexão</b> / voltou <b>online</b>\n\nVerificação automática a cada ~90s (após inicialização).', { chatId, parseMode: 'HTML', replyMarkup: mainMenuKeyboard() });
+    return;
+  }
+
+  // Filmes (comandos rápidos)
+  if (lower === '/filmes' || lower === 'filmes' || lower === '/movies' || lower === 'movies') {
+    await handleAction(chatId, 'act:movies');
+    return;
+  }
+  if (lower.startsWith('/filme ' ) || lower.startsWith('filme ')) {
+    const q = text.replace(/^\/?filme\s+/i, '').trim();
+    if (!q) { await handleAction(chatId, 'act:movies'); return; }
+    clearPendingInputs(st); st.mode='menu'; persistState();
+    await handleMovieSearchInput(chatId, q);
+    return;
+  }
+  if (lower.startsWith('/recomendar ' ) || lower.startsWith('recomendar filme')) {
+    const q = text.replace(/^\/?recomendar(\s+filme)?\s*/i, '').trim();
+    clearPendingInputs(st); st.mode='menu'; persistState();
+    await handleMovieRecommendInput(chatId, q || 'me recomende bons filmes');
+    return;
+  }
 
   // Intenções rápidas no modo menu (evita ecoar mensagem sem ação)
 
+
+  // Fluxo pendente de filmes
+  if (st.pendingMovie) {
+    const kind = st.pendingMovie;
+    st.pendingMovie = undefined;
+    persistState();
+    if (kind === 'search') { await handleMovieSearchInput(chatId, text.trim()); return; }
+    if (kind === 'recommend') { await handleMovieRecommendInput(chatId, text.trim()); return; }
+  }
 
   // Se usuário escolheu digitar IP/host para ping/trace
   if (st.pendingNetTool) {
@@ -1544,23 +1934,10 @@ async function handleCommand(chatId: string, raw: string): Promise<void> {
     persistState();
     const arg = text.trim().split(/\s+/)[0];
     try {
-      if (kind === 'ping') {
-        if (!isValidHostInput(arg)) { await sendTelegramMessage('❌ IP/host inválido.', { chatId, replyMarkup: mikrotikMenuKeyboard() }); return; }
-        await sendTelegramMessage(`📡 Ping MikroTik → <code>${escapeHtml(arg)}</code>...`, { chatId, parseMode:'HTML' });
-        const r: any = await mikrotikRunPing(arg);
-        const rows = Array.isArray(r) ? r : [r];
-        const lines = [`📡 <b>Ping MikroTik</b> <code>${escapeHtml(arg)}</code>`];
-        for (const row of rows.slice(0,5)) lines.push(`• seq=${escapeHtml(String(row.seq??''))} time=${escapeHtml(String(row.time??row['time']??'-'))} ttl=${escapeHtml(String(row.ttl??'-'))} ${row.status?escapeHtml(String(row.status)):''}`);
-        await sendTelegramMessage(lines.join('\n').slice(0,3900), { chatId, parseMode:'HTML', replyMarkup: mikrotikMenuKeyboard() }); return;
-      }
-      if (kind === 'trace') {
-        if (!isValidHostInput(arg)) { await sendTelegramMessage('❌ IP/host inválido.', { chatId, replyMarkup: mikrotikMenuKeyboard() }); return; }
-        await sendTelegramMessage(`🧭 Traceroute MikroTik → <code>${escapeHtml(arg)}</code>...`, { chatId, parseMode:'HTML' });
-        const r: any = await mikrotikTraceroute(arg);
-        const rows = Array.isArray(r) ? r : [r];
-        const lines = [`🧭 <b>Traceroute MikroTik</b> <code>${escapeHtml(arg)}</code>`];
-        for (const row of rows.slice(0,20)) lines.push(`• ${escapeHtml(String(row['#']??row.seq??''))} ${escapeHtml(String(row.address??row.last??'*'))} ${escapeHtml(String(row.time??''))}`);
-        await sendTelegramMessage(lines.join('\n').slice(0,3900), { chatId, parseMode:'HTML', replyMarkup: mikrotikMenuKeyboard() }); return;
+      if (kind === 'ping' || kind === 'trace') {
+        if (!isValidHostInput(arg)) { await sendTelegramMessage('❌ IP/host inválido.', { chatId, replyMarkup: mikrotikNetToolKeyboard(kind) }); return; }
+        await runMikrotikNetTool(chatId, kind, arg);
+        return;
       }
       if (kind === 'dns') {
         if (!isValidHostInput(arg)) { await sendTelegramMessage('❌ Nome inválido.', { chatId, replyMarkup: mikrotikMenuKeyboard() }); return; }
@@ -1696,9 +2073,157 @@ async function pollOnce(): Promise<void> {
   } catch {}
 }
 
+type MonitorState = {
+  initialized: boolean;
+  cameras: Record<string, { online: boolean; name: string; ip: string }>;
+  mikrotikOnline: boolean | null;
+  mikrotikFailCount: number;
+  mikrotikOkCount: number;
+  mikrotikDownSince: number | null;
+  mikrotikLastError: string;
+  mikrotikOfflineNotified: boolean;
+  mikrotikLastAlertAt: number;
+};
+
+const monitorState: MonitorState = {
+  initialized: false,
+  cameras: {},
+  mikrotikOnline: null,
+  mikrotikFailCount: 0,
+  mikrotikOkCount: 0,
+  mikrotikDownSince: null,
+  mikrotikLastError: '',
+  mikrotikOfflineNotified: false,
+  mikrotikLastAlertAt: 0,
+};
+
+// Histerese: evita alertas em oscilações curtas do roteador.
+const MIKROTIK_FAIL_THRESHOLD = 3; // 3 checagens consecutivas (~3–4,5 min)
+const MIKROTIK_RECOVERY_THRESHOLD = 2; // 2 checagens OK consecutivas
+const MIKROTIK_ALERT_COOLDOWN_MS = 15 * 60 * 1000; // intervalo mínimo entre novos ciclos de alerta
+
+function formatAlertDuration(ms: number): string {
+  const totalSec = Math.max(0, Math.round(ms / 1000));
+  const h = Math.floor(totalSec / 3600);
+  const m = Math.floor((totalSec % 3600) / 60);
+  const s = totalSec % 60;
+  if (h > 0) return `${h}h ${m}min`;
+  if (m > 0) return `${m}min`;
+  return `${s}s`;
+}
+
+async function sendMonitorAlert(text: string): Promise<boolean> {
+  const cfg = getTelegramConfig();
+  if (!cfg.enabled || !cfg.botToken || !cfg.chatId) return false;
+  try {
+    const res = await sendTelegramMessage(text, { chatId: String(cfg.chatId), parseMode: 'HTML', disableNotification: false });
+    if (!res?.ok) console.warn('[telegramBot] alert send failed:', res?.error || 'erro desconhecido');
+    return !!res?.ok;
+  } catch (e: any) {
+    console.warn('[telegramBot] alert send error:', e?.message || e);
+    return false;
+  }
+}
+
+async function checkInfraAlerts() {
+  const cfg = getTelegramConfig();
+  if (!cfg.enabled || !cfg.botToken || !cfg.chatId) return;
+
+  // Cameras
+  try {
+    const st = await getCameraStatus();
+    const cams = Array.isArray((st as any)?.cameras) ? (st as any).cameras : [];
+    const seen = new Set<string>();
+    for (const cam of cams) {
+      const id = String(cam?.id || cam?.ip || cam?.name || '');
+      if (!id) continue;
+      seen.add(id);
+      const online = !!cam?.online;
+      const name = String(cam?.name || id);
+      const ip = String(cam?.ip || '');
+      const prev = monitorState.cameras[id];
+      if (monitorState.initialized && prev && prev.online !== online) {
+        if (!online) {
+          await sendMonitorAlert(`🔴 <b>Câmera offline</b>\n<b>${escapeHtml(name)}</b>${ip ? `\nIP: <code>${escapeHtml(ip)}</code>` : ''}\n${cam?.error ? `Erro: <code>${escapeHtml(cam.error)}</code>` : 'Sem resposta/stream ativo.'}`);
+        } else {
+          await sendMonitorAlert(`🟢 <b>Câmera voltou online</b>\n<b>${escapeHtml(name)}</b>${ip ? `\nIP: <code>${escapeHtml(ip)}</code>` : ''}`);
+        }
+      }
+      monitorState.cameras[id] = { online, name, ip };
+    }
+    // remove cameras that no longer exist
+    for (const id of Object.keys(monitorState.cameras)) {
+      if (!seen.has(id)) delete monitorState.cameras[id];
+    }
+  } catch (e: any) {
+    // don't spam on transient checker errors
+  }
+
+  // MikroTik
+  try {
+    await mikrotikGetStatus();
+    monitorState.mikrotikFailCount = 0;
+    monitorState.mikrotikLastError = '';
+    if (monitorState.mikrotikOnline === null) {
+      monitorState.mikrotikOnline = true;
+      monitorState.mikrotikOkCount = 0;
+    } else if (monitorState.mikrotikOnline === false) {
+      monitorState.mikrotikOkCount += 1;
+      if (monitorState.mikrotikOkCount >= MIKROTIK_RECOVERY_THRESHOLD) {
+        let canReset = true;
+        if (monitorState.mikrotikOfflineNotified) {
+          const downSince = monitorState.mikrotikDownSince;
+          const duration = downSince ? formatAlertDuration(Date.now() - downSince) : '';
+          canReset = await sendMonitorAlert(`🟢 <b>MikroTik voltou online</b>\nConexão com o roteador restabelecida${duration ? ` após <b>${escapeHtml(duration)}</b>` : ''}.`);
+          if (canReset) monitorState.mikrotikLastAlertAt = Date.now();
+        }
+        if (canReset) {
+          monitorState.mikrotikOnline = true;
+          monitorState.mikrotikOkCount = 0;
+          monitorState.mikrotikDownSince = null;
+          monitorState.mikrotikOfflineNotified = false;
+        }
+      }
+    } else {
+      monitorState.mikrotikOkCount = 0;
+    }
+  } catch (e: any) {
+    const now = Date.now();
+    monitorState.mikrotikOkCount = 0;
+    monitorState.mikrotikFailCount += 1;
+    monitorState.mikrotikLastError = String(e?.message || e);
+    if (monitorState.mikrotikDownSince == null) monitorState.mikrotikDownSince = now;
+    if (monitorState.mikrotikOnline !== false && monitorState.mikrotikFailCount >= MIKROTIK_FAIL_THRESHOLD) {
+      monitorState.mikrotikOnline = false;
+    }
+    if (monitorState.mikrotikOnline === false && !monitorState.mikrotikOfflineNotified && monitorState.mikrotikFailCount >= MIKROTIK_FAIL_THRESHOLD) {
+      if (now - monitorState.mikrotikLastAlertAt >= MIKROTIK_ALERT_COOLDOWN_MS) {
+        const since = monitorState.mikrotikDownSince;
+        const sinceText = since ? new Date(since).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit' }) : '';
+        const sent = await sendMonitorAlert(`🔴 <b>MikroTik offline/sem conexão</b>\nSem resposta do roteador${sinceText ? ` desde <b>${escapeHtml(sinceText)}</b>` : ''}.\nErro: <code>${escapeHtml(monitorState.mikrotikLastError)}</code>`);
+        if (sent) {
+          monitorState.mikrotikOfflineNotified = true;
+          monitorState.mikrotikLastAlertAt = now;
+        }
+      }
+    }
+  }
+
+  monitorState.initialized = true;
+}
+
+function startInfraMonitor() {
+  // initial delayed check to record baseline without spamming boot
+  setTimeout(() => {
+    checkInfraAlerts().catch(() => {});
+    setInterval(() => { checkInfraAlerts().catch(() => {}); }, 90_000);
+  }, 20_000);
+}
+
 export function startTelegramBotPolling() {
   if (loopStarted) return;
   loopStarted = true;
+  startInfraMonitor();
   (async () => {
     while (true) {
       try {

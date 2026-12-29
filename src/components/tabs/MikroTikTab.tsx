@@ -299,6 +299,8 @@ export const MikroTikTab: React.FC = () => {
   const [topoPos, setTopoPos] = useState<Record<string,{x:number;y:number}>>(()=>{ try { return JSON.parse(localStorage.getItem('mikrotik_topo_pos')||'{}'); } catch { return {}; } });
   const [iconBusy, setIconBusy] = useState<string|null>(null);
   const [mkView, setMkView] = useState<'dashboard'|'webui'>(() => (localStorage.getItem('mikrotik_view') as any) || 'dashboard');
+  const mkViewRef = useRef(mkView);
+  useEffect(()=>{ mkViewRef.current = mkView; },[mkView]);
   const [pendingConfirm, setPendingConfirm] = useState<{ title: string; detail: string; action: () => Promise<void> } | null>(null);
   const setDeviceIcon = async (mac:string, icon:string) => {
     setIconBusy(mac+icon);
@@ -410,9 +412,28 @@ export const MikroTikTab: React.FC = () => {
     try { const res = await fetch('/api/mikrotik/bandwidth', { headers: getAuthHeaders() }); const j = await res.json().catch(()=>null); if (res.ok && j?.ok !== false) setBandwidth(j); }
     catch {}
   }, []);
-  useEffect(()=>{ refresh(); const id=setInterval(refresh,3000); return ()=>clearInterval(id); },[refresh]);
+  useEffect(()=>{
+    let id:any=null;
+    const start=()=>{ if(!id) id=setInterval(()=>{ if(!document.hidden && mkViewRef.current==='dashboard') refresh(); },3000); };
+    const stop=()=>{ if(id){ clearInterval(id); id=null; } };
+    const onVis=()=>{ if(document.hidden || mkViewRef.current!=='dashboard') stop(); else { refresh(); start(); } };
+    if (mkViewRef.current==='dashboard') refresh();
+    start(); document.addEventListener('visibilitychange', onVis);
+    return ()=>{ stop(); document.removeEventListener('visibilitychange', onVis); };
+  },[refresh]);
   useEffect(()=>{ loadDnsSettings(); },[loadDnsSettings]);
-  useEffect(()=>{ loadBandwidth(); const id=setInterval(loadBandwidth,5000); return ()=>clearInterval(id); },[loadBandwidth]);
+  useEffect(()=>{
+    let id:any=null;
+    const start=()=>{ if(!id) id=setInterval(()=>{ if(!document.hidden && mkViewRef.current==='dashboard') loadBandwidth(); },5000); };
+    const stop=()=>{ if(id){ clearInterval(id); id=null; } };
+    const onVis=()=>{ if(document.hidden || mkViewRef.current!=='dashboard') stop(); else { loadBandwidth(); start(); } };
+    if (mkViewRef.current==='dashboard') loadBandwidth();
+    start(); document.addEventListener('visibilitychange', onVis);
+    return ()=>{ stop(); document.removeEventListener('visibilitychange', onVis); };
+  },[loadBandwidth]);
+  useEffect(()=>{
+    if (mkView === 'dashboard') { refresh(); loadBandwidth(); }
+  },[mkView, refresh, loadBandwidth]);
 
   const r=data?.resource||{}; const devices=data?.devices||[]; const events=data?.events||[]; const wifi=data?.wifi||[]; const leases=data?.leases||[]; const interfaces=data?.interfaces||[]; const firewall=data?.firewall||[]; const routes=data?.routes||[]; const nat=data?.nat||[];
   const memUsed=(Number(r['total-memory']||0)-Number(r['free-memory']||0)); const memPct=r['total-memory']?Math.round((memUsed/Number(r['total-memory']))*100):0;

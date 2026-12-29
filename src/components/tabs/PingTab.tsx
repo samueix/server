@@ -347,14 +347,14 @@ export const PingTab: React.FC = () => {
   }, [fallbackTrace]);
 
   useEffect(() => {
-    loadPing(false);
-    const interval = setInterval(() => {
-      if (!document.hidden) loadPing(false);
-    }, 5000);
-    const handleVisibility = () => { if (!document.hidden) loadPing(false); };
+    let interval: any = null;
+    const start = () => { if (!interval) interval = setInterval(() => { if (!document.hidden) loadPing(false); }, 5000); };
+    const stop = () => { if (interval) { clearInterval(interval); interval = null; } };
+    const handleVisibility = () => { if (document.hidden) stop(); else { loadPing(false); start(); } };
+    loadPing(false); start();
     document.addEventListener('visibilitychange', handleVisibility);
     return () => {
-      clearInterval(interval);
+      stop();
       document.removeEventListener('visibilitychange', handleVisibility);
       if (abortControllerRef.current) abortControllerRef.current.abort();
       if (traceAbortRef.current) traceAbortRef.current.abort();

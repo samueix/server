@@ -12,7 +12,6 @@ interface Props {
 const TAB_LABELS: Record<NavigationTab, string> = {
   overview: 'Visão geral',
   monitoring: 'Monitoramento',
-  opencode: 'Lux e Opencode',
   cameras: 'Câmeras',
   mikrotik: 'MikroTik',
   files: 'Arquivos',
@@ -28,12 +27,13 @@ const TAB_LABELS: Record<NavigationTab, string> = {
   commands: 'Terminal & Shell',
   system: 'Sistema',
   documentation: 'Documentação',
+  bills: 'Contas a Pagar',
+  movies: 'Filmes',
 };
 
 const NAVIGABLE_TABS: Array<{ id: NavigationTab; label: string }> = (
   Object.entries(TAB_LABELS) as Array<[NavigationTab, string]>
 )
-  .filter(([id]) => id !== 'opencode')
   .map(([id, label]) => ({ id, label }));
 
 function extractMentionedTabs(text: string, currentTab: NavigationTab) {
@@ -194,9 +194,9 @@ export const FloatingAiChat: React.FC<Props> = ({ activeTab, onNavigate }) => {
 
       <button
         onClick={() => setOpen(v => !v)}
-        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-6 z-[70] w-14 h-14 rounded-full bg-[#1E2128]/90 backdrop-blur-md text-white border border-white/[0.2] shadow-[0_14px_34px_rgba(0,0,0,0.55),inset_0_1px_0_rgba(255,255,255,0.26)] hover:bg-white/[0.2] glass-press flex items-center justify-center cursor-pointer"
+        className="fixed bottom-[max(1rem,env(safe-area-inset-bottom))] right-4 sm:right-5 z-[70] w-12 h-12 rounded-full bg-[#1E2128]/85 backdrop-blur-md text-white/90 border border-white/[0.16] shadow-[0_10px_28px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.2)] hover:bg-white/[0.18] glass-press flex items-center justify-center cursor-pointer"
+        title={open ? 'Fechar IA' : 'Abrir IA do painel'}
         aria-label={open ? 'Fechar IA' : 'Abrir IA do painel'}
-        title="IA do painel"
       >
         {open ? <X className="w-6 h-6" /> : <Bot className="w-6 h-6" />}
       </button>

@@ -161,24 +161,19 @@ export const LogsTab: React.FC = () => {
   useEffect(() => {
     if (!isStreaming) return;
 
-    const timer = setInterval(() => {
-      if (!document.hidden) {
-        loadLogs();
-      }
-    }, streamInterval);
-
+    let timer: any = null;
+    const start = () => { if (!timer) timer = setInterval(() => { if (!document.hidden) loadLogs(); }, streamInterval); };
+    const stop = () => { if (timer) { clearInterval(timer); timer = null; } };
     const handleVisibility = () => {
-      if (!document.hidden) {
-        loadLogs();
-      } else if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
-      }
+      if (!document.hidden) { loadLogs(); start(); }
+      else { stop(); if (abortControllerRef.current) abortControllerRef.current.abort(); }
     };
 
+    start();
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      clearInterval(timer);
+      stop();
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [isStreaming, streamInterval, loadLogs]);

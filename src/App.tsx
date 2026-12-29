@@ -24,10 +24,11 @@ const N8nTab = React.lazy(() => import('./components/tabs/N8nTab').then(m => ({ 
 const FilesTab = React.lazy(() => import('./components/tabs/FilesTab').then(m => ({ default: m.FilesTab })));
 const SecurityTab = React.lazy(() => import('./components/tabs/SecurityTab').then(m => ({ default: m.SecurityTab })));
 const CredentialsTab = React.lazy(() => import('./components/tabs/CredentialsTab').then(m => ({ default: m.CredentialsTab })));
-const OpencodeTab = React.lazy(() => import('./components/tabs/OpencodeTab').then(m => ({ default: m.OpencodeTab })));
 
 const CamerasTab = React.lazy(() => import('./components/tabs/CamerasTab').then(m => ({ default: m.CamerasTab })));
 const MikroTikTab = React.lazy(() => import('./components/tabs/MikroTikTab').then(m => ({ default: m.MikroTikTab })));
+const BillsTab = React.lazy(() => import('./components/tabs/BillsTab').then(m => ({ default: m.BillsTab })));
+const MoviesTab = React.lazy(() => import('./components/tabs/MoviesTab').then(m => ({ default: m.MoviesTab })));
 
 import { LoginScreen } from './components/LoginScreen';
 import { LogoutModal } from './components/LogoutModal';
@@ -102,7 +103,6 @@ const TabLoadingFallback: React.FC = () => (
 const TAB_PATHS: Record<NavigationTab, string> = {
   overview: '/visao-geral',
   monitoring: '/monitoramento',
-  opencode: '/opencode',
   cameras: '/cameras',
   mikrotik: '/mikrotik',
   files: '/arquivos',
@@ -118,6 +118,8 @@ const TAB_PATHS: Record<NavigationTab, string> = {
   commands: '/terminal',
   system: '/sistema',
   documentation: '/documentacao',
+  bills: '/contas',
+  movies: '/filmes',
 };
 const PATH_TO_TAB: Record<string, NavigationTab> = Object.entries(TAB_PATHS).reduce((acc, [k,v]) => { acc[v]=k as NavigationTab; return acc; }, {} as Record<string,NavigationTab>);
 function tabFromPath(pathname: string): NavigationTab | null {
@@ -695,7 +697,7 @@ export default function App() {
 
   return (
     <SecurityVaultProvider>
-      <div className="min-h-screen bg-transparent text-[#F3F4F6] flex flex-col font-sans select-text relative overflow-x-hidden">
+      <div className="h-screen bg-transparent text-[#F3F4F6] flex flex-col font-sans select-text relative overflow-hidden">
 
       {/* Top Header spans full screen width */}
       <Header
@@ -718,7 +720,7 @@ export default function App() {
       />
 
       {/* Main Layout Area: Sidebar (Left) + Content (Right) */}
-      <div className="flex-1 flex min-w-0">
+      <div className="flex-1 flex min-w-0 min-h-0 overflow-hidden">
         <Sidebar
           currentTab={activeTab}
           onSelectTab={(tab) => {
@@ -737,8 +739,8 @@ export default function App() {
         />
 
         {/* Main Content Area */}
-        <div className="flex-1 flex flex-col min-w-0">
-          <main className="flex-1 w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-5 space-y-3 sm:space-y-4">
+        <div className="flex-1 flex flex-col min-w-0 min-h-0 overflow-hidden">
+          <main className="flex-1 min-h-0 overflow-y-auto w-full max-w-7xl mx-auto px-3 sm:px-4 lg:px-6 py-3 sm:py-5 space-y-3 sm:space-y-4 pb-28">
             {/* System Resource Alerts Banner (CPU, RAM, Temp) */}
             <AlertBanner
               alerts={activeAlerts}
@@ -757,7 +759,9 @@ export default function App() {
              activeTab !== 'n8n' &&
              activeTab !== 'cameras' &&
              activeTab !== 'commands' && 
-             activeTab !== 'documentation' && (
+             activeTab !== 'documentation' &&
+             activeTab !== 'bills' &&
+             activeTab !== 'movies' && (
               <OfflineBanner
                 serverIp={serverIp}
                 apiUrl="/api/system"
@@ -817,15 +821,6 @@ export default function App() {
                 </TabErrorBoundary>
               </Suspense>
             )}
-
-            {activeTab === 'opencode' && (
-              <Suspense fallback={<TabLoadingFallback />}>
-                <TabErrorBoundary tabName="Lux e Opencode">
-                  <OpencodeTab />
-                </TabErrorBoundary>
-              </Suspense>
-            )}
-
 
 
             {activeTab === 'cameras' && (
@@ -943,6 +938,22 @@ export default function App() {
                     isConnected={connectionStatus === 'connected'}
                     onOpenCodeViewer={() => setIsCodeViewerOpen(true)}
                   />
+                </TabErrorBoundary>
+              </Suspense>
+            )}
+
+            {activeTab === 'bills' && (
+              <Suspense fallback={<TabLoadingFallback />}>
+                <TabErrorBoundary tabName="Contas a Pagar">
+                  <BillsTab />
+                </TabErrorBoundary>
+              </Suspense>
+            )}
+
+            {activeTab === 'movies' && (
+              <Suspense fallback={<TabLoadingFallback />}>
+                <TabErrorBoundary tabName="Filmes">
+                  <MoviesTab />
                 </TabErrorBoundary>
               </Suspense>
             )}

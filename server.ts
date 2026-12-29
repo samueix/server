@@ -82,6 +82,8 @@ import {
   toggleN8nWorkflow as toggleN8nWorkflowFallback 
 } from './server/n8nClient.js';
 import { getSystemLogs as getSystemLogsFallback } from './server/logsMonitor.js';
+import { listBillsForMonth, createBill, updateBill, deleteBill, getFinanceSettings, saveFinanceSettings, getBillsHistory } from './server/billsStore.js';
+import { listMovies, createMovie, updateMovie, deleteMovie, searchMoviesTmdb, getTmdbConfigStatus } from './server/moviesStore.js';
 import { 
   getFullSystemSnapshot, 
   getCpuInfo, 
@@ -518,6 +520,14 @@ export function createApp() {
   const MIKROTIK_WEBUI_TARGET = () => `http://${process.env.MIKROTIK_HOST || '192.168.100.20'}`;
   const mkWebUiTokens = new Map<string, number>();
   const mkWebUiCookie = 'sp_mk_webui';
+  const mkWebUiClean = () => {
+    const now = Date.now();
+    for (const [k, exp] of mkWebUiTokens) if (exp <= now) mkWebUiTokens.delete(k);
+    if (mkWebUiTokens.size > 200) {
+      const oldest = [...mkWebUiTokens.entries()].sort((a,b)=>a[1]-b[1]).slice(0, mkWebUiTokens.size - 100);
+      for (const [k] of oldest) mkWebUiTokens.delete(k);
+    }
+  };
   const mkWebUiTokenOk = (req: express.Request) => {
     const raw = String(req.headers.cookie || '');
     const m = raw.match(/(?:^|;\s*)sp_mk_webui=([^;]+)/);
@@ -525,6 +535,7 @@ export function createApp() {
     const exp = mkWebUiTokens.get(tok);
     if (!tok || !exp) return false;
     if (Date.now() > exp) { mkWebUiTokens.delete(tok); return false; }
+    mkWebUiClean();
     return true;
   };
   app.use('/api/mikrotik/webui', async (req, res) => {
@@ -538,6 +549,7 @@ export function createApp() {
         if (authed) {
           const tok = crypto.randomBytes(24).toString('hex');
           mkWebUiTokens.set(tok, Date.now() + 30 * 60 * 1000);
+          mkWebUiClean();
           res.setHeader('Set-Cookie', `${mkWebUiCookie}=${encodeURIComponent(tok)}; Path=/api/mikrotik/webui; HttpOnly; SameSite=Lax; Max-Age=1800`);
           const url = new URL(req.originalUrl, 'http://local');
           url.searchParams.delete('auth');
@@ -1516,6 +1528,87 @@ export function createApp() {
     } catch (err: any) {
       return res.status(500).json({ success: false, message: err?.message || 'Falha ao conectar Wi-Fi' });
     }
+  });
+
+  // Contas a pagar (persistência local em data/bills.json)
+  app.get('/api/bills', requireUserOrAdminAuth, (req, res) => {
+    try {
+      const month = typeof req.query.month === 'string' ? req.query.month : undefined;
+      const format = String(req.query.format || '');
+      const data = listBillsForMonth(month);
+      if (format === 'full' || req.query.summary === '1') return res.json(data);
+      return res.json(data.items); // compat
+    }
+    catch (err: any) { return res.status(500).json({ error: err?.message || 'Falha ao listar contas' }); }
+  });
+  app.get('/api/bills/history', requireUserOrAdminAuth, (req, res) => {
+    try {
+      const months = Math.max(1, Math.min(24, Number(req.query.months) || 6));
+      return res.json({ items: getBillsHistory(months) });
+    } catch (err: any) { return res.status(500).json({ error: err?.message || 'Falha ao carregar histórico' }); }
+  });
+  app.get('/api/bills/settings', requireUserOrAdminAuth, (_req, res) => {
+    try { return res.json(getFinanceSettings()); }
+    catch (err: any) { return res.status(500).json({ error: err?.message || 'Falha ao carregar configurações' }); }
+  });
+  app.put('/api/bills/settings', requireAdminAuth, (req, res) => {
+    try { return res.json(saveFinanceSettings(req.body || {})); }
+    catch (err: any) { return res.status(400).json({ error: err?.message || 'Falha ao salvar configurações' }); }
+  });
+  app.post('/api/bills', requireAdminAuth, (req, res) => {
+    try { const item = createBill(req.body || {}); return res.status(201).json(item); }
+    catch (err: any) { return res.status(400).json({ error: err?.message || 'Falha ao criar conta' }); }
+  });
+  app.patch('/api/bills/:id', requireAdminAuth, (req, res) => {
+    try {
+      const item = updateBill(String(req.params.id), req.body || {});
+      if (!item) return res.status(404).json({ error: 'Conta não encontrada' });
+      return res.json(item);
+    } catch (err: any) { return res.status(400).json({ error: err?.message || 'Falha ao atualizar conta' }); }
+  });
+  app.delete('/api/bills/:id', requireAdminAuth, (req, res) => {
+    try {
+      const deleteTemplate = String(req.query.deleteTemplate || 'true') !== 'false';
+      const ok = deleteBill(String(req.params.id), { deleteTemplate });
+      if (!ok) return res.status(404).json({ error: 'Conta não encontrada' });
+      return res.json({ ok: true });
+    } catch (err: any) { return res.status(400).json({ error: err?.message || 'Falha ao remover conta' }); }
+  });
+
+  // Filmes / Watchlist (TMDB + persistência local em data/movies.json)
+  app.get('/api/movies/config', requireUserOrAdminAuth, (_req, res) => {
+    return res.json(getTmdbConfigStatus());
+  });
+  app.get('/api/movies/search', requireUserOrAdminAuth, async (req, res) => {
+    try {
+      const q = String(req.query.q || '').trim();
+      const result = await searchMoviesTmdb(q);
+      return res.json(result);
+    } catch (err: any) {
+      return res.status(500).json({ results: [], error: err?.message || 'Falha ao buscar filmes' });
+    }
+  });
+  app.get('/api/movies', requireUserOrAdminAuth, (_req, res) => {
+    try { return res.json(listMovies()); }
+    catch (err: any) { return res.status(500).json({ error: err?.message || 'Falha ao listar filmes' }); }
+  });
+  app.post('/api/movies', requireUserOrAdminAuth, (req, res) => {
+    try { const item = createMovie(req.body || {}); return res.status(201).json(item); }
+    catch (err: any) { return res.status(400).json({ error: err?.message || 'Falha ao salvar filme' }); }
+  });
+  app.patch('/api/movies/:id', requireUserOrAdminAuth, (req, res) => {
+    try {
+      const item = updateMovie(String(req.params.id), req.body || {});
+      if (!item) return res.status(404).json({ error: 'Filme não encontrado' });
+      return res.json(item);
+    } catch (err: any) { return res.status(400).json({ error: err?.message || 'Falha ao atualizar filme' }); }
+  });
+  app.delete('/api/movies/:id', requireUserOrAdminAuth, (req, res) => {
+    try {
+      const ok = deleteMovie(String(req.params.id));
+      if (!ok) return res.status(404).json({ error: 'Filme não encontrado' });
+      return res.json({ ok: true });
+    } catch (err: any) { return res.status(400).json({ error: err?.message || 'Falha ao remover filme' }); }
   });
 
   // Rotas nativas do n8n Workflow Automation
@@ -2697,6 +2790,21 @@ export function createApp() {
   // Serviço externo independente para identificação de fabricante OUI
   // -------------------------------------------------------------
   const macCache = new Map<string, { vendor: string | null; isRandomized: boolean; timestamp: number }>();
+  const macCacheSet = (oui: string, value: { vendor: string | null; isRandomized: boolean; timestamp: number }) => {
+    macCache.set(oui, value);
+    if (macCache.size > 2000) {
+      const now = Date.now();
+      for (const [k, v] of macCache) {
+        if (now - v.timestamp > 24 * 3600 * 1000) macCache.delete(k);
+        if (macCache.size <= 1500) break;
+      }
+      while (macCache.size > 1500) {
+        const first = macCache.keys().next().value;
+        if (!first) break;
+        macCache.delete(first);
+      }
+    }
+  };
   let lastMacVendorRequestTime = 0;
 
   // Dicionário offline para respostas ultra rápidas e alta disponibilidade
@@ -2784,7 +2892,7 @@ export function createApp() {
       // Verifica Fallback OUI
       if (KNOWN_OUI_FALLBACK[oui]) {
         const vendor = KNOWN_OUI_FALLBACK[oui];
-        macCache.set(oui, { vendor, isRandomized, timestamp: Date.now() });
+        macCacheSet(oui, { vendor, isRandomized, timestamp: Date.now() });
         return res.json({
           success: true,
           found: true,
@@ -2821,7 +2929,7 @@ export function createApp() {
         if (!vendorName) {
           throw new Error('Resposta vazia da API macvendors.com');
         }
-        macCache.set(oui, { vendor: vendorName, isRandomized, timestamp: Date.now() });
+        macCacheSet(oui, { vendor: vendorName, isRandomized, timestamp: Date.now() });
         return res.json({
           success: true,
           found: true,
@@ -2837,7 +2945,7 @@ export function createApp() {
 
       if (response.status === 404) {
         const errText = (await response.text().catch(() => '')).trim();
-        macCache.set(oui, { vendor: null, isRandomized, timestamp: Date.now() });
+        macCacheSet(oui, { vendor: null, isRandomized, timestamp: Date.now() });
         return res.status(404).json({
           success: false,
           found: false,
@@ -2864,11 +2972,23 @@ export function createApp() {
       }
 
       const detail = (await response.text().catch(() => '')).trim();
-      throw new Error(`Resposta da API externa: HTTP ${response.status}${detail ? ` - ${detail}` : ''}`);
-    } catch (err: any) {
-      return res.status(500).json({
+      return res.status(502).json({
         success: false,
-        error: `Falha ao consultar API externa de MAC: ${err.message || 'Servidor inacessível'}`
+        found: false,
+        mac: formattedFullMac,
+        oui: formattedOui,
+        error: `Fabricante indisponível no momento (upstream HTTP ${response.status})`,
+        detail: detail || undefined,
+        is_randomized: isRandomized,
+        provider: 'api.macvendors.com'
+      });
+    } catch (err: any) {
+      const msg = err?.name === 'TimeoutError' || /timeout|aborted/i.test(String(err?.message||''))
+        ? 'Tempo esgotado ao consultar fabricante (API externa).'
+        : `Falha ao consultar fabricante: ${err?.message || 'erro desconhecido'}`;
+      return res.status(502).json({
+        success: false,
+        error: msg
       });
     }
   });

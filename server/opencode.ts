@@ -196,7 +196,8 @@ export async function listOpencodeModels(): Promise<string[]> {
       env: buildChildEnv(),
       timeoutMs: 15000,
       uid: isRoot ? 1000 : undefined,
-      gid: isRoot ? 1000 : undefined
+      gid: isRoot ? 1000 : undefined,
+      cwd: OPENCODE_DIR
     });
 
     const raw = (collected.stdout || '') + '\n' + (collected.stderr || '');
@@ -436,7 +437,7 @@ interface CollectedOutput {
 function spawnCollect(
   bin: string,
   args: string[],
-  opts: { env: Record<string, string | undefined>; timeoutMs: number; uid?: number; gid?: number }
+  opts: { env: Record<string, string | undefined>; timeoutMs: number; uid?: number; gid?: number; cwd?: string }
 ): Promise<CollectedOutput> {
   return new Promise((resolve) => {
     let stdout = '';
@@ -447,7 +448,8 @@ function spawnCollect(
       env: opts.env,
       stdio: ['ignore', 'pipe', 'pipe'],
       uid: opts.uid,
-      gid: opts.gid
+      gid: opts.gid,
+      cwd: opts.cwd
     });
 
     const finish = (code: number | null, error?: string) => {
@@ -474,7 +476,7 @@ async function runOpencode(
   opts: { sessionId?: string; timeoutMs?: number; model?: string } = {}
 ): Promise<OpencodeRunResult> {
   const chosenModel = sanitizeModel(opts.model) || OPENCODE_MODEL;
-  const args = ['run', '--format', 'json', '--dir', OPENCODE_DIR, '--agent', OPENCODE_AGENT];
+  const args = ['run', '--format', 'json', '--agent', OPENCODE_AGENT];
   if (chosenModel) args.push('--model', chosenModel);
   if (opts.sessionId) args.push('-s', opts.sessionId);
   args.push(prompt);
@@ -486,18 +488,29 @@ async function runOpencode(
     env: buildChildEnv(),
     timeoutMs,
     uid: isRoot ? 1000 : undefined,
-    gid: isRoot ? 1000 : undefined
+    gid: isRoot ? 1000 : undefined,
+    cwd: OPENCODE_DIR
   });
 
   const stdout = collected.stdout;
   const stderr = collected.stderr;
 
   if ((collected.error || collected.code !== 0) && !stdout.trim()) {
+    const errMsg = (stderr || collected.error || 'Falha ao executar o opencode.').trim();
+    // Avoid leaking CLI usage/help into chat UI when command invocation is wrong
+    if (/\bUSAGE\b|Run OpenCode with a message|Unrecognized flag/i.test(errMsg)) {
+      return {
+        text: '',
+        promptTokens: 0,
+        completionTokens: 0,
+        error: 'Falha ao invocar o OpenCode (argumentos inválidos). Verifique a configuração do comando/modelo.'
+      };
+    }
     return {
       text: '',
       promptTokens: 0,
       completionTokens: 0,
-      error: stderr || collected.error || 'Falha ao executar o opencode.'
+      error: errMsg
     };
   }
 

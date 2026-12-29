@@ -153,6 +153,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
 
   useEffect(() => {
     let alive = true;
+    let id: any = null;
     const loadRouter = async () => {
       try {
         const res = await fetch('/api/mikrotik/status', { headers: getAuthHeaders() });
@@ -162,30 +163,34 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
         else { setRouter(j); setRouterError(null); }
       } catch (e:any) { if (alive) { setRouterError(e?.message || 'Falha ao consultar roteador'); setRouter(null); } }
     };
-    loadRouter();
-    const id = setInterval(() => { if (!document.hidden) loadRouter(); }, 10000);
-    return () => { alive = false; clearInterval(id); };
+    const start = () => { if (!id) id = setInterval(() => { if (!document.hidden) loadRouter(); }, 10000); };
+    const stop = () => { if (id) { clearInterval(id); id = null; } };
+    const onVis = () => { if (document.hidden) stop(); else { loadRouter(); start(); } };
+    loadRouter(); start();
+    document.addEventListener('visibilitychange', onVis);
+    return () => { alive = false; stop(); document.removeEventListener('visibilitychange', onVis); };
   }, []);
 
   useEffect(() => {
-    const interval = setInterval(() => {
-      if (!document.hidden) {
-        fetchServices();
-      }
-    }, 6000);
-
+    let interval: any = null;
+    const start = () => { if (!interval) interval = setInterval(() => { if (!document.hidden) fetchServices(); }, 6000); };
+    const stop = () => { if (interval) { clearInterval(interval); interval = null; } };
     const handleVisibilityChange = () => {
       if (!document.hidden) {
         fetchServices();
-      } else if (abortControllerRef.current) {
-        abortControllerRef.current.abort();
+        start();
+      } else {
+        stop();
+        if (abortControllerRef.current) abortControllerRef.current.abort();
       }
     };
 
+    fetchServices();
+    start();
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
-      clearInterval(interval);
+      stop();
       document.removeEventListener('visibilitychange', handleVisibilityChange);
       if (abortControllerRef.current) {
         abortControllerRef.current.abort();

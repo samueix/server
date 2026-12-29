@@ -82,8 +82,19 @@ export function getPanelFailedAttempts(limit = 100): { ip: string; user: string;
   return panelFailedAttempts.slice(0, limit).map(a => ({ ip: a.ip, user: a.user, timestamp: a.timestamp.toISOString(), timestampMs: a.timestamp.getTime(), geo: a.geo }));
 }
 
-// Cache local de GeoIP em memória para resposta instantânea
+// Cache local de GeoIP em memória para resposta instantânea (com limite para evitar crescimento infinito)
 const geoCache = new Map<string, { country: string; city: string; isp: string; flag: string; lat?: number; lon?: number }>();
+const geoCacheSet = (ip: string, value: { country: string; city: string; isp: string; flag: string; lat?: number; lon?: number }) => {
+  geoCache.set(ip, value);
+  if (geoCache.size > 3000) {
+    let n = 0;
+    for (const k of geoCache.keys()) {
+      geoCache.delete(k);
+      n++;
+      if (n >= 500 || geoCache.size <= 2500) break;
+    }
+  }
+};
 
 function getFlagEmoji(countryCode: string): string {
   if (!countryCode || countryCode.length !== 2) return '🌐';
@@ -105,7 +116,7 @@ export async function resolveIpLocation(ip: string): Promise<{ country: string; 
       isp: 'Rede Local / VPN Segura',
       flag: netInfo.flag
     };
-    geoCache.set(cleanIp, loc);
+    geoCacheSet(cleanIp, loc);
     return loc;
   }
 
@@ -125,14 +136,14 @@ export async function resolveIpLocation(ip: string): Promise<{ country: string; 
           lat: typeof data.lat === 'number' ? data.lat : undefined,
           lon: typeof data.lon === 'number' ? data.lon : undefined,
         };
-        geoCache.set(cleanIp, loc);
+        geoCacheSet(cleanIp, loc);
         return loc;
       }
     }
   } catch {}
 
   const fallback = { country: 'Internet Pública (WAN)', city: 'WAN', isp: 'Externo', flag: '🌐' };
-  geoCache.set(cleanIp, fallback);
+  geoCacheSet(cleanIp, fallback);
   return fallback;
 }
 

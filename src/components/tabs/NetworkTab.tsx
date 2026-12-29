@@ -20,7 +20,8 @@ import {
   Sparkles,
   RefreshCw,
   ShieldCheck,
-  Cpu
+  Cpu,
+  AlertCircle
 } from 'lucide-react';
 import { NetworkTelemetry, lookupMacVendor, getWifiInfo, scanWifi, connectWifi, WifiInfoResponse } from '../../services/api';
 import { HistoryPoint, ActiveNetworkClient } from '../../types';
@@ -68,7 +69,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
   const [wifiBusy, setWifiBusy] = useState(false);
   const [wifiConfirmOpen, setWifiConfirmOpen] = useState(false);
 
-  const [vendorMap, setVendorMap] = useState<Record<string, { vendor: string; isRandomized: boolean; status: 'loading' | 'found' | 'not_found' }>>({
+  const [vendorMap, setVendorMap] = useState<Record<string, { vendor: string; isRandomized: boolean; status: 'loading' | 'found' | 'not_found' | 'error' }>>({
     '1CEF03': { vendor: 'Guangzhou V-SOLUTION (Roteador/ONU)', isRandomized: false, status: 'found' },
     'D03957': { vendor: 'Liteon Technology Corp.', isRandomized: false, status: 'found' },
     'FCA13E': { vendor: 'Samsung Electronics Co., Ltd.', isRandomized: false, status: 'found' },
@@ -156,7 +157,14 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
     }
   };
 
-  useEffect(() => { fetchWifi(false); const t = setInterval(() => fetchWifi(false), 30000); return () => clearInterval(t); }, []);
+  useEffect(() => {
+    let t:any=null;
+    const start=()=>{ if(!t) t=setInterval(()=>{ if(!document.hidden) fetchWifi(false); }, 30000); };
+    const stop=()=>{ if(t){ clearInterval(t); t=null; } };
+    const onVis=()=>{ if(document.hidden) stop(); else { fetchWifi(false); start(); } };
+    fetchWifi(false); start(); document.addEventListener('visibilitychange', onVis);
+    return ()=>{ stop(); document.removeEventListener('visibilitychange', onVis); };
+  }, []);
 
   const handleWifiConnect = () => {
     if (!wifiSsid.trim()) { setWifiMsg('Informe o SSID.'); return; }
@@ -285,7 +293,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         seenOuis.add(oui);
 
         try {
-          const res = await lookupMacVendor(mac);
+          const res = await lookupMacVendor(mac, AbortSignal.timeout(9000));
           if (isCancelled) break;
           if (res.success && res.vendor) {
             setVendorMap(prev => ({
@@ -320,9 +328,9 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
           setVendorMap(prev => ({
             ...prev,
             [oui]: {
-              vendor: 'Erro ao consultar fabricante',
+              vendor: 'Fabricante indisponível',
               isRandomized: false,
-              status: 'not_found'
+              status: 'error'
             }
           }));
         }
@@ -919,10 +927,12 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                 filteredClients.map((client, idx) => {
                   const isRandom = (client as any).isRandomized;
                   const isIdentifying = client.fabricante?.includes('Consultando');
+                  const isVendorError = client.fabricante?.includes('Fabricante indisponível') || client.fabricante?.includes('Erro ao consultar');
                   const hasRealFabricante = client.fabricante && 
                     client.fabricante !== 'Não disponível' && 
                     !client.fabricante.includes('Consultando') &&
-                    !client.fabricante.includes('Não Registrado');
+                    !client.fabricante.includes('Não Registrado') &&
+                    !isVendorError;
 
                   return (
                     <tr key={idx} className="hover:bg-white/[0.04] transition-colors">
@@ -964,6 +974,11 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                           <span className="inline-flex items-center gap-1.5 text-[#7DD3FC] font-bold text-[11px]">
                             <RefreshCw className="w-3 h-3 animate-spin text-[#7DD3FC]" />
                             Identificando fabricante...
+                          </span>
+                        ) : isVendorError ? (
+                          <span className="inline-flex items-center gap-1.5 text-[#FCA5A5] bg-[#EF4444]/10 px-2.5 py-0.5 rounded-full border border-[#EF4444]/25 text-[11px] font-bold" title="Não foi possível consultar o fabricante agora">
+                            <AlertCircle className="w-3 h-3 text-[#FCA5A5] shrink-0" />
+                            Fabricante indisponível
                           </span>
                         ) : (
                           <span className="text-[#9CA3AF] italic text-[11px]">
