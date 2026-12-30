@@ -61,6 +61,7 @@ import { runShellCommand } from './server/terminalRunner.js';
 import { getCameraStatus, getPublicCameras, proxyCameraRequest, proxyWebrtcOffer, ensureGo2rtcRunning, getCameraDetails, cameraPtz, cameraProbeRecordings, serveLiveMjpeg, serveLiveAudio, cameraLed, addCameraConfig, deleteCameraConfig, brandCapabilities, createCameraLiveToken, getCameraLiveToken, discoverYooseeCameras } from './server/cameras.js';
 import { mikrotikGetStatus, mikrotikTestConnection, mikrotikBlockDevice, mikrotikUnblockDevice, mikrotikRunPing, mikrotikMakeLeaseStatic, mikrotikTraceroute, mikrotikDnsLookup, mikrotikGetDnsSettings, mikrotikSetDnsServers, mikrotikGetLogs, mikrotikGetBandwidth } from './server/mikrotik.js';
 import { startMikrotikMonitor, getMikrotikCached, pollMikrotikOnce } from './server/mikrotikMonitor.js';
+import { getOntStatus } from './server/ont.js';
 import { listMikrotikDevices, listMikrotikEvents, listMikrotikSnapshots, setMikrotikDeviceNickname, setMikrotikDeviceIcon, addMikrotikEvent } from './server/db.js';
 import { 
   getSecurityAttackStatus, 
@@ -514,6 +515,23 @@ export function createApp() {
       res.json({ ...live, devices: Array.from(byMac.values()), events: listMikrotikEvents(50), snapshots: listMikrotikSnapshots(60) });
     }
     catch (e:any) { const cached = getMikrotikCached(); if (cached) return res.json({ ...cached, stale:true, error:e?.message }); res.status(500).json({ ok:false, error: e?.message || String(e) }); }
+  });
+
+  // Roteador principal (ONT/GPON): status óptico em tempo real e dados de WAN/equipamento.
+  // A coleta faz login e logout imediatos no gateway; nunca mantém sessão aberta.
+  app.get('/api/ont/status', requireUserOrAdminAuth, async (req, res) => {
+    try {
+      const force = String(req.query.refresh || '') === '1';
+      const result = await getOntStatus({ force });
+      res.setHeader('Cache-Control', 'no-store');
+      res.json(result);
+    } catch {
+      res.status(500).json({
+        ok: false,
+        configured: false,
+        error: 'Falha ao consultar o roteador principal.',
+      });
+    }
   });
 
   // Proxy WebUI MikroTik (WebFig) dentro do painel - admin

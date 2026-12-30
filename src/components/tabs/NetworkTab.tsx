@@ -1,4 +1,4 @@
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useEffect, useRef } from 'react';
 import { 
   Network, 
   ArrowDown, 
@@ -21,9 +21,15 @@ import {
   RefreshCw,
   ShieldCheck,
   Cpu,
-  AlertCircle
+  AlertCircle,
+  Router,
+  Activity,
+  Signal,
+  Thermometer,
+  Zap,
+  Gauge
 } from 'lucide-react';
-import { NetworkTelemetry, lookupMacVendor, getWifiInfo, scanWifi, connectWifi, WifiInfoResponse } from '../../services/api';
+import { NetworkTelemetry, lookupMacVendor, getWifiInfo, scanWifi, connectWifi, WifiInfoResponse, getOntStatus, OntStatusResponse } from '../../services/api';
 import { HistoryPoint, ActiveNetworkClient } from '../../types';
 import { SparklineChart } from '../SparklineChart';
 import { SSH_USER, getDynamicSshCommand } from '../../config';
@@ -37,6 +43,55 @@ interface NetworkTabProps {
 }
 
 type ClientSortField = 'ip' | 'name' | 'mac' | 'status' | 'traffic';
+
+const fmtOpticalMetric = (value: number | null | undefined, digits = 2): string => {
+  if (value == null || !Number.isFinite(value)) return '—';
+  return value.toFixed(digits);
+};
+
+const rxOpticalQuality = (rx: number | null | undefined) => {
+  if (rx == null || !Number.isFinite(rx)) {
+    return {
+      label: 'Sem leitura',
+      text: 'text-[#9CA3AF]',
+      badge: 'bg-white/[0.08] text-[#D1D5DB] border-white/[0.14]',
+      ring: 'border-white/[0.1]'
+    };
+  }
+  if (rx >= -25) {
+    return {
+      label: 'Bom',
+      text: 'text-[#6EE7B7]',
+      badge: 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35',
+      ring: 'border-[#22C55E]/35'
+    };
+  }
+  if (rx >= -27) {
+    return {
+      label: 'Atenção',
+      text: 'text-[#FDE68A]',
+      badge: 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35',
+      ring: 'border-[#F59E0B]/35'
+    };
+  }
+  return {
+    label: 'Crítico',
+    text: 'text-[#FCA5A5]',
+    badge: 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35',
+    ring: 'border-[#EF4444]/35'
+  };
+};
+
+const ponStateBadge = (ponState?: string | null, ponStateLabel?: string | null) => {
+  const label = ponStateLabel || ponState || 'PON sem leitura';
+  const isUp = /\(O5\)/i.test(String(ponState || '')) || /Operacional/i.test(label);
+  return {
+    label,
+    cls: isUp
+      ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35'
+      : 'bg-[#F59E0B]/15 text-[#FDE68A] border-[#F59E0B]/35'
+  };
+};
 
 export const NetworkTab: React.FC<NetworkTabProps> = ({
   network,
@@ -165,6 +220,58 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
     fetchWifi(false); start(); document.addEventListener('visibilitychange', onVis);
     return ()=>{ stop(); document.removeEventListener('visibilitychange', onVis); };
   }, []);
+
+  const [ont, setOnt] = useState<OntStatusResponse | null>(null);
+  const [ontLoading, setOntLoading] = useState<boolean>(true);
+  const [ontRefreshing, setOntRefreshing] = useState<boolean>(false);
+  const [ontError, setOntError] = useState<string | null>(null);
+  const [ontAge, setOntAge] = useState<number>(0);
+  const ontReqRef = useRef(0);
+
+  const fetchOnt = async (force = false) => {
+    const reqId = ++ontReqRef.current;
+    if (force) setOntRefreshing(true);
+    setOntLoading(true);
+    try {
+      const data = await getOntStatus(force);
+      if (reqId !== ontReqRef.current) return;
+      setOnt(data);
+      setOntError(data.ok ? null : (data.error || 'Não foi possível consultar o roteador principal.'));
+    } catch (e: any) {
+      if (reqId !== ontReqRef.current) return;
+      setOntError(e?.message || 'Falha ao consultar o roteador principal.');
+    } finally {
+      if (reqId === ontReqRef.current) {
+        setOntLoading(false);
+        setOntRefreshing(false);
+      }
+    }
+  };
+
+  useEffect(() => {
+    let t: any = null;
+    const run = () => { if (!document.hidden) fetchOnt(false); };
+    const start = () => { if (!t) t = setInterval(run, 15000); };
+    const stop = () => { if (t) { clearInterval(t); t = null; } };
+    const onVis = () => { if (document.hidden) stop(); else { fetchOnt(false); start(); } };
+    fetchOnt(false);
+    start();
+    document.addEventListener('visibilitychange', onVis);
+    return () => {
+      stop();
+      document.removeEventListener('visibilitychange', onVis);
+      ontReqRef.current++;
+    };
+  }, []);
+
+  useEffect(() => {
+    const ts = ont?.fetchedAt ? new Date(ont.fetchedAt).getTime() : 0;
+    if (!ts) { setOntAge(0); return; }
+    const update = () => setOntAge(Math.max(0, Math.floor((Date.now() - ts) / 1000)));
+    update();
+    const timer = setInterval(update, 1000);
+    return () => clearInterval(timer);
+  }, [ont?.fetchedAt]);
 
   const handleWifiConnect = () => {
     if (!wifiSsid.trim()) { setWifiMsg('Informe o SSID.'); return; }
@@ -433,6 +540,13 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
     return list;
   }, [combinedClients, vendorMap, clientFilter, clientSearch, clientSort, clientSortAsc]);
 
+  const ontOptical = ont?.optical || null;
+  const ontRx = rxOpticalQuality(ontOptical?.rxDbm);
+  const ontPon = ponStateBadge(ontOptical?.ponState, ontOptical?.ponStateLabel);
+  const ontRouter = ont?.router || null;
+  const ontWan = ont?.wan || null;
+  const ontErr = ontError || ont?.error || null;
+
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Endereçamento atual do servidor */}
@@ -592,6 +706,224 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
             </div>
           </div>
         </div>
+      </div>
+
+      {/* 1.5 ROTEADOR PRINCIPAL (ONT/GPON) */}
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
+          <div className="flex items-center gap-2.5 min-w-0">
+            <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
+              <Router className="w-4 h-4 text-[#7DD3FC]" />
+            </div>
+            <div className="min-w-0">
+              <div className="flex items-center gap-2 flex-wrap">
+                <h3 className="text-sm font-bold font-title text-white">Roteador principal (ONT/GPON)</h3>
+                {ontOptical && (
+                  <span className={`text-[11px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${ontPon.cls}`}>
+                    PON: {ontPon.label}
+                  </span>
+                )}
+                {ont?.stale && (
+                  <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35">
+                    Leitura em cache
+                  </span>
+                )}
+              </div>
+              <p className="text-xs text-[#A1A7B3] font-medium truncate">
+                {ontRouter?.model ? `${ontRouter.model} • ` : ''}{ont?.source ? `ONT ${ont.source}` : 'ONT'} • login/logout imediato por leitura
+              </p>
+            </div>
+          </div>
+          <div className="flex items-center gap-2 flex-wrap">
+            {ont?.fetchedAt && (
+              <span className="text-[11px] font-mono font-bold text-[#D1D5DB] bg-white/[0.06] px-2.5 py-1 rounded-lg border border-white/[0.12] tabular-nums" aria-live="polite">
+                Atualizado há {ontAge}s
+              </span>
+            )}
+            <button
+              type="button"
+              onClick={() => fetchOnt(true)}
+              disabled={ontRefreshing || (ontLoading && !ont)}
+              className="px-3 py-1.5 min-h-[38px] rounded-xl bg-white/[0.08] hover:bg-white/[0.15] border border-white/[0.14] text-[#F3F4F6] text-xs font-bold flex items-center gap-1.5 disabled:opacity-50 cursor-pointer transition-colors"
+            >
+              <RefreshCw className={`w-3.5 h-3.5 ${ontRefreshing ? 'animate-spin' : ''}`} /> Atualizar
+            </button>
+          </div>
+        </div>
+
+        {ontErr && (
+          <div className="p-3 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/35 flex items-start gap-2 text-xs text-[#FDE68A]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <div className="space-y-0.5">
+              <div className="font-bold">{ontOptical ? 'Exibindo a última leitura disponível' : 'Não foi possível ler o roteador principal'}</div>
+              <div className="text-[#FDE68A]/90">{ontErr}</div>
+              {ont?.busy && (
+                <div className="text-[#FDE68A]/80">Outro acesso pode estar usando a conta do roteador; a coleta é retomada automaticamente sem encerrar a sessão de ninguém.</div>
+              )}
+            </div>
+          </div>
+        )}
+
+        {ont?.warning && !ontErr && (
+          <div className="p-3 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/35 flex items-start gap-2 text-xs text-[#FDE68A]">
+            <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+            <span>{ont.warning}</span>
+          </div>
+        )}
+
+        {!ont && ontLoading && (
+          <div className="p-4 rounded-xl bg-white/[0.04] border border-white/[0.1] text-xs text-[#A1A7B3] flex items-center gap-2">
+            <RefreshCw className="w-4 h-4 animate-spin text-[#7DD3FC]" />
+            Consultando o roteador principal e a potência óptica...
+          </div>
+        )}
+
+        {!ont && !ontLoading && ontErr && (
+          <div className="p-3 rounded-xl bg-white/[0.04] border border-white/[0.1] text-xs text-[#F3F4F6] flex items-center justify-between gap-3 flex-wrap">
+            <span className="flex items-center gap-2 text-[#FCA5A5]"><AlertCircle className="w-4 h-4" /> {ontErr}</span>
+            <button
+              type="button"
+              onClick={() => fetchOnt(true)}
+              className="px-3 py-1.5 min-h-[36px] rounded-xl bg-white/[0.1] hover:bg-white/[0.18] border border-white/[0.16] text-xs font-bold cursor-pointer transition-colors"
+            >
+              Tentar novamente
+            </button>
+          </div>
+        )}
+
+        {ontOptical && (
+          <>
+            <div className="grid grid-cols-2 lg:grid-cols-5 gap-2.5">
+              <div className={`col-span-2 sm:col-span-1 p-3 rounded-xl bg-white/[0.045] border ${ontRx.ring}`}>
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Signal className="w-3.5 h-3.5" /> Rx Power</span>
+                  <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${ontRx.badge}`}>{ontRx.label}</span>
+                </div>
+                <div className={`text-2xl font-black font-mono tabular-nums mt-1.5 ${ontRx.text}`}>
+                  {fmtOpticalMetric(ontOptical.rxDbm)} <span className="text-xs font-bold">dBm</span>
+                </div>
+                <div className="text-[10px] text-[#9CA3AF] mt-1">Sinal óptico recebido • faixa típica −8 a −27 dBm</div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Activity className="w-3.5 h-3.5" /> Tx Power</span>
+                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#7DD3FC]">
+                  {fmtOpticalMetric(ontOptical.txDbm)} <span className="text-xs font-bold">dBm</span>
+                </div>
+                <div className="text-[10px] text-[#9CA3AF] mt-1">Sinal óptico enviado</div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Thermometer className="w-3.5 h-3.5" /> Temperatura</span>
+                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
+                  {fmtOpticalMetric(ontOptical.temperatureC, 1)} <span className="text-xs font-bold">°C</span>
+                </div>
+                <div className="text-[10px] text-[#9CA3AF] mt-1">Módulo óptico/laser</div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Zap className="w-3.5 h-3.5" /> Tensão</span>
+                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
+                  {fmtOpticalMetric(ontOptical.voltageV, 2)} <span className="text-xs font-bold">V</span>
+                </div>
+                <div className="text-[10px] text-[#9CA3AF] mt-1">Alimentação do módulo</div>
+              </div>
+
+              <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
+                <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Gauge className="w-3.5 h-3.5" /> Bias Current</span>
+                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
+                  {fmtOpticalMetric(ontOptical.biasCurrentMa, 2)} <span className="text-xs font-bold">mA</span>
+                </div>
+                <div className="text-[10px] text-[#9CA3AF] mt-1">Corrente de polarização</div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5">
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-2.5">
+                <div className="text-xs font-bold text-[#E5E7EB] flex items-center gap-1.5">
+                  <Router className="w-3.5 h-3.5 text-[#7DD3FC]" /> Equipamento e enlace PON
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 font-mono text-xs">
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08] col-span-2 sm:col-span-1">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Modelo</span>
+                    <span className="text-[#F3F4F6] font-bold break-words">{ontRouter?.model || '—'}</span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Firmware</span>
+                    <span className="text-[#F3F4F6] font-bold break-words">{ontRouter?.firmware || '—'}</span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Hardware</span>
+                    <span className="text-[#F3F4F6] font-bold">{ontRouter?.hardware || '—'}</span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Uptime</span>
+                    <span className="text-[#F3F4F6] font-bold">{ontRouter?.uptime || '—'}</span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">RAM / CPU</span>
+                    <span className="text-[#F3F4F6] font-bold">
+                      {ontRouter?.memUsagePct != null ? `${ontRouter.memUsagePct}%` : '—'} / {ontRouter?.cpuUsagePct != null ? `${ontRouter.cpuUsagePct}%` : '—'}
+                    </span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">MAC do roteador</span>
+                    <span className="text-[#F3F4F6] font-bold">{ontRouter?.mac || '—'}</span>
+                  </div>
+                </div>
+                <div className="flex flex-wrap gap-x-4 gap-y-1 text-[11px] text-[#A1A7B3]">
+                  <span>Modo PON: <b className="text-[#F3F4F6] font-mono">{ontOptical.ponMode || '—'}</b></span>
+                  <span>FEC ↑/↓: <b className="text-[#F3F4F6] font-mono">{ontOptical.fecUpstream || '—'} / {ontOptical.fecDownstream || '—'}</b></span>
+                  <span>Criptografia: <b className="text-[#F3F4F6] font-mono">{ontOptical.encryption || '—'}</b></span>
+                </div>
+              </div>
+
+              <div className="p-3.5 rounded-xl bg-white/[0.04] border border-white/[0.1] space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="text-xs font-bold text-[#E5E7EB] flex items-center gap-1.5">
+                    <Globe className="w-3.5 h-3.5 text-[#6EE7B7]" /> WAN / PPPoE
+                  </div>
+                  {ontWan?.status && (
+                    <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${ontWan.status.toLowerCase() === 'up' ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35' : 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'}`}>
+                      {ontWan.status.toUpperCase()} • {ontWan.protocol || 'WAN'}{ontWan.vlan != null ? ` • VLAN ${ontWan.vlan}` : ''}
+                    </span>
+                  )}
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 font-mono text-xs">
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">IPv4 WAN</span>
+                    <span className="text-[#F3F4F6] font-bold break-all">{ontWan?.ipv4 || '—'}</span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">Gateway WAN</span>
+                    <span className="text-[#F3F4F6] font-bold break-all">{ontWan?.gateway || '—'}</span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">DNS</span>
+                    <span className="text-[#F3F4F6] font-bold break-all">{ontWan?.dns?.length ? ontWan.dns.join(' • ') : '—'}</span>
+                  </div>
+                  <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08]">
+                    <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">PPPoE</span>
+                    <span className="text-[#F3F4F6] font-bold break-words">{ontWan?.pppoeStatus || '—'}{ontWan?.pppoeUptime ? ` • ${ontWan.pppoeUptime}` : ''}</span>
+                  </div>
+                  {ontWan?.ipv6 && (
+                    <div className="p-2 rounded-lg bg-white/[0.04] border border-white/[0.08] sm:col-span-2">
+                      <span className="text-[9px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider block">IPv6 WAN</span>
+                      <span className="text-[#7DD3FC] font-bold break-all">{ontWan.ipv6}</span>
+                    </div>
+                  )}
+                </div>
+              </div>
+            </div>
+
+            <div className="flex items-center justify-between gap-2 flex-wrap text-[11px] text-[#9CA3AF] pt-1">
+              <span>
+                Tráfego GPON: <b className="text-[#6EE7B7] font-mono">↓ {formatBytes(ontOptical.bytesReceived || 0)}</b> / <b className="text-[#7DD3FC] font-mono">↑ {formatBytes(ontOptical.bytesSent || 0)}</b>
+              </span>
+              <span className="flex items-center gap-1"><ShieldCheck className="w-3.5 h-3.5 text-[#6EE7B7]" /> Sessão do gateway encerrada (logout) após cada leitura</span>
+            </div>
+          </>
+        )}
       </div>
 
       {/* 2. GRÁFICOS DE VELOCIDADE */}

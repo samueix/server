@@ -1033,3 +1033,81 @@ export async function connectWifi(ssid: string, password: string): Promise<{ suc
   return await apiPost('/api/wifi/connect', { ssid, password });
 }
 
+export interface OntOpticalInfo {
+  rxDbm: number | null;
+  txDbm: number | null;
+  temperatureC: number | null;
+  voltageV: number | null;
+  biasCurrentMa: number | null;
+  ponMode: string;
+  ponState: string;
+  ponStateLabel: string;
+  fecUpstream: string;
+  fecDownstream: string;
+  encryption: string;
+  bytesSent: number | null;
+  bytesReceived: number | null;
+  packetsSent: number | null;
+  packetsReceived: number | null;
+  fecErrors: number | null;
+  hecErrors: number | null;
+}
+
+export interface OntRouterInfo {
+  model: string;
+  hardware: string;
+  firmware: string;
+  uptime: string;
+  mac: string;
+  totalMem: string;
+  memUsagePct: number | null;
+  cpuUsagePct: number | null;
+}
+
+export interface OntWanInfo {
+  service: string;
+  protocol: string;
+  status: string;
+  ipv4: string;
+  netmask: string;
+  gateway: string;
+  dns: string[];
+  vlan: number | null;
+  mac: string;
+  ipv6: string;
+  ipv6Prefix: string;
+  ipv6Gateway: string;
+  ipv6Dns: string[];
+  pppoeInterface: string;
+  pppoeStatus: string;
+  pppoeUptime: string;
+  pppoeAc: string;
+}
+
+export interface OntStatusResponse {
+  ok: boolean;
+  configured: boolean;
+  source: string;
+  fetchedAt: string | null;
+  infoUpdatedAt: string | null;
+  cached: boolean;
+  stale: boolean;
+  busy?: boolean;
+  warning?: string | null;
+  error?: string | null;
+  retryAt?: string | null;
+  durationMs?: number;
+  logoutOk?: boolean;
+  optical: OntOpticalInfo | null;
+  router: OntRouterInfo | null;
+  wan: OntWanInfo | null;
+}
+
+/**
+ * Dados do roteador principal (ONT/GPON), incluindo potência óptica Rx/Tx em dBm.
+ * O backend faz login e logout imediatos no gateway a cada coleta (sem manter sessão aberta).
+ */
+export async function getOntStatus(refresh = false, signal?: AbortSignal): Promise<OntStatusResponse> {
+  return await apiFetch<OntStatusResponse>(`/api/ont/status${refresh ? '?refresh=1' : ''}`, signal);
+}
+
