@@ -1,7 +1,7 @@
 import React from 'react';
-import { 
-  Menu, 
-  RefreshCw, 
+import {
+  Menu,
+  RefreshCw,
   Settings,
   LogOut,
   User,
@@ -30,6 +30,11 @@ interface HeaderProps {
   onToggleLock?: () => void;
 }
 
+const headerButtonBase =
+  'h-9 w-9 sm:w-auto sm:h-8 px-0 sm:px-2.5 rounded-lg border text-xs font-medium transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-default';
+const headerButtonClass =
+  `${headerButtonBase} bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] hover:border-white/[0.14] text-[#C4CAD4] hover:text-white`;
+
 export const Header: React.FC<HeaderProps> = ({
   connectionStatus,
   isStaleData,
@@ -48,13 +53,13 @@ export const Header: React.FC<HeaderProps> = ({
   const isOnline = connectionStatus === 'connected';
 
   return (
-    <header className="sticky top-0 z-30 h-14 bg-[#121418]/80 backdrop-blur-md border-b border-white/[0.11] flex items-center px-2 sm:px-4 lg:px-6 select-none shadow-[0_8px_24px_rgba(0,0,0,0.4),inset_0_-1px_0_rgba(255,255,255,0.05)]">
+    <header className="sticky top-0 z-30 h-14 bg-[#101216]/90 backdrop-blur-md border-b border-white/[0.07] flex items-center px-2 sm:px-4 lg:px-6 select-none">
       <div className="w-full flex items-center justify-between gap-1.5 sm:gap-3 min-w-0">
         {/* Lado esquerdo: [LOGO] Server Panel / samuelserver */}
         <div className="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1 sm:flex-initial">
           <button
             onClick={onToggleMobileMenu}
-            className="md:hidden min-w-[40px] min-h-[40px] flex items-center justify-center p-1.5 rounded-xl border border-white/[0.15] bg-white/[0.08] text-[#F3F4F6] hover:bg-white/[0.15] glass-press shrink-0"
+            className="md:hidden h-9 w-9 flex items-center justify-center rounded-lg border border-white/[0.08] bg-white/[0.04] text-[#D1D5DB] hover:bg-white/[0.08] hover:text-white transition-colors shrink-0"
             title="Menu de navegação"
             aria-label="Abrir menu"
           >
@@ -68,86 +73,86 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="flex items-center gap-1 sm:gap-2 text-xs shrink-0">
           {/* Active Alerts Indicator */}
           {activeAlertsCount > 0 && (
-            <div className="flex items-center gap-1 sm:gap-1.5 font-mono text-[11px] sm:text-xs px-1.5 sm:px-2.5 py-1 rounded-full bg-[#EF4444]/15 border border-[#EF4444]/40 text-[#FCA5A5] font-bold">
-              <span className="w-2 h-2 rounded-full bg-[#F87171] shrink-0" />
+            <div className="flex items-center gap-1 sm:gap-1.5 font-mono text-[11px] sm:text-xs px-2 py-1 rounded-md bg-[#EF4444]/10 border border-[#EF4444]/25 text-[#FCA5A5] font-medium">
+              <span className="w-1.5 h-1.5 rounded-full bg-[#F87171] shrink-0" />
               <span>{activeAlertsCount}<span className="hidden sm:inline"> {activeAlertsCount === 1 ? 'alerta' : 'alertas'}</span></span>
             </div>
           )}
 
           {/* Metadata */}
-          <div className="hidden lg:flex items-center gap-2.5 text-xs font-mono text-[#A1A7B3]">
-            <span className="text-[#F3F4F6] font-semibold bg-white/[0.07] px-2.5 py-0.5 rounded-full border border-white/[0.12] tabular-nums">
+          <div className="hidden lg:flex items-center gap-2.5 text-[11px] font-mono text-[#8B93A1]">
+            <span className="text-[#C4CAD4] font-medium bg-white/[0.04] px-2 py-0.5 rounded-md border border-white/[0.07] tabular-nums">
               {serverIp || '192.168.100.23'}
             </span>
             {uptimeFormatted && (
-              <span className="pl-2 border-l border-white/[0.12] tabular-nums">
+              <span className="pl-2 border-l border-white/[0.08] tabular-nums">
                 Uptime {uptimeFormatted}
               </span>
             )}
           </div>
 
           {/* Status Indicator */}
-          <div className="flex items-center gap-1 sm:gap-1.5 text-xs px-1.5 sm:px-2.5 py-1 rounded-full bg-white/[0.07] border border-white/[0.13] shadow-[inset_0_1px_0_rgba(255,255,255,0.12)]">
+          <div className="flex items-center gap-1 sm:gap-1.5 text-xs px-2 sm:px-2.5 py-1 rounded-md bg-white/[0.035] border border-white/[0.07]">
             {isOnline ? (
-              <span className="flex items-center gap-1 sm:gap-1.5 text-[#34D399] font-bold font-mono text-[10px] sm:text-xs">
-                <span className="w-2 h-2 rounded-full bg-[#34D399] shrink-0" />
+              <span className="flex items-center gap-1 sm:gap-1.5 text-[#6EE7B7] font-medium font-mono text-[10px] sm:text-[11px]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#34D399] shrink-0" />
                 <span className="hidden xl:inline">Servidor online</span>
                 <span className="xl:hidden max-[370px]:hidden">Online</span>
               </span>
             ) : (
-              <span className="flex items-center gap-1 sm:gap-1.5 text-[#F87171] font-bold font-mono text-[10px] sm:text-xs">
-                <span className="w-2 h-2 rounded-full bg-[#F87171] shrink-0" />
+              <span className="flex items-center gap-1 sm:gap-1.5 text-[#FCA5A5] font-medium font-mono text-[10px] sm:text-[11px]">
+                <span className="w-1.5 h-1.5 rounded-full bg-[#F87171] shrink-0" />
                 <span className="hidden xl:inline">Servidor offline</span>
                 <span className="xl:hidden max-[370px]:hidden">Offline</span>
               </span>
             )}
 
             {isStaleData && !isOnline && (
-              <span className="hidden sm:inline text-[10px] text-[#FBBF24] font-mono font-bold px-1.5 py-0.2 rounded-full bg-[#F59E0B]/15 border border-[#F59E0B]/40">
+              <span className="hidden sm:inline text-[10px] text-[#FDE68A] font-mono font-medium px-1.5 py-px rounded bg-[#F59E0B]/10 border border-[#F59E0B]/25">
                 Cache
               </span>
             )}
           </div>
 
           {/* Botões de Ação */}
-          <div className="flex items-center gap-1 sm:gap-1.5 pl-1 sm:pl-1.5 border-l border-white/[0.12]">
+          <div className="flex items-center gap-1 sm:gap-1.5 pl-1 sm:pl-1.5 border-l border-white/[0.08]">
             <button
               onClick={onManualRefresh}
               disabled={isRefreshing}
-              className="h-10 w-10 sm:w-auto sm:h-8 px-0 sm:px-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.13] text-[#F3F4F6] text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] glass-press flex items-center justify-center gap-1.5 disabled:opacity-50"
+              className={headerButtonClass}
               title="Atualizar telemetria"
               aria-label="Atualizar telemetria"
             >
-              <RefreshCw className={`w-3.5 h-3.5 text-[#E5E7EB] ${isRefreshing ? 'animate-spin' : ''}`} />
+              <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
               <span className="hidden md:inline">Atualizar</span>
             </button>
 
             <button
               onClick={onOpenSettings}
-              className="h-10 w-10 sm:w-auto sm:h-8 px-0 sm:px-2.5 rounded-xl bg-white/[0.07] hover:bg-white/[0.14] border border-white/[0.13] text-[#F3F4F6] text-xs font-semibold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] glass-press flex items-center justify-center gap-1.5"
+              className={headerButtonClass}
               title="Configurar servidor"
               aria-label="Configurar servidor"
             >
-              <Settings className="w-3.5 h-3.5 text-[#D1D5DB]" />
+              <Settings className="w-3.5 h-3.5" />
               <span className="hidden md:inline">Configurar</span>
             </button>
 
             {/* Usuário e Botão Deslogar */}
             {currentUser && onLogout && (
-              <div className="flex items-center gap-1 sm:gap-1.5 pl-1 sm:pl-1.5 border-l border-white/[0.12]">
-                <div className="hidden xl:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/[0.07] border border-white/[0.13] text-[#F3F4F6] font-mono text-xs font-bold">
-                  <User className="w-3 h-3 text-[#D1D5DB]" />
+              <div className="flex items-center gap-1 sm:gap-1.5 pl-1 sm:pl-1.5 border-l border-white/[0.08]">
+                <div className="hidden xl:flex items-center gap-1.5 px-2 py-1 rounded-md bg-white/[0.04] border border-white/[0.07] text-[#D1D5DB] font-mono text-[11px] font-medium">
+                  <User className="w-3 h-3 text-[#8B93A1]" />
                   <span>{currentUser}</span>
                 </div>
 
                 {onToggleLock && (
                   <button
                     onClick={onToggleLock}
-                    className={`h-10 w-10 sm:w-auto sm:h-8 px-0 sm:px-2.5 rounded-xl border text-xs font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] glass-press flex items-center justify-center gap-1.5 ${
+                    className={
                       sessionLocked
-                        ? 'bg-[#22C55E]/18 text-[#6EE7B7] border-[#22C55E]/35'
-                        : 'bg-white/[0.07] text-[#F3F4F6] border-white/[0.13] hover:bg-white/[0.14]'
-                    }`}
+                        ? `${headerButtonBase} bg-[#22C55E]/10 border-[#22C55E]/25 text-[#6EE7B7] hover:bg-[#22C55E]/15`
+                        : headerButtonClass
+                    }
                     title={sessionLocked ? 'Sessão travada (não desloga por inatividade)' : 'Travar sessão para não deslogar'}
                     aria-label={sessionLocked ? 'Destravar sessão' : 'Travar sessão'}
                   >
@@ -157,7 +162,7 @@ export const Header: React.FC<HeaderProps> = ({
                 )}
                 <button
                   onClick={onLogout}
-                  className="h-10 w-10 sm:w-auto sm:h-8 px-0 sm:px-2.5 rounded-xl bg-white/[0.07] hover:bg-[#EF4444]/20 text-[#FCA5A5] border border-white/[0.13] hover:border-[#EF4444]/40 text-xs font-bold shadow-[inset_0_1px_0_rgba(255,255,255,0.12)] glass-press flex items-center justify-center gap-1.5"
+                  className={`${headerButtonBase} bg-white/[0.04] hover:bg-[#EF4444]/10 border-white/[0.08] hover:border-[#EF4444]/20 text-[#C4CAD4] hover:text-[#FCA5A5]`}
                   title="Deslogar do servidor"
                   aria-label="Deslogar do servidor"
                 >

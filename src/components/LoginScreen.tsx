@@ -154,14 +154,14 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
 
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-6 relative z-10 items-stretch login-enter">
         {/* Painel Esquerdo */}
-        <section className="md:col-span-5 bg-[#16181D]/68 backdrop-blur-md text-white border border-white/[0.14] shadow-[0_22px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
+        <section className="md:col-span-5 bg-[#12151A]/92 backdrop-blur-sm text-white border border-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.35)] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
           <div className="absolute -right-5 -bottom-5 w-44 h-44 opacity-[0.07] pointer-events-none select-none">
             <img src="/download.gif" alt="" className="w-full h-full object-contain" />
           </div>
 
           <div>
             <div className="flex items-center justify-between gap-2 mb-4">
-              <div className="inline-flex items-center gap-2 bg-white/[0.1] text-[#F3F4F6] px-3 py-1 rounded-full border border-white/[0.18] font-bold text-xs">
+              <div className="inline-flex items-center gap-2 bg-white/[0.05] text-[#E5E7EB] px-3 py-1 rounded-md border border-white/[0.08] font-medium text-xs">
                 <span className={`w-2.5 h-2.5 rounded-full ${apiHealth === 'online' ? 'bg-[#34D399]' : apiHealth === 'offline' ? 'bg-[#F87171]' : 'bg-[#FBBF24]'}`} />
                 <span>samuelserver</span>
               </div>
@@ -171,13 +171,13 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
             </div>
 
             <div className="flex items-start gap-3 mb-4">
-              <div className="w-14 h-14 rounded-2xl bg-white/[0.1] border border-white/[0.2] shadow-[inset_0_1px_0_rgba(255,255,255,0.22)] flex items-center justify-center text-white p-2.5 shrink-0">
+              <div className="w-14 h-14 rounded-xl bg-white/[0.06] border border-white/[0.1] flex items-center justify-center text-white p-2.5 shrink-0">
                 <svg viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full h-full" aria-hidden="true">
                   <path fill="currentColor" d="M2.273 9.53a2.273 2.273 0 1 0 0-4.546 2.273 2.273 0 0 0 0 4.547Zm9.467-4.984a2.273 2.273 0 1 0 0-4.546 2.273 2.273 0 0 0 0 4.546M7.4 13.108a5.54 5.54 0 0 1-3.775-2.88 3.27 3.27 0 0 1-1.944.24 7.4 7.4 0 0 0 5.328 4.465c.53.113 1.072.169 1.614.166a3.25 3.25 0 0 1-.666-1.9 6 6 0 0 1-.557-.091m3.828 2.285a2.273 2.273 0 1 0 0-4.546 2.273 2.273 0 0 0 0 4.546m3.163-3.108a7.44 7.44 0 0 0 .373-8.726 3.3 3.3 0 0 1-1.278 1.498 5.57 5.57 0 0 1-.183 5.535 3.26 3.26 0 0 1 1.088 1.693M2.098 3.998a3.3 3.3 0 0 1 1.897.486 5.54 5.54 0 0 1 4.464-2.388c.037-.67.277-1.313.69-1.843a7.47 7.47 0 0 0-7.051 3.745"/>
                 </svg>
               </div>
               <div>
-                <h1 className="text-2xl sm:text-3xl font-extrabold font-title leading-tight tracking-tight text-white">Ubuntu Server Panel</h1>
+                <h1 className="text-2xl sm:text-3xl font-bold font-title leading-tight tracking-tight text-white">Ubuntu Server Panel</h1>
                 <p className="text-xs text-[#A1A7B3] mt-1">Acesso seguro • telemetria em tempo real</p>
               </div>
             </div>
@@ -246,7 +246,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
         </section>
 
         {/* Painel Direito */}
-        <section className="md:col-span-7 bg-[#17191E]/68 backdrop-blur-md border border-white/[0.14] shadow-[0_22px_50px_rgba(0,0,0,0.58),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-2xl p-4 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
+        <section className="md:col-span-7 bg-[#12151A]/92 backdrop-blur-sm border border-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.35)] rounded-2xl p-4 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
           <div>
             <div className="pb-3 mb-5 border-b border-white/[0.1]">
               <h2 className="text-lg sm:text-xl font-bold font-title text-[#F3F4F6]">Acesso ao Sistema</h2>
@@ -294,7 +294,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
                     autoComplete="username"
                     autoCapitalize="none"
                     spellCheck={false}
-                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-base sm:text-xs font-mono focus:outline-none focus:bg-white/[0.1] focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)] transition-colors"
+                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-2.5 rounded-lg bg-white/[0.045] border border-white/[0.1] text-[#F3F4F6] placeholder-[#8B93A1]/70 text-base sm:text-xs font-mono focus:outline-none focus:bg-white/[0.06] focus:border-white/[0.26] focus:shadow-[0_0_0_2px_rgba(255,255,255,0.06)] transition-colors"
                   />
                 </div>
               </div>
@@ -316,7 +316,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
                     required
                     autoComplete="current-password"
                     aria-describedby={capsLockOn ? 'capslock-hint' : undefined}
-                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-12 py-2.5 rounded-xl bg-white/[0.06] border border-white/[0.14] text-[#F3F4F6] placeholder-[#9CA3AF]/60 text-base sm:text-xs font-mono focus:outline-none focus:bg-white/[0.1] focus:border-white/[0.35] focus:shadow-[0_0_0_3px_rgba(255,255,255,0.08)] transition-colors"
+                    className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-12 py-2.5 rounded-lg bg-white/[0.045] border border-white/[0.1] text-[#F3F4F6] placeholder-[#8B93A1]/70 text-base sm:text-xs font-mono focus:outline-none focus:bg-white/[0.06] focus:border-white/[0.26] focus:shadow-[0_0_0_2px_rgba(255,255,255,0.06)] transition-colors"
                   />
                   <button
                     type="button"
@@ -352,7 +352,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
               <button
                 type="submit"
                 disabled={loading}
-                className="w-full min-h-[44px] py-3 rounded-xl bg-white/[0.16] hover:bg-white/[0.24] text-white font-bold text-sm sm:text-xs border border-white/[0.28] shadow-[0_10px_28px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.3)] transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50 disabled:cursor-wait mt-2 active:scale-[0.99]"
+                className="w-full min-h-[44px] py-3 rounded-lg bg-white/[0.09] hover:bg-white/[0.14] text-white font-semibold text-sm sm:text-xs border border-white/[0.12] hover:border-white/[0.2] transition-colors duration-150 flex items-center justify-center gap-2 cursor-pointer disabled:opacity-45 disabled:cursor-default mt-2"
               >
                 {loading ? (
                   <>
