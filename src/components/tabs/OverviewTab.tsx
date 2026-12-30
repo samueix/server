@@ -88,9 +88,9 @@ const MiniBar: React.FC<{value:number;color?:string;height?:number}> = ({value,c
   </div>
 );
 const Stat: React.FC<{label:string;value:React.ReactNode;sub?:React.ReactNode;icon?:React.ReactNode;warn?:boolean}> = ({label,value,sub,icon,warn}) => (
-  <div className={`rounded-2xl border backdrop-blur-md p-3 shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] ${warn?'bg-[#F59E0B]/15 border-[#F59E0B]/40':'bg-[#181B20]/72 border-white/[0.12]'}`}>
+  <div className={`rounded-2xl border p-3 ${warn?'bg-[#F59E0B]/15 border-[#F59E0B]/40':'bg-[#14171C]/90 border-white/[0.12]'}`}>
     <div className="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-[#A1A7B3]">{icon}{label}</div>
-    <div className={`text-lg font-black font-title leading-tight mt-0.5 truncate tabular-nums ${warn?'text-[#FDE68A]':'text-[#F3F4F6]'}`}>{value}</div>
+    <div className={`text-lg font-semibold font-title leading-tight mt-0.5 truncate tabular-nums ${warn?'text-[#FDE68A]':'text-[#F3F4F6]'}`}>{value}</div>
     {sub && <div className="text-[10px] font-mono text-[#A1A7B3] mt-0.5 truncate">{sub}</div>}
   </div>
 );
@@ -183,7 +183,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
     }
   }, [now, serverTimeOffsetMs, server?.sistema?.timezone]);
 
-  const panelCard = "rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]";
+  const panelCard = "rounded-2xl bg-[#14171C]/90 border border-white/[0.08]";
 
   return (
     <div ref={rootRef} className={`space-y-2.5 font-sans text-[#F3F4F6] ${isFs ? 'bg-[#0B0C0E] p-3 overflow-auto h-screen' : ''}`}>
@@ -192,7 +192,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
           <div className="w-9 h-9 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0"><Server className="w-4 h-4 text-[#E5E7EB]"/></div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base font-black font-title truncate text-[#F3F4F6]">{hostname} — Visão Geral</h1>
+              <h1 className="text-base font-semibold font-title truncate text-[#F3F4F6]">{hostname} — Visão Geral</h1>
               <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full border ${isConnected?'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35':'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'}`}>{isConnected?'ONLINE':'OFFLINE'}</span>
               {isStaleData && <span className="text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35">cache</span>}
             </div>
@@ -224,7 +224,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
       <div className="grid grid-cols-1 xl:grid-cols-12 gap-2.5">
         <div className="xl:col-span-7 space-y-2.5">
           <div className={`${panelCard} p-3`}>
-            <div className="flex items-center justify-between mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Desempenho (histórico recente)</div><div className="text-[10px] font-mono text-[#A1A7B3]">{history.length} pontos</div></div>
+            <div className="flex items-center justify-between mb-2"><div className="text-xs font-semibold font-title flex items-center gap-2 text-[#F3F4F6]"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Desempenho (histórico recente)</div><div className="text-[10px] font-mono text-[#A1A7B3]">{history.length} pontos</div></div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
               {[{l:'CPU',d:cpuHist,c:'#E5E7EB',u:'%',h:42},{l:'RAM',d:ramHist,c:'#60A5FA',u:'%',h:42},{l:'Temp',d:tempHist.length?tempHist:(tempMain!=null?[tempMain]:[]),c:'#FBBF24',u:'°C',h:42},{l:'Rede ↓ KB/s',d:netDownHist,c:'#34D399',u:'',h:42},{l:'Rede ↑ KB/s',d:netUpHist,c:'#94A3B8',u:'',h:42},{l:'Ping ms',d:pingHist,c:'#F87171',u:'',h:42}].map(ch=> (
                 <div key={ch.l} className="border border-white/[0.1] rounded-xl p-2 bg-white/[0.04]">
@@ -242,7 +242,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
           </div>
 
           <div className={`${panelCard} p-3`}>
-            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Camera className="w-4 h-4 text-[#E5E7EB]"/>Câmeras ao vivo</div><button onClick={()=>onSelectTab?.('cameras')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir aba</button></div>
+            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-semibold font-title flex items-center gap-2 text-[#F3F4F6]"><Camera className="w-4 h-4 text-[#E5E7EB]"/>Câmeras ao vivo</div><button onClick={()=>onSelectTab?.('cameras')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir aba</button></div>
             {cams.length ? (
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {cams.slice(0,2).map((cam:any)=> (
@@ -253,7 +253,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
           </div>
 
           <div className={`${panelCard} p-3`}>
-            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Container className="w-4 h-4 text-[#E5E7EB]"/>Docker</div><button onClick={()=>onSelectTab?.('services')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir</button></div>
+            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-semibold font-title flex items-center gap-2 text-[#F3F4F6]"><Container className="w-4 h-4 text-[#E5E7EB]"/>Docker</div><button onClick={()=>onSelectTab?.('services')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir</button></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-24 overflow-auto pr-1">
               {dock.length ? dock.slice(0,4).map((c:any,i:number)=>{ const st=String(c.status||c.State||''); const up=/up|running/i.test(st); return (
                 <div key={c.id||i} className="text-[11px] font-mono flex items-center justify-between gap-2 border border-white/[0.1] rounded-lg px-2.5 py-1.5 bg-white/[0.04]">
@@ -271,7 +271,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
 
         <div className="xl:col-span-5 space-y-2.5">
           <div className={`${panelCard} p-3`}>
-            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Network className="w-4 h-4 text-[#E5E7EB]"/>Rede & Ping</div><div className="flex gap-2"><button onClick={()=>onSelectTab?.('ping')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">ping</button><button onClick={()=>onSelectTab?.('network')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">rede</button></div></div>
+            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-semibold font-title flex items-center gap-2 text-[#F3F4F6]"><Network className="w-4 h-4 text-[#E5E7EB]"/>Rede & Ping</div><div className="flex gap-2"><button onClick={()=>onSelectTab?.('ping')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">ping</button><button onClick={()=>onSelectTab?.('network')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">rede</button></div></div>
             <div className="text-[10px] font-mono grid grid-cols-2 gap-1.5 mb-2">
               <div className="bg-white/[0.045] border border-white/[0.1] rounded-lg p-2"><div className="text-[#A1A7B3] text-[10px]">IPv4 / IPv6</div><div className="font-bold text-[#F3F4F6] truncate">{network?.primaryIp||'—'} {network?.primaryIpv6?`/ ${network.primaryIpv6}`:''}</div></div>
               <div className="bg-white/[0.045] border border-white/[0.1] rounded-lg p-2"><div className="text-[#A1A7B3] text-[10px]">Ping médio</div><div className="font-bold text-[#F3F4F6] tabular-nums">{ping?.average_ms!=null?`${Number(ping.average_ms).toFixed(1)}ms`:'—'}</div></div>
@@ -285,7 +285,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
           </div>
 
           <div className={`${panelCard} p-3`}>
-            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Router className="w-4 h-4 text-[#E5E7EB]"/>MikroTik detalhado</div><button onClick={()=>onSelectTab?.('mikrotik')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir</button></div>
+            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-semibold font-title flex items-center gap-2 text-[#F3F4F6]"><Router className="w-4 h-4 text-[#E5E7EB]"/>MikroTik detalhado</div><button onClick={()=>onSelectTab?.('mikrotik')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir</button></div>
             <div className="text-[10px] font-mono mb-2 grid grid-cols-2 lg:grid-cols-4 gap-1.5">
               <div className="bg-white/[0.045] border border-white/[0.1] rounded-lg p-1.5"><div className="text-[#A1A7B3] text-[10px]">Identidade</div><div className="font-bold text-[#F3F4F6] truncate">{mk?.identity?.name||'—'}</div></div>
               <div className="bg-white/[0.045] border border-white/[0.1] rounded-lg p-1.5"><div className="text-[#A1A7B3] text-[10px]">Modelo/Versão</div><div className="font-bold text-[#F3F4F6] truncate">{mk?.resource?.['board-name']||'—'} {mk?.resource?.version||''}</div></div>
@@ -309,7 +309,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
           </div>
 
           <div className={`${panelCard} p-3`}>
-            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Shield className="w-4 h-4 text-[#E5E7EB]"/>Segurança / AdGuard / Backup</div><div className="flex gap-2"><button onClick={()=>onSelectTab?.('security')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">seg</button><button onClick={()=>onSelectTab?.('adguard')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">adguard</button></div></div>
+            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-semibold font-title flex items-center gap-2 text-[#F3F4F6]"><Shield className="w-4 h-4 text-[#E5E7EB]"/>Segurança / AdGuard / Backup</div><div className="flex gap-2"><button onClick={()=>onSelectTab?.('security')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">seg</button><button onClick={()=>onSelectTab?.('adguard')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">adguard</button></div></div>
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-1.5 text-[10px] font-mono">
               <div className="bg-white/[0.045] border border-white/[0.1] rounded-lg p-1.5"><div className="text-[#A1A7B3] text-[10px]">Ameaça</div><div className={`font-bold ${sec?.isUnderAttack?'text-[#F87171]':'text-[#F3F4F6]'}`}>{sec?.threatLevel||'—'}</div></div>
               <div className="bg-white/[0.045] border border-white/[0.1] rounded-lg p-1.5"><div className="text-[#A1A7B3] text-[10px]">Falhas 24h/1h</div><div className="font-bold text-[#F3F4F6] tabular-nums">{sec?.totalFailedAttempts24h ?? 0}/{sec?.failedAttemptsLastHour ?? 0}</div></div>
@@ -323,7 +323,7 @@ export const OverviewTab: React.FC<OverviewTabProps> = ({ server, status, temper
           </div>
 
           <div className={`${panelCard} p-3`}>
-            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-black font-title flex items-center gap-2 text-[#F3F4F6]"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Serviços/Proc</div><button onClick={()=>onSelectTab?.('services')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir</button></div>
+            <div className="flex items-center justify-between flex-wrap gap-1 mb-2"><div className="text-xs font-semibold font-title flex items-center gap-2 text-[#F3F4F6]"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Serviços/Proc</div><button onClick={()=>onSelectTab?.('services')} className="text-[11px] font-bold text-[#D1D5DB] hover:text-white underline py-1 px-1.5 cursor-pointer">abrir</button></div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-1.5">
               <div className="space-y-1 max-h-24 overflow-auto">
                 {svcs.slice(0,4).map((s:any,i:number)=>{ const st=String(s.status||s.active||'').toLowerCase(); const ok=st.includes('online')||st.includes('active')||st==='running'||s.active===true; return (<div key={s.name||i} className="text-[10px] font-mono flex justify-between gap-2 border border-white/[0.08] bg-white/[0.03] rounded-lg px-2 py-1"><span className="truncate text-[#F3F4F6]">{s.name||s.service}</span><span className={ok?'text-[#34D399]':'text-[#F87171]'}>{ok?'up':'down'}</span></div>); })}

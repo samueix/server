@@ -29,7 +29,7 @@ function LineChart({ series, labels, yMax, unit = '', height = 160 }: { series: 
   </div>;
 }
 function Stat({ label, value, sub }: { label: string; value: React.ReactNode; sub?: string }) {
-  return <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)]"><div className="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">{label}</div><div className="text-lg font-black font-title text-[#F3F4F6] mt-1 break-all">{value}</div>{sub && <div className="text-[11px] font-mono text-[#A1A7B3] mt-1">{sub}</div>}</div>;
+  return <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5"><div className="text-[11px] font-bold uppercase tracking-wider text-[#9CA3AF]">{label}</div><div className="text-lg font-semibold font-title text-[#F3F4F6] mt-1 break-all">{value}</div>{sub && <div className="text-[11px] font-mono text-[#A1A7B3] mt-1">{sub}</div>}</div>;
 }
 function Table({ cols, rows }: { cols: string[]; rows: React.ReactNode[][] }) {
   return <div className="overflow-auto border border-white/[0.12] rounded-xl bg-white/[0.03]"><table className="w-full min-w-[560px] text-xs font-mono text-[#F3F4F6]"><thead className="bg-white/[0.06] text-[#E5E7EB]"><tr>{cols.map(c=><th key={c} className="text-left p-2.5 border-b border-white/[0.1] whitespace-nowrap font-bold">{c}</th>)}</tr></thead><tbody className="divide-y divide-white/[0.08]">{rows.length?rows.map((r,i)=><tr key={i} className="hover:bg-white/[0.04] transition-colors">{r.map((c,j)=><td key={j} className="p-2.5 align-top">{c}</td>)}</tr>):<tr><td className="p-3.5 text-[#9CA3AF]" colSpan={cols.length}>Sem dados</td></tr>}</tbody></table></div>;
@@ -266,7 +266,7 @@ function TopologyMap({ root, pos, onMove }: { root: TopoNode; pos: Record<string
           </svg>
           {flat.map(f=>{ const p=getPos(f);
             return <div key={f.id} data-node onPointerDown={(e)=>{ e.preventDefault(); e.stopPropagation(); setDrag({id:f.id,ox:p.x,oy:p.y,sx:e.clientX,sy:e.clientY}); }}
-              className="absolute cursor-grab active:cursor-grabbing select-none bg-[#181B20]/90 border border-white/[0.16] rounded-xl shadow-[0_8px_20px_rgba(0,0,0,0.45)] px-2.5 py-1.5 text-[#F3F4F6]" style={{left:p.x,top:p.y,width:210}}>
+              className="absolute cursor-grab active:cursor-grabbing select-none bg-[#14171C]/95 border border-white/[0.16] rounded-xl px-2.5 py-1.5 text-[#F3F4F6]" style={{left:p.x,top:p.y,width:210}}>
               <div className="flex items-center gap-1.5 text-xs font-bold"><NodeIcon node={f.node} /><span className="truncate">{f.node.label}</span></div>
               {f.node.sub && <div className="text-[10px] font-mono text-[#9CA3AF] truncate">{f.node.sub}</div>}
               {f.node.online!==undefined && <div className={`text-[10px] font-bold ${f.node.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{f.node.online?'online':'offline'}</div>}
@@ -448,8 +448,8 @@ export const MikroTikTab: React.FC = () => {
   const neighbors = (data?.neighbors || []) as any[];
 
   return <div className="space-y-4 font-sans text-[#F3F4F6]">
-    <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
-      <div className="flex items-start gap-3 min-w-0"><div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0"><Router className="w-5 h-5 text-[#E5E7EB]"/></div><div className="min-w-0"><h2 className="text-lg sm:text-xl font-black font-title tracking-tight text-white">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-0.5 break-words">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''} • IP atual: <span className="font-mono font-bold text-[#F3F4F6]">{currentMkIp}</span></p></div></div>
+    <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="flex items-start gap-3 min-w-0"><div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0"><Router className="w-5 h-5 text-[#E5E7EB]"/></div><div className="min-w-0"><h2 className="text-lg sm:text-xl font-semibold font-title tracking-tight text-white">Network Center / MikroTik</h2><p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-0.5 break-words">RouterOS 8728 • inventário/histórico local • auto 3s. {data?.identity?.name||''} • IP atual: <span className="font-mono font-bold text-[#F3F4F6]">{currentMkIp}</span></p></div></div>
       <div className="flex flex-wrap items-center gap-2">
         <div className="flex items-center gap-1 p-1 bg-white/[0.05] border border-white/[0.12] rounded-xl">
           <button onClick={()=>{setMkView('dashboard'); localStorage.setItem('mikrotik_view','dashboard');}} className={`min-h-[36px] px-2.5 py-1.5 rounded-lg text-xs font-bold border cursor-pointer transition-colors ${mkView==='dashboard'?'bg-white/[0.18] text-white border-white/[0.26]':'bg-transparent text-[#A1A7B3] border-transparent hover:bg-white/[0.08] hover:text-white'}`}>Dashboard</button>
@@ -461,7 +461,7 @@ export const MikroTikTab: React.FC = () => {
       </div>
     </div>
     {pendingConfirm && (
-      <div className="p-4 rounded-2xl bg-[#1C2027]/95 border border-[#F59E0B]/40 shadow-[0_12px_30px_rgba(0,0,0,0.5)] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+      <div className="p-4 rounded-2xl bg-[#1C2027]/95 border border-[#F59E0B]/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="text-xs sm:text-sm font-bold text-[#FDE68A]">{pendingConfirm.title}</div>
           <div className="text-[11px] font-mono text-[#D1D5DB] mt-0.5">{pendingConfirm.detail}</div>
@@ -473,10 +473,10 @@ export const MikroTikTab: React.FC = () => {
       </div>
     )}
     {error && <div className="bg-[#EF4444]/15 border border-[#EF4444]/35 text-[#FCA5A5] rounded-2xl p-4 text-sm flex flex-col sm:flex-row sm:items-center justify-between gap-3"><div className="flex gap-2"><AlertTriangle className="w-4 h-4 mt-0.5 shrink-0"/><div><div className="font-bold">Erro MikroTik</div><div className="font-mono text-xs mt-1">{error}</div></div></div><button type="button" onClick={refresh} className="min-h-[38px] px-3 py-1.5 rounded-xl bg-white/[0.1] hover:bg-white/[0.18] border border-[#EF4444]/40 text-xs font-mono font-bold text-white cursor-pointer self-start sm:self-auto">Tentar novamente</button></div>}
-    {loading && <div className="p-8 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] text-center font-semibold text-[#A1A7B3]">Consultando MikroTik...</div>}
-    {!loading && !data?.ok && !error && <div className="p-8 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] text-center space-y-3"><div className="text-sm font-bold text-[#E5E7EB]">Sem resposta do MikroTik</div><button type="button" onClick={refresh} className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-xs font-mono font-bold text-white cursor-pointer">Tentar novamente</button></div>}
+    {loading && <div className="p-8 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] text-center font-semibold text-[#A1A7B3]">Consultando MikroTik...</div>}
+    {!loading && !data?.ok && !error && <div className="p-8 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] text-center space-y-3"><div className="text-sm font-bold text-[#E5E7EB]">Sem resposta do MikroTik</div><button type="button" onClick={refresh} className="min-h-[38px] px-3.5 py-1.5 rounded-xl bg-white/[0.12] hover:bg-white/[0.2] border border-white/[0.2] text-xs font-mono font-bold text-white cursor-pointer">Tentar novamente</button></div>}
     {data?.ok && mkView === 'webui' && (
-      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
+      <div className="rounded-2xl bg-[#14171C]/90 border border-white/[0.12] overflow-hidden">
         <div className="px-3.5 sm:px-4 py-3 border-b border-white/[0.1] bg-white/[0.04] flex items-center justify-between gap-2 flex-wrap">
           <div className="text-xs font-mono text-[#A1A7B3]">WebFig/WebUI embutido via proxy do painel (mesma origem). IP MikroTik: <b className="text-[#F3F4F6]">{currentMkIp}</b></div>
           <a href={webUiUrl} target="_blank" rel="noreferrer" className="min-h-[36px] inline-flex items-center px-3 py-1.5 rounded-xl bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] text-xs font-bold text-[#F3F4F6] transition-colors">Abrir em nova aba</a>
@@ -494,8 +494,8 @@ export const MikroTikTab: React.FC = () => {
         <Stat label="Wi-Fi" value={wifi.length} sub={`${leases.length} leases DHCP`}/>
       </div>
 
-      <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-2.5">
-        <div className="font-black font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>Status IPv4/IPv6 e delegação LAN</div>
+      <div className="p-4 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] space-y-2.5">
+        <div className="font-semibold font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>Status IPv4/IPv6 e delegação LAN</div>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 text-xs font-mono">
           <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="font-bold text-[#9CA3AF]">IPv4 WAN (ether1)</div><div className="font-bold text-[#F3F4F6] mt-0.5">{((data.addresses||[]).find((a:any)=>a.interface==='ether1')?.address)||'—'}</div><div className="text-[#A1A7B3] mt-0.5">Gateway: {((data.routes||[]).find((r:any)=>r['dst-address']==='0.0.0.0/0')?.gateway)||'—'} • NAT masquerade: {(data.nat||[]).some((n:any)=>n.action==='masquerade'&&n['out-interface']==='ether1')?'ativo':'não detectado'}</div></div>
           <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="font-bold text-[#9CA3AF]">IPv4 LAN (bridge-LAN)</div><div className="font-bold text-[#F3F4F6] mt-0.5">{((data.addresses||[]).find((a:any)=>String(a.interface||'').includes('bridge-LAN'))?.address)||'—'}</div><div className="text-[#A1A7B3] mt-0.5">DHCP: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.name||'—'} • Pool: {(data.dhcpServers||[]).find((d:any)=>d.disabled!=='true')?.['address-pool']||'—'}</div></div>
@@ -505,15 +505,15 @@ export const MikroTikTab: React.FC = () => {
         <div className="text-[11px] text-[#9CA3AF]">Para IPv6 LAN funcionar, o roteador upstream precisa delegar prefixo (DHCPv6-PD/RA). Se aparecer “não detectada”, o MikroTik não tem prefixo para anunciar na intrarede.</div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>Vizinhos do MikroTik (LLDP/MNDP/CDP) — tempo real</div>
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>Vizinhos do MikroTik (LLDP/MNDP/CDP) — tempo real</div>
         <Table cols={['Interface','Identidade','IP','MAC','Plataforma','Versão','Caps']} rows={neighbors.map((n:any)=>[
           n.interface||'—', n.identity||<span className="text-[#9CA3AF]">(sem identity)</span>, n.address||'—', n['mac-address']||'—', n.platform||'—', n.version||'—', <span className="text-[10px] break-all">{n['system-caps']||n['board']||'—'}</span>
         ])} />
         {neighbors.length===0 && <div className="text-[11px] text-[#A1A7B3] font-mono border border-white/[0.12] rounded-xl p-3 bg-white/[0.045]">Nenhum vizinho detectado. O MikroTik está com discovery ativo (MNDP/LLDP/CDP). Vizinhos só aparecem se o equipamento anunciar; switches/ONU/ISP muitas vezes não anunciam.</div>}
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Network className="w-4 h-4 text-[#E5E7EB]"/>Topologia da rede</div>
-        <div className="border border-white/[0.12] rounded-2xl bg-[#181B20]/72 backdrop-blur-md p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)] overflow-auto">
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Network className="w-4 h-4 text-[#E5E7EB]"/>Topologia da rede</div>
+        <div className="border border-white/[0.12] rounded-2xl bg-[#14171C]/90 p-3.5 overflow-auto">
           <div className="flex items-center justify-between gap-2 mb-3 flex-wrap">
             <div className="text-[10px] font-mono text-[#9CA3AF]">Tempo real (poll 3s). Montada de bridge/ARP/DHCP/Wi‑Fi + vizinhos discovery.</div>
             <div className="flex gap-2">
@@ -527,7 +527,7 @@ export const MikroTikTab: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Cable className="w-4 h-4 text-[#E5E7EB]"/>Portas físicas / topologia</div>
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Cable className="w-4 h-4 text-[#E5E7EB]"/>Portas físicas / topologia</div>
         <Table cols={['Porta','Link','Velocidade','Papel','Dispositivos']} rows={(() => {
           const eth = (data?.ethernet || []) as any[];
           const ifs = (data?.interfaces || []) as any[];
@@ -549,7 +549,7 @@ export const MikroTikTab: React.FC = () => {
         })()} />
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Users className="w-4 h-4 text-[#E5E7EB]"/>Inventário de dispositivos</div>
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Users className="w-4 h-4 text-[#E5E7EB]"/>Inventário de dispositivos</div>
         <Table cols={['Nome/Host','IP','MAC','Tipo/Fabricante','Conexão','Sinal','Último visto','Status','Ações']} rows={devices.map((d:any)=>[
           <div><div className="font-bold flex items-center gap-1.5 text-[#F3F4F6]"><span className="inline-flex w-5 h-5 items-center justify-center rounded border border-white/[0.16] bg-white/[0.08] text-[#E5E7EB]"><DeviceGlyph icon={iconForDevice(d)} /></span>{d.nickname||d.hostname||'—'}</div><div className="text-[#9CA3AF]">{d.hostname||''}</div></div>, d.ip||d.last_ip||'—', d.mac, <div><div>{d.device_type||'unknown'}</div><div className="text-[#9CA3AF]">{d.vendor||''}</div></div>, `${d.connection||'—'}${d.interface?` (${d.interface})`:''}`, d.signal_dbm?`${d.signal_dbm} dBm`:'—', d.last_seen?new Date(d.last_seen).toLocaleString('pt-BR'):'—', <span className={Number(d.online)?'text-[#6EE7B7] font-bold':'text-[#FCA5A5] font-bold'}>{Number(d.online)?'online':'offline'}</span>,
           <div className="flex gap-1.5 flex-wrap items-center">
@@ -563,16 +563,16 @@ export const MikroTikTab: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Wifi className="w-4 h-4 text-[#E5E7EB]"/>Wi-Fi (rádio MikroTik)</div>
+        <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Wifi className="w-4 h-4 text-[#E5E7EB]"/>Wi-Fi (rádio MikroTik)</div>
           <Table cols={['IP','MAC','Sinal','TX/RX','Uptime']} rows={wifi.map((w:any)=>[w['last-ip']||'—', w['mac-address'], w['signal-strength']||'—', `${w['tx-rate']||'—'} / ${w['rx-rate']||'—'}`, w.uptime||'—'])} />
         </div>
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><History className="w-4 h-4 text-[#E5E7EB]"/>Eventos recentes</div>
+        <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><History className="w-4 h-4 text-[#E5E7EB]"/>Eventos recentes</div>
           <Table cols={['Quando','Evento','Dispositivo','Detalhe']} rows={events.slice(0,20).map((e:any)=>[e.ts?new Date(e.ts).toLocaleString('pt-BR'):'—', e.event_type, `${e.hostname||''} ${e.ip||''} ${e.mac||''}`.trim(), e.details||'—'])} />
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Banda por dispositivo</div>
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-2.5">
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Banda por dispositivo</div>
+        <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5 space-y-2.5">
           <div className="flex justify-between text-[11px] font-mono text-[#9CA3AF]"><span>Base: /ip/firewall/connection (orig-rate/repl-rate)</span><span>{bandwidth?.ts?new Date(bandwidth.ts).toLocaleTimeString('pt-BR'):'—'}</span></div>
           {(() => {
             const bw = new Map<string,any>((bandwidth?.devices||[]).map((x:any)=>[String(x.ip),x]));
@@ -585,26 +585,26 @@ export const MikroTikTab: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Histórico (snapshots locais)</div>
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Histórico (snapshots locais)</div>
         {(() => {
           const history = snapshots.slice().reverse().map((s:any)=>{ const r=s.resource||{}; const total=Number(r['total-memory']||0); const free=Number(r['free-memory']||0); return { ts:s.ts, cpu:Number(r['cpu-load']||0), ram: total?Math.round(((total-free)/total)*100):0, wifi:(s.wifi||[]).length, leases:(s.leases||[]).length, interfaces:s.interfaces||[] }; });
           const traffic:any[] = []; for(let i=1;i<history.length;i++){ const a=history[i-1], b=history[i]; const dt=(new Date(b.ts).getTime()-new Date(a.ts).getTime())/1000; if(!(dt>0)) continue; const sum=(s:any,k:string)=>(s.interfaces||[]).reduce((acc:number,x:any)=>acc+Number(x[k]||0),0); let drx=sum(b,'rx-byte')-sum(a,'rx-byte'); let dtx=sum(b,'tx-byte')-sum(a,'tx-byte'); if(drx<0) drx=0; if(dtx<0) dtx=0; traffic.push({ ts:b.ts, rx:(drx*8)/dt/1e6, tx:(dtx*8)/dt/1e6 }); }
           const labels = history.map((h:any)=>h.ts); const tLabels = traffic.map((t:any)=>t.ts);
           return <div className="grid grid-cols-1 xl:grid-cols-2 gap-3">
-            <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">CPU e RAM (%)</div><LineChart series={[{name:'CPU',color:'#F59E0B',values:history.map((h:any)=>h.cpu)},{name:'RAM',color:'#E5E7EB',values:history.map((h:any)=>h.ram)}]} labels={labels} yMax={100} unit="%" /></div>
-            <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">Clientes Wi‑Fi e leases DHCP</div><LineChart series={[{name:'Wi‑Fi',color:'#60A5FA',values:history.map((h:any)=>h.wifi)},{name:'Leases',color:'#34D399',values:history.map((h:any)=>h.leases)}]} labels={labels} unit="" /></div>
-            <div className="xl:col-span-2 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)]"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">Tráfego total (Mbps, delta entre snapshots)</div><LineChart series={[{name:'Download',color:'#60A5FA',values:traffic.map((t:any)=>t.rx)},{name:'Upload',color:'#F59E0B',values:traffic.map((t:any)=>t.tx)}]} labels={tLabels} unit="Mbps" /></div>
+            <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">CPU e RAM (%)</div><LineChart series={[{name:'CPU',color:'#F59E0B',values:history.map((h:any)=>h.cpu)},{name:'RAM',color:'#E5E7EB',values:history.map((h:any)=>h.ram)}]} labels={labels} yMax={100} unit="%" /></div>
+            <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">Clientes Wi‑Fi e leases DHCP</div><LineChart series={[{name:'Wi‑Fi',color:'#60A5FA',values:history.map((h:any)=>h.wifi)},{name:'Leases',color:'#34D399',values:history.map((h:any)=>h.leases)}]} labels={labels} unit="" /></div>
+            <div className="xl:col-span-2 bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5"><div className="text-[11px] font-bold mb-1.5 text-[#E5E7EB]">Tráfego total (Mbps, delta entre snapshots)</div><LineChart series={[{name:'Download',color:'#60A5FA',values:traffic.map((t:any)=>t.rx)},{name:'Upload',color:'#F59E0B',values:traffic.map((t:any)=>t.tx)}]} labels={tLabels} unit="Mbps" /></div>
             <div className="xl:col-span-2 text-[10px] font-mono text-[#9CA3AF]">{history.length} amostras locais (poll 15s, retenção 7 dias). Taxas de tráfego calculadas por delta de bytes das interfaces.</div>
           </div>;
         })()}
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Cable className="w-4 h-4 text-[#E5E7EB]"/>Interfaces</div>
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Cable className="w-4 h-4 text-[#E5E7EB]"/>Interfaces</div>
         <Table cols={['Nome','Tipo','Estado','MAC','RX','TX']} rows={interfaces.map((i:any)=>[i.name,i.type,<span className={i.running==='true'?'text-[#6EE7B7] font-bold':'text-[#FCA5A5] font-bold'}>{i.running==='true'?'up':'down'}</span>,i['mac-address']||'—',fmtBytes(i['rx-byte']),fmtBytes(i['tx-byte'])])} />
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>IPv6 (roteador e divulgação)</div>
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] space-y-2 text-xs font-mono text-[#D1D5DB]">
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Globe className="w-4 h-4 text-[#E5E7EB]"/>IPv6 (roteador e divulgação)</div>
+        <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5 space-y-2 text-xs font-mono text-[#D1D5DB]">
           {(()=>{ const addrs=(ipv6.addresses||[]).filter((a:any)=>a.disabled!=='true'); const nd=(ipv6.nd||[]).filter((n:any)=>n.disabled!=='true'); const pools=ipv6.pools||[]; const prefixes=ipv6.ndPrefixes||[]; const settings=ipv6.settings||{}; const global=addrs.filter((a:any)=>!String(a.address||'').toLowerCase().startsWith('fe80:')); const linkLocal=addrs.filter((a:any)=>String(a.address||'').toLowerCase().startsWith('fe80:')); const raOn=nd.length>0;
           return <>
             <div><b className="text-white">IPv6 habilitado:</b> {String(settings['disable-ipv6']||'false')==='true'?'não':'sim'} | <b className="text-white">Forward:</b> {String(settings.forward||'')} | <b className="text-white">Accept RA:</b> {String(settings['accept-router-advertisements']||'')}</div>
@@ -618,12 +618,12 @@ export const MikroTikTab: React.FC = () => {
       </div>
 
       <div className="grid grid-cols-1 xl:grid-cols-2 gap-4">
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Shield className="w-4 h-4 text-[#E5E7EB]"/>Firewall</div><Table cols={['#','Chain','Action','In','Comentário']} rows={firewall.map((f:any,i:number)=>[String(i),f.chain,f.action,f['in-interface']||'—',f.comment||'—'])} /></div>
-        <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Network className="w-4 h-4 text-[#E5E7EB]"/>Rotas / NAT</div><Table cols={['Tipo','Destino','Saída/GW','Ativo']} rows={[...routes.map((r:any)=>['route',r['dst-address'],r.gateway||r['immediate-gw']||'—',r.active==='true'?'sim':'não']), ...nat.map((n:any)=>['nat',n.chain,n['out-interface']||n.action||'—',n.disabled==='true'?'não':'sim'])]} /></div>
+        <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Shield className="w-4 h-4 text-[#E5E7EB]"/>Firewall</div><Table cols={['#','Chain','Action','In','Comentário']} rows={firewall.map((f:any,i:number)=>[String(i),f.chain,f.action,f['in-interface']||'—',f.comment||'—'])} /></div>
+        <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Network className="w-4 h-4 text-[#E5E7EB]"/>Rotas / NAT</div><Table cols={['Tipo','Destino','Saída/GW','Ativo']} rows={[...routes.map((r:any)=>['route',r['dst-address'],r.gateway||r['immediate-gw']||'—',r.active==='true'?'sim':'não']), ...nat.map((n:any)=>['nat',n.chain,n['out-interface']||n.action||'—',n.disabled==='true'?'não':'sim'])]} /></div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Diagnóstico (executado no roteador)</div>
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] space-y-3">
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><Activity className="w-4 h-4 text-[#E5E7EB]"/>Diagnóstico (executado no roteador)</div>
+        <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5 space-y-3">
           <div className="flex flex-col sm:flex-row gap-2 items-stretch sm:items-center">
             <input value={pingTarget} onChange={e=>setPingTarget(e.target.value)} className="min-h-[44px] sm:min-h-[38px] px-3 py-2 border border-white/[0.14] bg-white/[0.06] text-[#F3F4F6] placeholder-[#9CA3AF]/60 rounded-xl font-mono text-base sm:text-xs w-full sm:w-64 focus:outline-none focus:ring-2 focus:ring-white/25" placeholder="IP ou host" />
             <div className="flex gap-2 flex-wrap">
@@ -711,8 +711,8 @@ export const MikroTikTab: React.FC = () => {
         </div>
       </div>
 
-      <div className="space-y-2"><div className="font-black font-title flex items-center gap-2 text-white"><ShieldCheck className="w-4 h-4 text-[#E5E7EB]"/>DNS do roteador / bloqueador</div>
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-3.5 shadow-[0_8px_24px_rgba(0,0,0,0.35)] space-y-2.5">
+      <div className="space-y-2"><div className="font-semibold font-title flex items-center gap-2 text-white"><ShieldCheck className="w-4 h-4 text-[#E5E7EB]"/>DNS do roteador / bloqueador</div>
+        <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-3.5 space-y-2.5">
           <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[11px] font-mono text-[#D1D5DB]">
             <span>DNS atual: <b className="text-white">{routerDns || '—'}</b></span>
             <span>DHCP LAN: <b className="text-white">{dhcpDns || '—'}</b></span>

@@ -240,73 +240,89 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
   }, [queryLogs, searchTerm]);
 
   // Sem supressão de papel — isAdmin controla ações administrativas
-
-  const cardBase = "bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl";
+  const cardBase = "bg-[#14171C]/90 border border-white/[0.08] rounded-xl";
+  const btnBase = "h-10 sm:h-9 px-3 rounded-lg border text-xs font-medium transition-colors flex items-center justify-center gap-1.5 disabled:opacity-45 disabled:cursor-default shrink-0 cursor-pointer";
+  const neutralBtn = `${btnBase} bg-white/[0.04] hover:bg-white/[0.08] border-white/[0.08] hover:border-white/[0.14] text-[#C4CAD4] hover:text-white`;
+  const strongBtn = `${btnBase} bg-white/[0.09] hover:bg-white/[0.14] border-white/[0.12] text-white`;
+  const dangerBtn = `${btnBase} bg-[#EF4444]/10 hover:bg-[#EF4444]/15 border-[#EF4444]/25 text-[#FCA5A5]`;
+  const successBtn = `${btnBase} bg-[#22C55E]/10 hover:bg-[#22C55E]/15 border-[#22C55E]/25 text-[#6EE7B7]`;
+  const rowActionBtn = "px-2 py-1 rounded-md border font-mono font-medium text-[10px] disabled:opacity-45 transition-colors cursor-pointer";
+  const rowAllowBtn = `${rowActionBtn} border-[#22C55E]/25 bg-[#22C55E]/10 text-[#6EE7B7] hover:bg-[#22C55E]/15`;
+  const rowBlockBtn = `${rowActionBtn} border-[#EF4444]/25 bg-[#EF4444]/10 text-[#FCA5A5] hover:bg-[#EF4444]/15`;
+  const tableWrap = "overflow-x-auto border border-white/[0.07] rounded-lg";
+  const theadCls = "bg-white/[0.03] text-[#8B93A1] border-b border-white/[0.07] text-[11px] uppercase tracking-wider";
+  const thCls = "py-2.5 px-3.5 font-medium";
+  const tdCls = "py-2.5 px-3.5";
+  const subTabs: Array<{ id: typeof activeSubTab; label: string }> = [
+    { id: 'overview', label: 'Visão geral' },
+    { id: 'queries', label: `Top domínios (${stats?.top_queried_domains.length || 0})` },
+    { id: 'blocked', label: `Top bloqueados (${stats?.top_blocked_domains.length || 0})` },
+    { id: 'clients', label: `Clientes (${stats?.top_clients.length || 0})` },
+    { id: 'upstreams', label: 'Servidores upstream' },
+  ];
 
   return (
-    <div className="space-y-4 font-sans text-[#F3F4F6]">
-      {/* Top Header NOC Style */}
-      <div className={`${cardBase} p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4`}>
-        <div className="flex items-center gap-3">
-          <div className={`w-10 h-10 rounded-xl border flex items-center justify-center shrink-0 ${
-            isOnline ? 'bg-[#22C55E]/15 border-[#22C55E]/35' : 'bg-[#EF4444]/15 border-[#EF4444]/35'
+    <div className="space-y-4 font-sans text-[#F3F4F6] pb-4">
+      {/* Cabeçalho do módulo */}
+      <div className={`${cardBase} p-4 sm:p-5 flex flex-col lg:flex-row lg:items-center justify-between gap-4`}>
+        <div className="flex items-center gap-3 min-w-0">
+          <div className={`w-10 h-10 rounded-lg border flex items-center justify-center shrink-0 ${
+            isOnline ? 'bg-[#22C55E]/10 border-[#22C55E]/20 text-[#6EE7B7]' : 'bg-[#EF4444]/10 border-[#EF4444]/25 text-[#FCA5A5]'
           }`}>
-            {isOnline ? <ShieldCheck className="w-5 h-5 text-[#34D399]" /> : <ShieldAlert className="w-5 h-5 text-[#F87171]" />}
+            {isOnline ? <ShieldCheck className="w-5 h-5" strokeWidth={1.8} /> : <ShieldAlert className="w-5 h-5" strokeWidth={1.8} />}
           </div>
-          <div>
+          <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base font-black text-[#F3F4F6] font-title">AdGuard Home</h2>
+              <h2 className="text-base font-semibold text-[#F3F4F6]">AdGuard Home</h2>
               {isOnline ? (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7] font-bold font-mono">
-                  <span className="w-2 h-2 rounded-full bg-[#34D399]" />
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#22C55E]/10 border border-[#22C55E]/20 text-[#6EE7B7]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#34D399]" />
                   Proteção ativa
                 </span>
               ) : (
-                <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs bg-[#EF4444]/15 border border-[#EF4444]/35 text-[#FCA5A5] font-bold font-mono">
-                  <span className="w-2 h-2 rounded-full bg-[#F87171]" />
+                <span className="inline-flex items-center gap-1.5 px-2 py-0.5 rounded-md text-[11px] font-medium bg-[#EF4444]/10 border border-[#EF4444]/25 text-[#FCA5A5]">
+                  <span className="w-1.5 h-1.5 rounded-full bg-[#F87171]" />
                   AdGuard Home offline
                 </span>
               )}
             </div>
-            <p className="text-xs text-[#A1A7B3] font-medium mt-0.5">
+            <p className="text-xs text-[#8B93A1] mt-0.5">
               Monitoramento DNS, bloqueio de anúncios e telemetria de rede via proxy Nginx (/adguard-api/)
             </p>
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center gap-2 sm:gap-3">
+        <div className="flex flex-wrap items-center gap-2">
           <button
+            type="button"
             onClick={() => setShowAdGuardPanel(v => !v)}
-            className={`min-h-[38px] flex items-center gap-1.5 px-3 py-2 border rounded-xl text-xs font-mono font-bold transition-colors cursor-pointer ${
-              showAdGuardPanel
-                ? 'bg-[#22C55E]/18 text-[#A7F3D0] border-[#22C55E]/40'
-                : 'bg-white/[0.08] hover:bg-white/[0.14] text-[#F3F4F6] border-white/[0.15]'
-            }`}
+            className={showAdGuardPanel ? successBtn : neutralBtn}
             title="Abrir/fechar painel nativo do AdGuard Home integrado"
           >
-            <ShieldCheck className="w-3.5 h-3.5 text-[#34D399]" />
+            <ShieldCheck className="w-3.5 h-3.5" />
             <span>{showAdGuardPanel ? 'Ocultar Painel' : 'Painel AdGuard'}</span>
           </button>
 
-          <div className="text-right hidden sm:block">
-            <span className="text-[10px] text-[#9CA3AF] font-mono font-bold block">Atualização</span>
-            <span className="text-xs text-[#F3F4F6] font-mono font-bold tabular-nums">{lastUpdated}</span>
+          <div className="hidden sm:flex flex-col items-end mr-1 leading-tight">
+            <span className="text-[10px] uppercase tracking-wider text-[#7F8794]">Atualizado</span>
+            <span className="text-xs text-[#C4CAD4] font-mono tabular-nums">{lastUpdated}</span>
           </div>
           {isAdmin && (
             <button
+              type="button"
               onClick={openClearModal}
-              className="min-h-[38px] flex items-center gap-1.5 px-3 py-2 bg-[#EF4444]/12 hover:bg-[#EF4444]/22 border border-[#EF4444]/35 rounded-xl text-xs font-mono font-bold text-[#FCA5A5] transition-colors cursor-pointer"
+              className={dangerBtn}
               title="Limpar histórico de consultas e resetar estatísticas no AdGuard"
             >
-              <Trash2 className="w-3.5 h-3.5 text-[#FCA5A5]" />
+              <Trash2 className="w-3.5 h-3.5" />
               <span>Limpar Histórico</span>
             </button>
           )}
-
           <button
+            type="button"
             onClick={() => fetchAdGuardData(true)}
             disabled={isRefreshing}
-            className="min-h-[38px] flex items-center gap-1.5 px-3.5 py-2 bg-white/[0.16] hover:bg-white/[0.24] border border-white/[0.26] rounded-xl text-xs font-mono font-bold text-white transition-colors disabled:opacity-50 cursor-pointer"
+            className={strongBtn}
             title="Atualizar dados agora"
           >
             <RefreshCw className={`w-3.5 h-3.5 ${isRefreshing ? 'animate-spin' : ''}`} />
@@ -318,165 +334,156 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
       {/* Painel nativo do AdGuard integrado */}
       {showAdGuardPanel && (
         <div className={`${cardBase} overflow-hidden`}>
-          <div className="flex items-center justify-between flex-wrap gap-2 px-3.5 sm:px-4 py-2.5 border-b border-white/[0.1] bg-white/[0.04]">
-            <span className="text-xs font-mono font-black text-[#F3F4F6]">Painel nativo do AdGuard Home integrado — edite filtros, listas, clientes, DNS e todas as rotas aqui</span>
-            <a href={adguardPanelUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-[11px] font-mono font-bold text-[#E5E7EB] hover:underline shrink-0">Abrir em nova aba</a>
+          <div className="flex items-center justify-between flex-wrap gap-2 px-4 py-2.5 border-b border-white/[0.07] bg-white/[0.02]">
+            <span className="text-[11px] font-mono text-[#A1A7B3]">Painel nativo do AdGuard Home — edite filtros, listas, clientes, DNS e demais rotas aqui</span>
+            <a href={adguardPanelUrl} target="_blank" rel="noopener noreferrer nofollow" className="text-[11px] font-mono font-medium text-[#93C5FD] hover:underline shrink-0">Abrir em nova aba</a>
           </div>
           <iframe src={adguardPanelUrl} title="AdGuard Home" className="w-full bg-white h-[65vh] sm:h-[75vh] min-h-[420px] sm:min-h-[680px]" style={{ border: '0' }} />
         </div>
       )}
 
-      {/* Offline Alert Banner */}
+      {/* Banner offline */}
       {!isOnline && !isLoading && (
-        <div className="bg-[#EF4444]/14 backdrop-blur-md border border-[#EF4444]/35 rounded-2xl p-4 text-[#F3F4F6] text-xs flex items-start gap-3">
-          <AlertCircle className="w-5 h-5 text-[#F87171] shrink-0 mt-0.5" />
+        <div className="bg-[#EF4444]/10 border border-[#EF4444]/25 rounded-xl p-4 text-[#F3F4F6] text-xs flex items-start gap-3">
+          <AlertCircle className="w-4 h-4 text-[#F87171] shrink-0 mt-0.5" />
           <div className="space-y-1">
-            <div className="font-black text-[#FCA5A5] text-sm font-title">AdGuard Home offline ou sem conexão</div>
-            <p className="text-[#D1D5DB] font-medium leading-relaxed">
-              Tentando conexão com <code className="bg-white/[0.1] px-1.5 py-0.5 rounded border border-white/[0.15] text-white font-mono font-bold">/adguard-api/</code>.
-              Verifique no terminal se o serviço está ativo com <code className="bg-white/[0.1] px-1.5 py-0.5 rounded border border-white/[0.15] text-white font-mono font-bold">sudo systemctl status AdGuardHome</code> e se o Nginx está encaminhando para a porta 8081.
+            <div className="font-semibold text-[#FCA5A5] text-sm">AdGuard Home offline ou sem conexão</div>
+            <p className="text-[#C4CAD4] leading-relaxed">
+              Tentando conexão com <code className="bg-white/[0.05] px-1.5 py-px rounded border border-white/[0.07] text-white font-mono">/adguard-api/</code>.
+              Verifique no terminal se o serviço está ativo com <code className="bg-white/[0.05] px-1.5 py-px rounded border border-white/[0.07] text-white font-mono">sudo systemctl status AdGuardHome</code> e se o Nginx está encaminhando para a porta 8081.
             </p>
           </div>
         </div>
       )}
 
-      {/* Stale Data Warning Banner */}
+      {/* Aviso de dados desatualizados */}
       {stats?.isStale && (
-        <div className="bg-[#F59E0B]/14 backdrop-blur-md border border-[#F59E0B]/35 rounded-2xl p-3.5 text-[#F3F4F6] text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+        <div className="bg-[#F59E0B]/10 border border-[#F59E0B]/25 rounded-xl p-3.5 text-xs flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="font-bold text-[#FBBF24] font-mono">[Aviso]</span>
-            <span className="font-medium text-[#F3F4F6]">
+            <span className="font-medium text-[#FBBF24] font-mono">[Aviso]</span>
+            <span className="text-[#E5E7EB]">
               Dados desatualizados ({stats.staleAgeSeconds && stats.staleAgeSeconds >= 0 ? `coletados há ${stats.staleAgeSeconds}s` : 'horário anterior'}). Conexão em tempo real indisponível.
             </span>
           </div>
-          <span className="text-xs font-mono font-bold text-[#FBBF24] shrink-0">
+          <span className="text-[11px] font-mono text-[#FBBF24] shrink-0">
             Último sync: {stats.last_updated}
           </span>
         </div>
       )}
 
-      {/* Loading / Erro de conexão */}
+      {/* Carregando / erro */}
       {isLoading && !stats && (
-        <div className={`${cardBase} p-6 flex items-center justify-center gap-2.5 text-xs font-mono text-[#A1A7B3]`}>
-          <RefreshCw className="w-4 h-4 animate-spin text-[#E5E7EB]" />
+        <div className={`${cardBase} p-6 flex items-center justify-center gap-2.5 text-xs font-mono text-[#8B93A1]`}>
+          <RefreshCw className="w-4 h-4 animate-spin text-[#A1A7B3]" />
           <span>Carregando estatísticas e registros do AdGuard Home...</span>
         </div>
       )}
 
       {fetchError && !isLoading && (
-        <div className="bg-[#EF4444]/14 backdrop-blur-md border border-[#EF4444]/35 rounded-2xl p-3.5 text-xs text-[#FCA5A5] flex items-center justify-between gap-3">
+        <div className="bg-[#EF4444]/10 border border-[#EF4444]/25 rounded-xl p-3.5 text-xs text-[#FCA5A5] flex items-center justify-between gap-3">
           <span>{fetchError}</span>
           <button
             type="button"
             onClick={() => fetchAdGuardData(true)}
-            className="px-3 py-1 rounded-lg bg-white/[0.1] hover:bg-white/[0.18] text-white font-mono font-bold border border-white/[0.16] cursor-pointer shrink-0"
+            className="px-3 h-8 rounded-lg bg-white/[0.06] hover:bg-white/[0.1] text-white font-medium border border-white/[0.1] cursor-pointer shrink-0"
           >
             Tentar novamente
           </button>
         </div>
       )}
 
-      {/* KPI Cards Grid (Acumulado Global do AdGuard) */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div className={`${cardBase} p-4 flex flex-col justify-between`}>
-          <div className="flex items-center justify-between text-[#A1A7B3] text-xs font-bold uppercase tracking-wider">
+      {/* Indicadores principais */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <div className={`${cardBase} p-4`}>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-[#8B93A1]">
             <span>Status DNS</span>
-            <Server className="w-4 h-4 text-[#9CA3AF]" />
+            <Server className="w-4 h-4 text-[#7F8794]" strokeWidth={1.8} />
           </div>
-          <div className="mt-3">
-            <div className={`text-2xl font-black tracking-tight font-title ${isOnline ? 'text-[#34D399]' : 'text-[#F87171]'}`}>
-              {isOnline ? 'Online' : 'Desconectado'}
-            </div>
-            <div className="text-xs text-[#A1A7B3] mt-1 flex items-center gap-1.5 font-mono font-bold">
-              {isOnline ? (
-                <>
-                  <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" />
-                  <span>Porta DNS {status?.dns_port || 53} | v{status?.version || 'N/D'}</span>
-                </>
-              ) : (
-                <span className="text-[#F87171]">Sem conexão com a porta 8081</span>
-              )}
-            </div>
+          <div className={`mt-2.5 text-2xl font-semibold tracking-tight ${isOnline ? 'text-[#6EE7B7]' : 'text-[#FCA5A5]'}`}>
+            {isOnline ? 'Online' : 'Desconectado'}
+          </div>
+          <div className="text-[11px] text-[#8B93A1] mt-1.5 flex items-center gap-1.5 font-mono">
+            {isOnline ? (
+              <>
+                <CheckCircle2 className="w-3.5 h-3.5 text-[#34D399]" />
+                <span>Porta DNS {status?.dns_port || 53} • v{status?.version || 'N/D'}</span>
+              </>
+            ) : (
+              <span className="text-[#FCA5A5]">Sem conexão com a porta 8081</span>
+            )}
           </div>
         </div>
 
-        <div className={`${cardBase} p-4 flex flex-col justify-between`}>
-          <div className="flex items-center justify-between text-[#A1A7B3] text-xs font-bold uppercase tracking-wider">
+        <div className={`${cardBase} p-4`}>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-[#8B93A1]">
             <span>Consultas DNS (acumulado)</span>
-            <Globe className="w-4 h-4 text-[#D1D5DB]" />
+            <Globe className="w-4 h-4 text-[#93C5FD]" strokeWidth={1.8} />
           </div>
-          <div className="mt-3">
-            <div className="text-2xl font-black text-[#F3F4F6] tracking-tight font-mono tabular-nums">
-              {isOnline && stats ? stats.num_dns_queries.toLocaleString('pt-BR') : '--'}
-            </div>
-            <div className="text-xs text-[#A1A7B3] mt-1 font-mono font-medium">
-              {isOnline && stats ? 'Total acumulado na janela do AdGuard' : 'Desconectado'}
-            </div>
+          <div className="mt-2.5 text-2xl font-semibold text-[#F3F4F6] tracking-tight font-mono tabular-nums">
+            {isOnline && stats ? stats.num_dns_queries.toLocaleString('pt-BR') : '--'}
+          </div>
+          <div className="text-[11px] text-[#8B93A1] mt-1.5 font-mono">
+            {isOnline && stats ? 'Total acumulado na janela do AdGuard' : 'Desconectado'}
           </div>
         </div>
 
-        <div className={`${cardBase} p-4 flex flex-col justify-between`}>
-          <div className="flex items-center justify-between text-[#A1A7B3] text-xs font-bold uppercase tracking-wider">
+        <div className={`${cardBase} p-4`}>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-[#8B93A1]">
             <span>Bloqueadas (acumulado)</span>
-            <Ban className="w-4 h-4 text-[#F87171]" />
+            <Ban className="w-4 h-4 text-[#F87171]" strokeWidth={1.8} />
           </div>
-          <div className="mt-3">
-            <div className="text-2xl font-black text-[#F87171] tracking-tight flex items-baseline gap-2 font-mono">
-              <span className="tabular-nums">{isOnline && stats ? stats.num_blocked_filtering.toLocaleString('pt-BR') : '--'}</span>
-              {isOnline && stats && (
-                <span className="text-xs font-black text-[#FCA5A5] tabular-nums">
-                  ({stats.blocked_percentage}%)
-                </span>
-              )}
-            </div>
-            <div className="text-xs text-[#A1A7B3] mt-1 font-mono font-medium">
-              {isOnline && stats ? 'Total filtrado no acumulado global' : 'Desconectado'}
-            </div>
+          <div className="mt-2.5 text-2xl font-semibold text-[#F87171] tracking-tight flex items-baseline gap-2 font-mono">
+            <span className="tabular-nums">{isOnline && stats ? stats.num_blocked_filtering.toLocaleString('pt-BR') : '--'}</span>
+            {isOnline && stats && (
+              <span className="text-xs font-medium text-[#FCA5A5] tabular-nums">
+                {stats.blocked_percentage}%
+              </span>
+            )}
+          </div>
+          <div className="text-[11px] text-[#8B93A1] mt-1.5 font-mono">
+            {isOnline && stats ? 'Total filtrado no acumulado global' : 'Desconectado'}
           </div>
         </div>
 
-        <div className={`${cardBase} p-4 flex flex-col justify-between`}>
-          <div className="flex items-center justify-between text-[#A1A7B3] text-xs font-bold uppercase tracking-wider">
+        <div className={`${cardBase} p-4`}>
+          <div className="flex items-center justify-between gap-2 text-[11px] font-medium uppercase tracking-wider text-[#8B93A1]">
             <span>Clientes ativos</span>
-            <Users className="w-4 h-4 text-[#9CA3AF]" />
+            <Users className="w-4 h-4 text-[#A1A7B3]" strokeWidth={1.8} />
           </div>
-          <div className="mt-3">
-            <div className="text-2xl font-black text-[#F3F4F6] tracking-tight font-mono tabular-nums">
-              {isOnline && stats ? stats.top_clients.length : '--'}
-            </div>
-            <div className="text-xs text-[#A1A7B3] mt-1 font-mono font-medium">
-              {isOnline && stats ? `Latência média: ${stats.avg_processing_time_ms} ms` : 'Desconectado'}
-            </div>
+          <div className="mt-2.5 text-2xl font-semibold text-[#F3F4F6] tracking-tight font-mono tabular-nums">
+            {isOnline && stats ? stats.top_clients.length : '--'}
+          </div>
+          <div className="text-[11px] text-[#8B93A1] mt-1.5 font-mono">
+            {isOnline && stats ? `Latência média: ${stats.avg_processing_time_ms} ms` : 'Desconectado'}
           </div>
         </div>
       </div>
 
-      {/* Histórico Temporal de Consultas & Bloqueios */}
+      {/* Histórico temporal */}
       {isOnline && stats && (
-        <div className={`${cardBase} p-3.5 sm:p-5 space-y-3`}>
-          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-white/[0.1]">
+        <div className={`${cardBase} p-4 sm:p-5`}>
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 mb-3 border-b border-white/[0.07]">
             <div className="flex items-center gap-2">
-              <Activity className="w-4 h-4 text-[#34D399]" />
-              <h3 className="text-sm font-black text-[#F3F4F6] font-title">Histórico de consultas DNS (intervalo selecionado)</h3>
+              <Activity className="w-4 h-4 text-[#8B93A1]" strokeWidth={1.8} />
+              <h3 className="text-sm font-semibold text-[#F3F4F6]">Histórico de consultas DNS</h3>
             </div>
-            <div className="text-xs font-mono font-medium text-[#A1A7B3]">
+            <span className="text-[11px] font-mono text-[#7F8794]">
               Série coletada pelo painel • 1h a 7d
-            </div>
+            </span>
           </div>
-
-          <DualQueryChart height={240} />
+          <DualQueryChart height={250} />
         </div>
       )}
 
       {/* Controle rápido: bloquear/desbloquear domínio */}
-      <div className={`${cardBase} p-4 space-y-3`}>
+      <div className={`${cardBase} p-4 sm:p-5 space-y-3`}>
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Ban className="w-4 h-4 text-[#F87171]" />
-            <h3 className="text-sm font-black text-[#F3F4F6] font-title">Bloquear / Desbloquear domínio no AdGuard</h3>
-            <span className="text-[11px] font-mono font-bold text-[#9CA3AF]">User rules (DNS)</span>
+          <div className="flex items-center gap-2 flex-wrap">
+            <Ban className="w-4 h-4 text-[#F87171]" strokeWidth={1.8} />
+            <h3 className="text-sm font-semibold text-[#F3F4F6]">Bloquear / Desbloquear domínio</h3>
+            <span className="text-[10px] font-mono text-[#7F8794] px-1.5 py-0.5 rounded bg-white/[0.04] border border-white/[0.06]">User rules (DNS)</span>
           </div>
-          <span className="text-[11px] font-mono text-[#A1A7B3]">Regras personalizadas: {userRules.length}</span>
+          <span className="text-[11px] font-mono text-[#7F8794]">Regras personalizadas: {userRules.length}</span>
         </div>
         <div className="flex flex-col sm:flex-row gap-2">
           <input
@@ -484,22 +491,24 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             value={domainInput}
             onChange={(e) => setDomainInput(e.target.value)}
             placeholder="ex.: ads.exemplo.com"
-            className="flex-1 min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+            className="flex-1 min-h-[42px] sm:min-h-[36px] px-3 py-2 bg-white/[0.04] border border-white/[0.08] rounded-lg text-base sm:text-xs text-[#F3F4F6] placeholder-[#7F8794] focus:outline-none focus:border-white/[0.22] focus:bg-white/[0.05] font-mono"
           />
           <div className="flex gap-2 flex-wrap w-full sm:w-auto">
             <button
+              type="button"
               onClick={() => handleDomainAction(domainInput, true)}
               disabled={!isAdmin || !isOnline || !domainInput.trim() || domainActionBusy !== null}
-              className="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] disabled:opacity-50 border border-[#EF4444]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer glass-press"
+              className={`flex-1 sm:flex-initial ${dangerBtn}`}
               title={!isAdmin ? 'Disponível apenas para administradores' : 'Adicionar regra de bloqueio (||dominio^$important)'}
             >
               <Ban className="w-3.5 h-3.5" />
               <span>{domainActionBusy === `block:${domainInput.trim()}` ? 'Aplicando...' : 'Bloquear'}</span>
             </button>
             <button
+              type="button"
               onClick={() => handleDomainAction(domainInput, false)}
               disabled={!isAdmin || !isOnline || !domainInput.trim() || domainActionBusy !== null}
-              className="flex-1 sm:flex-initial justify-center min-h-[44px] sm:min-h-[38px] px-3 py-2 bg-[#22C55E]/80 hover:bg-[#22C55E] disabled:opacity-50 border border-[#22C55E]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors flex items-center gap-1.5 cursor-pointer glass-press"
+              className={`flex-1 sm:flex-initial ${successBtn}`}
               title={!isAdmin ? 'Disponível apenas para administradores' : 'Adicionar regra de permissão/whitelist (@@||dominio^$important)'}
             >
               <CheckCircle2 className="w-3.5 h-3.5" />
@@ -507,37 +516,32 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             </button>
           </div>
         </div>
-        <p className="text-[11px] text-[#A1A7B3]">
-          Bloquear cria regra <code className="font-mono bg-white/[0.08] px-1 rounded border border-white/[0.14]">||domínio^$important</code>. Desbloquear/permitir cria exceção <code className="font-mono bg-white/[0.08] px-1 rounded border border-white/[0.14]">@@||domínio^$important</code> nas regras do usuário do AdGuard.
+        <p className="text-[11px] text-[#8B93A1] leading-relaxed">
+          Bloquear cria regra <code className="font-mono bg-white/[0.05] px-1 py-px rounded border border-white/[0.07] text-[#D1D5DB]">||domínio^$important</code>. Desbloquear/permitir cria exceção <code className="font-mono bg-white/[0.05] px-1 py-px rounded border border-white/[0.07] text-[#D1D5DB]">@@||domínio^$important</code> nas regras do usuário do AdGuard.
         </p>
         {domainActionMsg && (
-          <div className={`text-xs font-mono font-bold p-2.5 rounded-xl border ${
+          <div className={`text-[11px] font-mono p-2.5 rounded-lg border ${
             domainActionMsg.type === 'ok'
-              ? 'bg-[#22C55E]/15 border-[#22C55E]/35 text-[#6EE7B7]'
-              : 'bg-[#EF4444]/15 border-[#EF4444]/35 text-[#FCA5A5]'
+              ? 'bg-[#22C55E]/10 border-[#22C55E]/25 text-[#6EE7B7]'
+              : 'bg-[#EF4444]/10 border-[#EF4444]/25 text-[#FCA5A5]'
           }`}>
             {domainActionMsg.text}
           </div>
         )}
       </div>
 
-      {/* Navigation Sub-Tabs & Search Filter */}
-      <div className={`${cardBase} flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3 sm:p-3.5`}>
-        <div className="flex items-center gap-1.5 overflow-x-auto pb-1">
-          {[
-            { id: 'overview', label: 'Visão geral' },
-            { id: 'queries', label: `Top domínios (${stats?.top_queried_domains.length || 0})` },
-            { id: 'blocked', label: `Top bloqueados (${stats?.top_blocked_domains.length || 0})` },
-            { id: 'clients', label: `Clientes (${stats?.top_clients.length || 0})` },
-            { id: 'upstreams', label: 'Servidores upstream' },
-          ].map((tab) => (
+      {/* Sub-abas + filtro */}
+      <div className={`${cardBase} flex flex-col lg:flex-row lg:items-center justify-between gap-3 p-3`}>
+        <div className="inline-flex items-center gap-0.5 p-0.5 rounded-lg bg-white/[0.04] border border-white/[0.07] overflow-x-auto max-w-full">
+          {subTabs.map((tab) => (
             <button
               key={tab.id}
-              onClick={() => setActiveSubTab(tab.id as any)}
-              className={`shrink-0 whitespace-nowrap min-h-[38px] px-3 py-1.5 rounded-full text-xs font-mono font-bold border transition-colors cursor-pointer ${
+              type="button"
+              onClick={() => setActiveSubTab(tab.id)}
+              className={`shrink-0 whitespace-nowrap h-8 px-3 rounded-md text-xs font-medium transition-colors cursor-pointer ${
                 activeSubTab === tab.id
-                  ? 'bg-white/[0.2] text-white border-white/[0.32]'
-                  : 'bg-white/[0.06] text-[#A1A7B3] border-white/[0.14] hover:text-white'
+                  ? 'bg-white/[0.09] text-white'
+                  : 'text-[#8B93A1] hover:text-[#E5E7EB] hover:bg-white/[0.04]'
               }`}
             >
               {tab.label}
@@ -545,85 +549,84 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
           ))}
         </div>
 
-        <div className="relative w-full sm:w-64">
-          <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
+        <div className="relative w-full sm:w-64 shrink-0">
+          <Search className="w-3.5 h-3.5 text-[#7F8794] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="Filtrar domínio, cliente ou regra..."
-            className="w-full min-h-[44px] sm:min-h-[38px] pl-9 pr-3 py-2 bg-white/[0.06] border border-white/[0.14] rounded-xl text-base sm:text-xs text-[#F3F4F6] font-bold placeholder-[#9CA3AF]/60 focus:outline-none focus:ring-2 focus:ring-white/25 font-mono"
+            className="w-full h-10 sm:h-9 pl-8 pr-3 bg-white/[0.04] border border-white/[0.08] rounded-lg text-base sm:text-xs text-[#F3F4F6] placeholder-[#7F8794] focus:outline-none focus:border-white/[0.22] font-mono"
           />
         </div>
       </div>
 
-      {/* Tab 1: Overview */}
+      {/* Visão geral */}
       {activeSubTab === 'overview' && (
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          {/* Top Domínios Bloqueados */}
-          <div className={`${cardBase} p-3.5 sm:p-5 flex flex-col`}>
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.1]">
+          <div className={`${cardBase} p-4 sm:p-5 flex flex-col`}>
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-[#EF4444]/18 border border-[#EF4444]/35 flex items-center justify-center">
+                <div className="w-6 h-6 rounded-md bg-[#EF4444]/10 border border-[#EF4444]/20 flex items-center justify-center">
                   <Ban className="w-3.5 h-3.5 text-[#F87171]" />
                 </div>
-                <h3 className="text-xs font-black text-[#F3F4F6] font-title uppercase tracking-wider">Domínios mais bloqueados</h3>
+                <h3 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider">Domínios mais bloqueados</h3>
               </div>
-              <span className="text-xs text-[#A1A7B3] font-mono font-bold tabular-nums">
+              <span className="text-[11px] text-[#7F8794] font-mono tabular-nums">
                 {filteredBlockedDomains.length} itens
               </span>
             </div>
 
-            <div className="divide-y divide-white/[0.08] mt-2 flex-1 overflow-y-auto max-h-96">
+            <div className="divide-y divide-white/[0.05] mt-2 flex-1 overflow-y-auto max-h-96">
               {filteredBlockedDomains.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#9CA3AF] font-mono font-bold">
+                <div className="py-10 text-center text-[11px] text-[#7F8794] font-mono">
                   {isOnline ? 'Nenhum bloqueio registrado com este filtro' : 'AdGuard Home offline'}
                 </div>
               ) : (
                 filteredBlockedDomains.slice(0, 15).map((item, idx) => {
                   const busy = domainActionBusy === `allow:${item.domain}` || domainActionBusy === `block:${item.domain}`;
                   return (
-                  <div key={item.domain + idx} className="py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-white/[0.04] transition-colors px-1 rounded">
-                    <div className="flex items-center gap-2.5 min-w-0 pr-2 flex-1">
-                      <span className="w-5 text-right font-mono font-bold text-[#9CA3AF]">{idx + 1}.</span>
-                      <span className="font-mono font-bold text-[#F3F4F6] truncate" title={item.domain}>{item.domain}</span>
-                    </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <div className="w-14 bg-white/[0.08] border border-white/[0.12] rounded h-2 hidden sm:block overflow-hidden">
-                        <div className="bg-[#F87171] h-full" style={{ width: `${Math.min(100, item.percentage)}%` }} />
+                    <div key={item.domain + idx} className="py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-white/[0.025] transition-colors px-1.5 rounded-md">
+                      <div className="flex items-center gap-2.5 min-w-0 pr-2 flex-1">
+                        <span className="w-5 text-right font-mono text-[11px] text-[#7F8794]">{idx + 1}.</span>
+                        <span className="font-mono text-[#E5E7EB] truncate" title={item.domain}>{item.domain}</span>
                       </div>
-                      <span className="font-mono text-[#F87171] font-black w-10 text-right tabular-nums">{item.count}</span>
-                      <button
-                        onClick={() => handleDomainAction(item.domain, false)}
-                        disabled={!isOnline || busy}
-                        className="px-2 py-1 rounded border border-[#22C55E]/35 bg-[#22C55E]/15 text-[#6EE7B7] font-mono font-bold text-[10px] hover:bg-[#22C55E]/25 disabled:opacity-50 cursor-pointer"
-                        title="Permitir/desbloquear este domínio"
-                      >{busy ? '...' : 'Permitir'}</button>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <div className="w-14 bg-white/[0.05] rounded-full h-1.5 hidden sm:block overflow-hidden">
+                          <div className="bg-[#F87171]/80 h-full rounded-full" style={{ width: `${Math.min(100, item.percentage)}%` }} />
+                        </div>
+                        <span className="font-mono text-[#F87171] font-semibold w-10 text-right tabular-nums">{item.count}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleDomainAction(item.domain, false)}
+                          disabled={!isOnline || busy}
+                          className={rowAllowBtn}
+                          title="Permitir/desbloquear este domínio"
+                        >{busy ? '...' : 'Permitir'}</button>
+                      </div>
                     </div>
-                  </div>
                   );
                 })
               )}
             </div>
           </div>
 
-          {/* Top Domínios Consultados */}
-          <div className={`${cardBase} p-3.5 sm:p-5 flex flex-col`}>
-            <div className="flex items-center justify-between pb-3 border-b border-white/[0.1]">
+          <div className={`${cardBase} p-4 sm:p-5 flex flex-col`}>
+            <div className="flex items-center justify-between pb-3 border-b border-white/[0.07]">
               <div className="flex items-center gap-2">
-                <div className="w-6 h-6 rounded-lg bg-white/[0.1] border border-white/[0.2] flex items-center justify-center">
-                  <Globe className="w-3.5 h-3.5 text-[#E5E7EB]" />
+                <div className="w-6 h-6 rounded-md bg-white/[0.04] border border-white/[0.07] flex items-center justify-center">
+                  <Globe className="w-3.5 h-3.5 text-[#93C5FD]" />
                 </div>
-                <h3 className="text-xs font-black text-[#F3F4F6] font-title uppercase tracking-wider">Domínios mais consultados</h3>
+                <h3 className="text-xs font-semibold text-[#F3F4F6] uppercase tracking-wider">Domínios mais consultados</h3>
               </div>
-              <span className="text-xs text-[#A1A7B3] font-mono font-bold tabular-nums">
+              <span className="text-[11px] text-[#7F8794] font-mono tabular-nums">
                 {filteredQueriedDomains.length} itens
               </span>
             </div>
 
-            <div className="divide-y divide-white/[0.08] mt-2 flex-1 overflow-y-auto max-h-96">
+            <div className="divide-y divide-white/[0.05] mt-2 flex-1 overflow-y-auto max-h-96">
               {filteredQueriedDomains.length === 0 ? (
-                <div className="py-8 text-center text-xs text-[#9CA3AF] font-mono font-bold">
+                <div className="py-10 text-center text-[11px] text-[#7F8794] font-mono">
                   {isOnline ? 'Nenhuma consulta registrada com este filtro' : 'AdGuard Home offline'}
                 </div>
               ) : (
@@ -631,25 +634,22 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
                   const blockedByRule = isDomainBlockedByUserRule(item.domain);
                   const busy = domainActionBusy === `allow:${item.domain}` || domainActionBusy === `block:${item.domain}`;
                   return (
-                  <div key={item.domain + idx} className="py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-white/[0.04] transition-colors px-1 rounded">
-                    <div className="flex items-center gap-2.5 min-w-0 pr-2 flex-1">
-                      <span className="w-5 text-right font-mono font-bold text-[#9CA3AF]">{idx + 1}.</span>
-                      <span className="font-mono font-bold text-[#F3F4F6] truncate" title={item.domain}>{item.domain}</span>
+                    <div key={item.domain + idx} className="py-2.5 flex items-center justify-between gap-2 text-xs hover:bg-white/[0.025] transition-colors px-1.5 rounded-md">
+                      <div className="flex items-center gap-2.5 min-w-0 pr-2 flex-1">
+                        <span className="w-5 text-right font-mono text-[11px] text-[#7F8794]">{idx + 1}.</span>
+                        <span className="font-mono text-[#E5E7EB] truncate" title={item.domain}>{item.domain}</span>
+                      </div>
+                      <div className="flex items-center gap-2 shrink-0">
+                        <span className="font-mono text-[#E5E7EB] font-semibold w-10 text-right tabular-nums">{item.count}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleDomainAction(item.domain, !blockedByRule)}
+                          disabled={!isOnline || busy}
+                          className={blockedByRule ? rowAllowBtn : rowBlockBtn}
+                          title={blockedByRule ? 'Remover bloqueio/permitir domínio' : 'Bloquear domínio'}
+                        >{busy ? '...' : blockedByRule ? 'Permitir' : 'Bloquear'}</button>
+                      </div>
                     </div>
-                    <div className="flex items-center gap-2 shrink-0">
-                      <span className="font-mono text-[#E5E7EB] font-black w-10 text-right tabular-nums">{item.count}</span>
-                      <button
-                        onClick={() => handleDomainAction(item.domain, !blockedByRule)}
-                        disabled={!isOnline || busy}
-                        className={`px-2 py-1 rounded border font-mono font-bold text-[10px] disabled:opacity-50 cursor-pointer ${
-                          blockedByRule
-                            ? 'border-[#22C55E]/35 bg-[#22C55E]/15 text-[#6EE7B7] hover:bg-[#22C55E]/25'
-                            : 'border-[#EF4444]/35 bg-[#EF4444]/15 text-[#FCA5A5] hover:bg-[#EF4444]/25'
-                        }`}
-                        title={blockedByRule ? 'Remover bloqueio/permitir domínio' : 'Bloquear domínio'}
-                      >{busy ? '...' : blockedByRule ? 'Permitir' : 'Bloquear'}</button>
-                    </div>
-                  </div>
                   );
                 })
               )}
@@ -658,29 +658,29 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
         </div>
       )}
 
-      {/* Tab 2: Full Top Queried Domains */}
+      {/* Todos os domínios consultados */}
       {activeSubTab === 'queries' && (
-        <div className={`${cardBase} p-3.5 sm:p-5`}>
-          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.1] mb-3">
-            <h3 className="text-sm font-black text-[#F3F4F6] font-title">Todos os domínios consultados</h3>
-            <span className="text-xs font-mono font-bold text-[#A1A7B3] tabular-nums">{filteredQueriedDomains.length} domínios</span>
+        <div className={`${cardBase} p-4 sm:p-5`}>
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.07] mb-3">
+            <h3 className="text-sm font-semibold text-[#F3F4F6]">Todos os domínios consultados</h3>
+            <span className="text-[11px] font-mono text-[#7F8794] tabular-nums">{filteredQueriedDomains.length} domínios</span>
           </div>
 
-          <div className="overflow-x-auto border border-white/[0.12] rounded-xl">
-            <table className="w-full min-w-[540px] text-left text-xs font-mono text-[#F3F4F6]">
-              <thead className="bg-white/[0.06] text-[#E5E7EB] border-b border-white/[0.1] text-xs font-black">
+          <div className={tableWrap}>
+            <table className="w-full min-w-[540px] text-left text-xs font-mono text-[#D1D5DB]">
+              <thead className={theadCls}>
                 <tr>
-                  <th className="py-2.5 px-3.5 w-12">#</th>
-                  <th className="py-2.5 px-3.5">Domínio</th>
-                  <th className="py-2.5 px-3.5 text-right">Consultas</th>
-                  <th className="py-2.5 px-3.5 text-right">% do total</th>
-                  <th className="py-2.5 px-3.5 text-right">Ação</th>
+                  <th className={`${thCls} w-12`}>#</th>
+                  <th className={thCls}>Domínio</th>
+                  <th className={`${thCls} text-right`}>Consultas</th>
+                  <th className={`${thCls} text-right`}>% do total</th>
+                  <th className={`${thCls} text-right`}>Ação</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-white/[0.08]">
+              <tbody className="divide-y divide-white/[0.05]">
                 {filteredQueriedDomains.length === 0 ? (
                   <tr>
-                    <td colSpan={5} className="py-8 text-center text-[#9CA3AF] font-bold">
+                    <td colSpan={5} className="py-10 text-center text-[#7F8794]">
                       {isOnline ? 'Nenhum domínio encontrado' : 'AdGuard Home offline'}
                     </td>
                   </tr>
@@ -689,256 +689,15 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
                     const blockedByRule = isDomainBlockedByUserRule(item.domain);
                     const busy = domainActionBusy === `allow:${item.domain}` || domainActionBusy === `block:${item.domain}`;
                     return (
-                    <tr key={item.domain + idx} className="hover:bg-white/[0.04] transition-colors">
-                      <td className="py-2.5 px-3.5 text-[#9CA3AF] font-bold">{idx + 1}</td>
-                      <td className="py-2.5 px-3.5 text-[#F3F4F6] font-black">{item.domain}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#E5E7EB] font-black tabular-nums">{item.count.toLocaleString('pt-BR')}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#A1A7B3] font-bold tabular-nums">{item.percentage}%</td>
-                      <td className="py-2.5 px-3.5 text-right">
-                        <button onClick={() => handleDomainAction(item.domain, !blockedByRule)} disabled={!isOnline || busy} className={`px-2.5 py-1 rounded border font-mono font-bold text-[11px] disabled:opacity-50 cursor-pointer ${
-                          blockedByRule
-                            ? 'border-[#22C55E]/35 bg-[#22C55E]/15 text-[#6EE7B7]'
-                            : 'border-[#EF4444]/35 bg-[#EF4444]/15 text-[#FCA5A5]'
-                        }`}>{busy ? '...' : blockedByRule ? 'Permitir' : 'Bloquear'}</button>
-                      </td>
-                    </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 3: Full Top Blocked Domains */}
-      {activeSubTab === 'blocked' && (
-        <div className={`${cardBase} p-3.5 sm:p-5`}>
-          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.1] mb-3">
-            <h3 className="text-sm font-black text-[#F3F4F6] font-title">Todos os domínios bloqueados</h3>
-            <span className="text-xs font-mono font-bold text-[#A1A7B3] tabular-nums">{filteredBlockedDomains.length} domínios</span>
-          </div>
-
-          <div className="overflow-x-auto border border-white/[0.12] rounded-xl">
-            <table className="w-full min-w-[540px] text-left text-xs font-mono text-[#F3F4F6]">
-              <thead className="bg-white/[0.06] text-[#E5E7EB] border-b border-white/[0.1] text-xs font-black">
-                <tr>
-                  <th className="py-2.5 px-3.5 w-12">#</th>
-                  <th className="py-2.5 px-3.5">Domínio bloqueado</th>
-                  <th className="py-2.5 px-3.5 text-right">Bloqueios</th>
-                  <th className="py-2.5 px-3.5 text-right">% dos bloqueios</th>
-                  <th className="py-2.5 px-3.5 text-right">Ação</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.08]">
-                {filteredBlockedDomains.length === 0 ? (
-                  <tr>
-                    <td colSpan={5} className="py-8 text-center text-[#9CA3AF] font-bold">
-                      {isOnline ? 'Nenhum domínio bloqueado' : 'AdGuard Home offline'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredBlockedDomains.map((item, idx) => {
-                    const busy = domainActionBusy === `allow:${item.domain}` || domainActionBusy === `block:${item.domain}`;
-                    return (
-                    <tr key={item.domain + idx} className="hover:bg-white/[0.04] transition-colors">
-                      <td className="py-2.5 px-3.5 text-[#9CA3AF] font-bold">{idx + 1}</td>
-                      <td className="py-2.5 px-3.5 text-[#F3F4F6] font-black">{item.domain}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#F87171] font-black tabular-nums">{item.count.toLocaleString('pt-BR')}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#A1A7B3] font-bold tabular-nums">{item.percentage}%</td>
-                      <td className="py-2.5 px-3.5 text-right">
-                        <button onClick={() => handleDomainAction(item.domain, false)} disabled={!isOnline || busy} className="px-2.5 py-1 rounded border border-[#22C55E]/35 bg-[#22C55E]/15 text-[#6EE7B7] font-mono font-bold text-[11px] hover:bg-[#22C55E]/25 disabled:opacity-50 cursor-pointer">{busy ? '...' : 'Permitir'}</button>
-                      </td>
-                    </tr>
-                    );
-                  })
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 4: Clients */}
-      {activeSubTab === 'clients' && (
-        <div className={`${cardBase} p-3.5 sm:p-5`}>
-          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.1] mb-3">
-            <h3 className="text-sm font-black text-[#F3F4F6] font-title">Dispositivos / clientes DNS</h3>
-            <span className="text-xs font-mono font-bold text-[#A1A7B3] tabular-nums">{filteredClients.length} dispositivos</span>
-          </div>
-
-          <div className="overflow-x-auto border border-white/[0.12] rounded-xl">
-            <table className="w-full min-w-[460px] text-left text-xs font-mono text-[#F3F4F6]">
-              <thead className="bg-white/[0.06] text-[#E5E7EB] border-b border-white/[0.1] text-xs font-black">
-                <tr>
-                  <th className="py-2.5 px-3.5 w-12">#</th>
-                  <th className="py-2.5 px-3.5">Endereço IP</th>
-                  <th className="py-2.5 px-3.5 text-right">Consultas</th>
-                  <th className="py-2.5 px-3.5 text-right">% do tráfego</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.08]">
-                {filteredClients.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="py-8 text-center text-[#9CA3AF] font-bold">
-                      {isOnline ? 'Nenhum cliente registrado' : 'AdGuard Home offline'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredClients.map((item, idx) => (
-                    <tr key={item.ip + idx} className="hover:bg-white/[0.04] transition-colors">
-                      <td className="py-2.5 px-3.5 text-[#9CA3AF] font-bold">{idx + 1}</td>
-                      <td className="py-2.5 px-3.5 text-[#34D399] font-black tabular-nums">{item.ip}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#F3F4F6] font-black tabular-nums">{item.count.toLocaleString('pt-BR')}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#A1A7B3] font-bold tabular-nums">{item.percentage}%</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Tab 5: DNS Upstreams */}
-      {activeSubTab === 'upstreams' && (
-        <div className={`${cardBase} p-3.5 sm:p-5`}>
-          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.1] mb-3">
-            <h3 className="text-sm font-black text-[#F3F4F6] font-title">Servidores DNS upstream configurados</h3>
-            <span className="text-xs font-mono font-bold text-[#A1A7B3] tabular-nums">{stats?.top_upstreams.length || 0} servidores</span>
-          </div>
-
-          <div className="overflow-x-auto border border-white/[0.12] rounded-xl">
-            <table className="w-full min-w-[480px] text-left text-xs font-mono text-[#F3F4F6]">
-              <thead className="bg-white/[0.06] text-[#E5E7EB] border-b border-white/[0.1] text-xs font-black">
-                <tr>
-                  <th className="py-2.5 px-3.5 w-12">#</th>
-                  <th className="py-2.5 px-3.5">Servidor upstream</th>
-                  <th className="py-2.5 px-3.5 text-right">Respostas recebidas</th>
-                  <th className="py-2.5 px-3.5 text-right">Tempo médio</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.08]">
-                {!stats || stats.top_upstreams.length === 0 ? (
-                  <tr>
-                    <td colSpan={4} className="py-8 text-center text-[#9CA3AF] font-bold">
-                      {isOnline ? 'Nenhum servidor upstream registrado' : 'AdGuard Home offline'}
-                    </td>
-                  </tr>
-                ) : (
-                  stats.top_upstreams.map((item, idx) => (
-                    <tr key={item.server + idx} className="hover:bg-white/[0.04] transition-colors">
-                      <td className="py-2.5 px-3.5 text-[#9CA3AF] font-bold">{idx + 1}</td>
-                      <td className="py-2.5 px-3.5 text-[#E5E7EB] font-black">{item.server}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#F3F4F6] font-black tabular-nums">{item.count.toLocaleString('pt-BR')}</td>
-                      <td className="py-2.5 px-3.5 text-right text-[#34D399] font-black tabular-nums">{item.avgTimeMs} ms</td>
-                    </tr>
-                  ))
-                )}
-              </tbody>
-            </table>
-          </div>
-        </div>
-      )}
-
-      {/* Histórico Recente de Consultas (Query Log) */}
-      <div className={`${cardBase} p-3.5 sm:p-5`}>
-        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.1] mb-3">
-          <div className="flex items-center gap-2">
-            <Clock className="w-4 h-4 text-[#9CA3AF]" />
-            <h3 className="text-sm font-black text-[#F3F4F6] font-title">Registro recente de consultas DNS (query log)</h3>
-          </div>
-          <span className="text-xs font-mono font-bold text-[#A1A7B3] tabular-nums">{filteredLogs.length} consultas</span>
-        </div>
-
-          <div className="overflow-x-auto max-h-96 border border-white/[0.12] rounded-xl">
-            <table className="w-full min-w-[760px] text-left text-xs font-mono text-[#F3F4F6]">
-              <thead className="bg-[#191C22]/95 text-[#E5E7EB] border-b border-white/[0.1] sticky top-0 text-xs font-black">
-                <tr>
-                  <th className="py-2.5 px-3.5">Hora</th>
-                  <th className="py-2.5 px-3.5">Domínio</th>
-                  <th className="py-2.5 px-3.5">Tipo</th>
-                  <th className="py-2.5 px-3.5">Cliente</th>
-                  <th className="py-2.5 px-3.5">Status</th>
-                  <th className="py-2.5 px-3.5">Regra / motivo</th>
-                  <th className="py-2.5 px-3.5 text-right">Latência</th>
-                  <th className="py-2.5 px-3.5 text-right">Ação</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-white/[0.08]">
-                {filteredLogs.length === 0 ? (
-                  <tr>
-                    <td colSpan={8} className="py-8 text-center text-[#9CA3AF] font-bold">
-                      {isOnline ? 'Nenhum registro de consulta disponível no momento' : 'AdGuard Home offline'}
-                    </td>
-                  </tr>
-                ) : (
-                  filteredLogs.map((item, idx) => {
-                    const isBlocked = item.status === 'BLOCKED';
-                    const parsedTime = Date.parse(item.time);
-                    const timeFormatted = Number.isFinite(parsedTime)
-                      ? new Date(parsedTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
-                      : item.time;
-
-                    return (
-                      <tr key={idx} className="hover:bg-white/[0.04] transition-colors">
-                        <td className="py-2.5 px-3.5 text-[#9CA3AF] tabular-nums font-bold">{timeFormatted}</td>
-                        <td className="py-2.5 px-3.5 text-[#F3F4F6] font-black max-w-xs truncate" title={item.domain}>
-                          {item.domain}
-                        </td>
-                        <td className="py-2.5 px-3.5 text-[#A1A7B3] font-bold">{item.dns_type || 'A'}</td>
-                        <td className="py-2.5 px-3.5 text-[#E5E7EB] font-bold tabular-nums">{item.client}</td>
-                        <td className="py-2.5 px-3.5">
-                          {isBlocked ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[#EF4444]/15 text-[#FCA5A5] border border-[#EF4444]/35 font-mono font-bold">
-                              Bloqueado
-                            </span>
-                          ) : item.status === 'REWRITTEN' ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[#F59E0B]/15 text-[#FDE68A] border border-[#F59E0B]/35 font-mono font-bold">
-                              Reescrito
-                            </span>
-                          ) : item.status === 'WHITELISTED' || item.isWhitelisted ? (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-white/[0.1] text-[#E5E7EB] border border-white/[0.2] font-mono font-bold" title="Permitido por regra de exceção (Whitelist)">
-                              Whitelist
-                            </span>
-                          ) : (
-                            <span className="inline-flex items-center px-2 py-0.5 rounded-full text-[11px] bg-[#22C55E]/15 text-[#6EE7B7] border border-[#22C55E]/35 font-mono font-bold">
-                              Processado
-                            </span>
-                          )}
-                        </td>
-                        <td className="py-2.5 px-3.5 text-[#A1A7B3] font-medium max-w-xs truncate" title={item.rule || item.reason}>
-                          {item.rule || item.reason}
-                        </td>
-                        <td className="py-2.5 px-3.5 text-right text-[#F3F4F6] font-mono font-bold tabular-nums">
-                          <div className="flex items-center justify-end gap-1.5">
-                            {item.cached && (
-                              <span className="px-1.5 py-0.2 bg-[#22C55E]/15 text-[#6EE7B7] border border-[#22C55E]/35 rounded text-[9px] font-mono uppercase">
-                                cache
-                              </span>
-                            )}
-                            <span title={item.upstream ? `Upstream: ${item.upstream}` : undefined}>
-                              {item.elapsed_ms} ms
-                            </span>
-                          </div>
-                        </td>
-                        <td className="py-2.5 px-3.5 text-right">
-                          {(() => {
-                            const blockedByRule = isDomainBlockedByUserRule(item.domain);
-                            const busy = domainActionBusy === `allow:${item.domain}` || domainActionBusy === `block:${item.domain}`;
-                            return (
-                              <button
-                                onClick={() => handleDomainAction(item.domain, !blockedByRule)}
-                                disabled={!isOnline || busy}
-                                className={`px-2 py-1 rounded border font-mono font-bold text-[10px] disabled:opacity-50 cursor-pointer ${
-                                  blockedByRule
-                                    ? 'border-[#22C55E]/35 bg-[#22C55E]/15 text-[#6EE7B7]'
-                                    : 'border-[#EF4444]/35 bg-[#EF4444]/15 text-[#FCA5A5]'
-                                }`}
-                                title={blockedByRule ? 'Permitir domínio' : 'Bloquear domínio'}
-                              >{busy ? '...' : blockedByRule ? 'Permitir' : 'Bloquear'}</button>
-                            );
-                          })()}
+                      <tr key={item.domain + idx} className="hover:bg-white/[0.025] transition-colors">
+                        <td className={`${tdCls} text-[#7F8794]`}>{idx + 1}</td>
+                        <td className={`${tdCls} text-[#E5E7EB]`}>{item.domain}</td>
+                        <td className={`${tdCls} text-right text-[#E5E7EB] tabular-nums`}>{item.count.toLocaleString('pt-BR')}</td>
+                        <td className={`${tdCls} text-right text-[#8B93A1] tabular-nums`}>{item.percentage}%</td>
+                        <td className={`${tdCls} text-right`}>
+                          <button type="button" onClick={() => handleDomainAction(item.domain, !blockedByRule)} disabled={!isOnline || busy} className={blockedByRule ? rowAllowBtn : rowBlockBtn}>
+                            {busy ? '...' : blockedByRule ? 'Permitir' : 'Bloquear'}
+                          </button>
                         </td>
                       </tr>
                     );
@@ -948,90 +707,329 @@ export const AdGuardHomeTab: React.FC<AdGuardHomeTabProps> = ({ userRole }) => {
             </table>
           </div>
         </div>
+      )}
 
-      {/* MODAL DE LIMPEZA DO HISTÓRICO ADGUARD */}
+      {/* Todos os domínios bloqueados */}
+      {activeSubTab === 'blocked' && (
+        <div className={`${cardBase} p-4 sm:p-5`}>
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.07] mb-3">
+            <h3 className="text-sm font-semibold text-[#F3F4F6]">Todos os domínios bloqueados</h3>
+            <span className="text-[11px] font-mono text-[#7F8794] tabular-nums">{filteredBlockedDomains.length} domínios</span>
+          </div>
+
+          <div className={tableWrap}>
+            <table className="w-full min-w-[540px] text-left text-xs font-mono text-[#D1D5DB]">
+              <thead className={theadCls}>
+                <tr>
+                  <th className={`${thCls} w-12`}>#</th>
+                  <th className={thCls}>Domínio bloqueado</th>
+                  <th className={`${thCls} text-right`}>Bloqueios</th>
+                  <th className={`${thCls} text-right`}>% dos bloqueios</th>
+                  <th className={`${thCls} text-right`}>Ação</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {filteredBlockedDomains.length === 0 ? (
+                  <tr>
+                    <td colSpan={5} className="py-10 text-center text-[#7F8794]">
+                      {isOnline ? 'Nenhum domínio bloqueado' : 'AdGuard Home offline'}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredBlockedDomains.map((item, idx) => {
+                    const busy = domainActionBusy === `allow:${item.domain}` || domainActionBusy === `block:${item.domain}`;
+                    return (
+                      <tr key={item.domain + idx} className="hover:bg-white/[0.025] transition-colors">
+                        <td className={`${tdCls} text-[#7F8794]`}>{idx + 1}</td>
+                        <td className={`${tdCls} text-[#E5E7EB]`}>{item.domain}</td>
+                        <td className={`${tdCls} text-right text-[#F87171] tabular-nums`}>{item.count.toLocaleString('pt-BR')}</td>
+                        <td className={`${tdCls} text-right text-[#8B93A1] tabular-nums`}>{item.percentage}%</td>
+                        <td className={`${tdCls} text-right`}>
+                          <button type="button" onClick={() => handleDomainAction(item.domain, false)} disabled={!isOnline || busy} className={rowAllowBtn}>{busy ? '...' : 'Permitir'}</button>
+                        </td>
+                      </tr>
+                    );
+                  })
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Clientes DNS */}
+      {activeSubTab === 'clients' && (
+        <div className={`${cardBase} p-4 sm:p-5`}>
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.07] mb-3">
+            <h3 className="text-sm font-semibold text-[#F3F4F6]">Dispositivos / clientes DNS</h3>
+            <span className="text-[11px] font-mono text-[#7F8794] tabular-nums">{filteredClients.length} dispositivos</span>
+          </div>
+
+          <div className={tableWrap}>
+            <table className="w-full min-w-[460px] text-left text-xs font-mono text-[#D1D5DB]">
+              <thead className={theadCls}>
+                <tr>
+                  <th className={`${thCls} w-12`}>#</th>
+                  <th className={thCls}>Endereço IP</th>
+                  <th className={`${thCls} text-right`}>Consultas</th>
+                  <th className={`${thCls} text-right`}>% do tráfego</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {filteredClients.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-10 text-center text-[#7F8794]">
+                      {isOnline ? 'Nenhum cliente registrado' : 'AdGuard Home offline'}
+                    </td>
+                  </tr>
+                ) : (
+                  filteredClients.map((item, idx) => (
+                    <tr key={item.ip + idx} className="hover:bg-white/[0.025] transition-colors">
+                      <td className={`${tdCls} text-[#7F8794]`}>{idx + 1}</td>
+                      <td className={`${tdCls} text-[#93C5FD] tabular-nums`}>{item.ip}</td>
+                      <td className={`${tdCls} text-right text-[#E5E7EB] tabular-nums`}>{item.count.toLocaleString('pt-BR')}</td>
+                      <td className={`${tdCls} text-right text-[#8B93A1] tabular-nums`}>{item.percentage}%</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Servidores upstream */}
+      {activeSubTab === 'upstreams' && (
+        <div className={`${cardBase} p-4 sm:p-5`}>
+          <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.07] mb-3">
+            <h3 className="text-sm font-semibold text-[#F3F4F6]">Servidores DNS upstream configurados</h3>
+            <span className="text-[11px] font-mono text-[#7F8794] tabular-nums">{stats?.top_upstreams.length || 0} servidores</span>
+          </div>
+
+          <div className={tableWrap}>
+            <table className="w-full min-w-[480px] text-left text-xs font-mono text-[#D1D5DB]">
+              <thead className={theadCls}>
+                <tr>
+                  <th className={`${thCls} w-12`}>#</th>
+                  <th className={thCls}>Servidor upstream</th>
+                  <th className={`${thCls} text-right`}>Respostas recebidas</th>
+                  <th className={`${thCls} text-right`}>Tempo médio</th>
+                </tr>
+              </thead>
+              <tbody className="divide-y divide-white/[0.05]">
+                {!stats || stats.top_upstreams.length === 0 ? (
+                  <tr>
+                    <td colSpan={4} className="py-10 text-center text-[#7F8794]">
+                      {isOnline ? 'Nenhum servidor upstream registrado' : 'AdGuard Home offline'}
+                    </td>
+                  </tr>
+                ) : (
+                  stats.top_upstreams.map((item, idx) => (
+                    <tr key={item.server + idx} className="hover:bg-white/[0.025] transition-colors">
+                      <td className={`${tdCls} text-[#7F8794]`}>{idx + 1}</td>
+                      <td className={`${tdCls} text-[#E5E7EB]`}>{item.server}</td>
+                      <td className={`${tdCls} text-right text-[#E5E7EB] tabular-nums`}>{item.count.toLocaleString('pt-BR')}</td>
+                      <td className={`${tdCls} text-right text-[#6EE7B7] tabular-nums`}>{item.avgTimeMs} ms</td>
+                    </tr>
+                  ))
+                )}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      )}
+
+      {/* Registro recente de consultas */}
+      <div className={`${cardBase} p-4 sm:p-5`}>
+        <div className="flex items-center justify-between flex-wrap gap-2 pb-3 border-b border-white/[0.07] mb-3">
+          <div className="flex items-center gap-2">
+            <Clock className="w-4 h-4 text-[#8B93A1]" strokeWidth={1.8} />
+            <h3 className="text-sm font-semibold text-[#F3F4F6]">Registro recente de consultas DNS</h3>
+          </div>
+          <span className="text-[11px] font-mono text-[#7F8794] tabular-nums">{filteredLogs.length} consultas</span>
+        </div>
+
+        <div className="overflow-x-auto max-h-96 border border-white/[0.07] rounded-lg">
+          <table className="w-full min-w-[760px] text-left text-xs font-mono text-[#D1D5DB]">
+            <thead className={`${theadCls} bg-[#171A20] sticky top-0 z-10`}>
+              <tr>
+                <th className={thCls}>Hora</th>
+                <th className={thCls}>Domínio</th>
+                <th className={thCls}>Tipo</th>
+                <th className={thCls}>Cliente</th>
+                <th className={thCls}>Status</th>
+                <th className={thCls}>Regra / motivo</th>
+                <th className={`${thCls} text-right`}>Latência</th>
+                <th className={`${thCls} text-right`}>Ação</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-white/[0.05]">
+              {filteredLogs.length === 0 ? (
+                <tr>
+                  <td colSpan={8} className="py-10 text-center text-[#7F8794]">
+                    {isOnline ? 'Nenhum registro de consulta disponível no momento' : 'AdGuard Home offline'}
+                  </td>
+                </tr>
+              ) : (
+                filteredLogs.map((item, idx) => {
+                  const isBlocked = item.status === 'BLOCKED';
+                  const parsedTime = Date.parse(item.time);
+                  const timeFormatted = Number.isFinite(parsedTime)
+                    ? new Date(parsedTime).toLocaleTimeString('pt-BR', { hour: '2-digit', minute: '2-digit', second: '2-digit' })
+                    : item.time;
+
+                  return (
+                    <tr key={idx} className="hover:bg-white/[0.025] transition-colors">
+                      <td className={`${tdCls} text-[#7F8794] tabular-nums`}>{timeFormatted}</td>
+                      <td className={`${tdCls} text-[#E5E7EB] max-w-xs truncate`} title={item.domain}>
+                        {item.domain}
+                      </td>
+                      <td className={`${tdCls} text-[#8B93A1]`}>{item.dns_type || 'A'}</td>
+                      <td className={`${tdCls} text-[#C4CAD4] tabular-nums`}>{item.client}</td>
+                      <td className={tdCls}>
+                        {isBlocked ? (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] bg-[#EF4444]/10 text-[#FCA5A5] border border-[#EF4444]/20 font-medium">
+                            Bloqueado
+                          </span>
+                        ) : item.status === 'REWRITTEN' ? (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] bg-[#F59E0B]/10 text-[#FDE68A] border border-[#F59E0B]/20 font-medium">
+                            Reescrito
+                          </span>
+                        ) : item.status === 'WHITELISTED' || item.isWhitelisted ? (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] bg-white/[0.05] text-[#D1D5DB] border border-white/[0.08] font-medium" title="Permitido por regra de exceção (Whitelist)">
+                            Whitelist
+                          </span>
+                        ) : (
+                          <span className="inline-flex items-center px-1.5 py-0.5 rounded-md text-[10px] bg-[#22C55E]/10 text-[#6EE7B7] border border-[#22C55E]/20 font-medium">
+                            Processado
+                          </span>
+                        )}
+                      </td>
+                      <td className={`${tdCls} text-[#8B93A1] max-w-xs truncate`} title={item.rule || item.reason}>
+                        {item.rule || item.reason}
+                      </td>
+                      <td className={`${tdCls} text-right text-[#D1D5DB] tabular-nums`}>
+                        <div className="flex items-center justify-end gap-1.5">
+                          {item.cached && (
+                            <span className="px-1 py-px bg-white/[0.05] text-[#8B93A1] border border-white/[0.07] rounded text-[9px] uppercase">
+                              cache
+                            </span>
+                          )}
+                          <span title={item.upstream ? `Upstream: ${item.upstream}` : undefined}>
+                            {item.elapsed_ms} ms
+                          </span>
+                        </div>
+                      </td>
+                      <td className={`${tdCls} text-right`}>
+                        {(() => {
+                          const blockedByRule = isDomainBlockedByUserRule(item.domain);
+                          const busy = domainActionBusy === `allow:${item.domain}` || domainActionBusy === `block:${item.domain}`;
+                          return (
+                            <button
+                              type="button"
+                              onClick={() => handleDomainAction(item.domain, !blockedByRule)}
+                              disabled={!isOnline || busy}
+                              className={blockedByRule ? rowAllowBtn : rowBlockBtn}
+                              title={blockedByRule ? 'Permitir domínio' : 'Bloquear domínio'}
+                            >{busy ? '...' : blockedByRule ? 'Permitir' : 'Bloquear'}</button>
+                          );
+                        })()}
+                      </td>
+                    </tr>
+                  );
+                })
+              )}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      {/* Modal de limpeza do histórico */}
       {showClearModal && (
-        <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl max-w-lg w-full p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto text-[#F3F4F6] glass-modal-enter">
-            <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto -mt-1 mb-1" aria-hidden="true" />
-            <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.1]">
+        <div className="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
+          <div className="bg-[#14171C] border border-white/[0.1] shadow-[0_16px_40px_rgba(0,0,0,0.45)] rounded-t-2xl sm:rounded-xl max-w-lg w-full p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 max-h-[90dvh] overflow-y-auto text-[#F3F4F6] glass-modal-enter">
+            <div className="sm:hidden w-10 h-1 rounded-full bg-white/20 mx-auto -mt-1 mb-1" aria-hidden="true" />
+            <div className="flex items-center justify-between gap-2 pb-3 border-b border-white/[0.07]">
               <div className="flex items-center gap-2.5 min-w-0">
-                <div className="w-8 h-8 rounded-xl bg-[#EF4444]/18 border border-[#EF4444]/35 flex items-center justify-center text-[#FCA5A5] shrink-0">
+                <div className="w-8 h-8 rounded-lg bg-[#EF4444]/10 border border-[#EF4444]/20 flex items-center justify-center text-[#FCA5A5] shrink-0">
                   <Trash2 className="w-4 h-4" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base font-black text-[#F3F4F6] font-title">Limpar Histórico do AdGuard</h3>
-                  <span className="text-[11px] font-mono text-[#A1A7B3] font-bold">Query Log & Estatísticas DNS</span>
+                  <h3 className="text-sm font-semibold text-[#F3F4F6]">Limpar Histórico do AdGuard</h3>
+                  <span className="text-[11px] font-mono text-[#7F8794]">Query Log & Estatísticas DNS</span>
                 </div>
               </div>
 
               <button
+                type="button"
                 onClick={() => setShowClearModal(false)}
-                className="min-w-[40px] min-h-[40px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 shrink-0 rounded-xl border border-white/[0.14] bg-white/[0.08] hover:bg-white/[0.16] flex items-center justify-center text-xs font-bold font-mono transition-colors cursor-pointer glass-press"
+                className="min-w-[40px] min-h-[40px] sm:w-8 sm:h-8 sm:min-w-0 sm:min-h-0 shrink-0 rounded-lg border border-white/[0.08] bg-white/[0.04] hover:bg-white/[0.08] flex items-center justify-center text-xs font-medium text-[#A1A7B3] hover:text-white transition-colors cursor-pointer"
                 aria-label="Fechar modal"
               >
                 ✕
               </button>
             </div>
 
-            <p className="text-xs text-[#D1D5DB] leading-relaxed">
-              Esta ação zera o registro de consultas (<code className="bg-white/[0.1] px-1 py-0.5 rounded border border-white/[0.14] text-white font-mono font-bold">querylog_clear</code>) e reseta o histórico de domínios bloqueados (<code className="bg-white/[0.1] px-1 py-0.5 rounded border border-white/[0.14] text-white font-mono font-bold">stats_reset</code>) no servidor Ubuntu.
+            <p className="text-xs text-[#C4CAD4] leading-relaxed">
+              Esta ação zera o registro de consultas (<code className="bg-white/[0.05] px-1 py-px rounded border border-white/[0.07] text-white font-mono">querylog_clear</code>) e reseta o histórico de domínios bloqueados (<code className="bg-white/[0.05] px-1 py-px rounded border border-white/[0.07] text-white font-mono">stats_reset</code>) no servidor Ubuntu.
             </p>
 
-            {/* COMANDO GERADO NO SHELL */}
             <div className="space-y-1.5">
-              <div className="flex items-center justify-between flex-wrap gap-2 text-xs font-bold text-[#F3F4F6]">
-                <span className="flex items-center gap-1.5 font-mono text-[11px] text-[#A1A7B3]">
-                  <Terminal className="w-3.5 h-3.5 text-[#E5E7EB]" />
+              <div className="flex items-center justify-between flex-wrap gap-2 text-xs">
+                <span className="flex items-center gap-1.5 font-mono text-[11px] text-[#8B93A1]">
+                  <Terminal className="w-3.5 h-3.5 text-[#A1A7B3]" />
                   Comando Shell Gerado (Ubuntu):
                 </span>
                 <button
+                  type="button"
                   onClick={copyClearCmd}
-                  className="flex items-center gap-1 text-[11px] font-mono text-[#E5E7EB] hover:underline font-bold py-1 cursor-pointer"
+                  className="flex items-center gap-1 text-[11px] font-mono text-[#C4CAD4] hover:text-white font-medium py-1 cursor-pointer"
                 >
                   {copiedCmd ? <Check className="w-3 h-3 text-[#34D399]" /> : <Copy className="w-3 h-3" />}
                   <span>{copiedCmd ? 'Copiado!' : 'Copiar Comando'}</span>
                 </button>
               </div>
 
-              <div className="p-3 bg-black/45 text-[#E5E7EB] rounded-xl border border-white/[0.1] font-mono text-xs overflow-x-auto leading-relaxed shadow-inner break-all">
+              <div className="p-3 bg-[#0F1115] text-[#C4CAD4] rounded-lg border border-white/[0.07] font-mono text-[11px] overflow-x-auto leading-relaxed break-all">
                 {clearShellCmd || 'Carregando comando do AdGuard...'}
               </div>
             </div>
 
             {clearMessage && (
-              <div className={`p-3 rounded-xl border text-xs font-mono font-bold ${
+              <div className={`p-3 rounded-lg border text-[11px] font-mono ${
                 clearMessage.includes('Erro')
-                  ? 'bg-[#EF4444]/15 border-[#EF4444]/35 text-[#FCA5A5]'
-                  : 'bg-[#22C55E]/15 border-[#22C55E]/35 text-[#6EE7B7]'
+                  ? 'bg-[#EF4444]/10 border-[#EF4444]/25 text-[#FCA5A5]'
+                  : 'bg-[#22C55E]/10 border-[#22C55E]/25 text-[#6EE7B7]'
               }`}>
                 {clearMessage}
               </div>
             )}
 
-            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2.5 pt-3 border-t border-white/[0.1]">
+            <div className="grid grid-cols-2 sm:flex sm:items-center sm:justify-end gap-2 pt-3 border-t border-white/[0.07]">
               <button
+                type="button"
                 onClick={() => setShowClearModal(false)}
-                className="min-h-[44px] sm:min-h-[38px] px-3.5 py-2 bg-white/[0.08] hover:bg-white/[0.14] border border-white/[0.14] rounded-xl text-xs font-mono font-bold text-[#F3F4F6] transition-colors cursor-pointer glass-press"
+                className={neutralBtn}
               >
                 Fechar
               </button>
 
               <button
+                type="button"
                 onClick={handleExecuteClear}
                 disabled={isClearing}
-                className="min-h-[44px] sm:min-h-[38px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] disabled:opacity-50 border border-[#EF4444]/50 rounded-xl text-xs font-mono font-bold text-white transition-colors cursor-pointer glass-press"
+                className={`${dangerBtn} justify-center`}
               >
                 {isClearing ? (
-                  <span className="flex items-center gap-1.5">
+                  <>
                     <RefreshCw className="w-3.5 h-3.5 animate-spin" />
                     <span>Limpando...</span>
-                  </span>
+                  </>
                 ) : (
-                  <span className="flex items-center gap-1.5">
+                  <>
                     <Trash2 className="w-3.5 h-3.5" />
                     <span>Limpar Agora no Servidor</span>
-                  </span>
+                  </>
                 )}
               </button>
             </div>

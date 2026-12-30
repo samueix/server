@@ -174,7 +174,7 @@ export const MonitoringTab: React.FC<MonitoringTabProps> = ({
     ];
   }, [isConnected, cpuPercent, ramPercent, hasTemp, tempCurrent, diskPercent, diskFree, primaryIface]);
 
-  const cardClass = "rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]";
+  const cardClass = "rounded-2xl bg-[#14171C]/90 border border-white/[0.08]";
   const subTile = "rounded-xl bg-white/[0.045] border border-white/[0.1]";
 
   return (

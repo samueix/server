@@ -271,7 +271,7 @@ export const AdGuardAiDashboard: React.FC = () => {
     ];
   }, [domains]);
 
-  const cardBase = "rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]";
+  const cardBase = "rounded-2xl bg-[#14171C]/90 border border-white/[0.08]";
 
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
@@ -448,7 +448,7 @@ export const AdGuardAiDashboard: React.FC = () => {
 
       {/* Stale Data Warning Banner */}
       {directStatus.isStale && (
-        <div className="p-3.5 rounded-2xl bg-[#F59E0B]/14 backdrop-blur-md border border-[#F59E0B]/35 text-xs text-[#F3F4F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-[#F59E0B]/14 border border-[#F59E0B]/35 text-xs text-[#F3F4F6] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <Clock className="w-4 h-4 text-[#FBBF24] shrink-0" />
             <div>
@@ -469,7 +469,7 @@ export const AdGuardAiDashboard: React.FC = () => {
 
       {/* Aviso amigável caso a OPENCODE_BIN não esteja configurada */}
       {aiAnalysisWarning && (
-        <div className="p-3.5 rounded-2xl bg-[#3B82F6]/12 backdrop-blur-md border border-[#3B82F6]/30 text-xs text-[#F3F4F6] flex items-start justify-between gap-3">
+        <div className="p-3.5 rounded-2xl bg-[#3B82F6]/12 border border-[#3B82F6]/30 text-xs text-[#F3F4F6] flex items-start justify-between gap-3">
           <div className="flex items-start gap-2.5">
             <Sparkles className="w-4 h-4 text-[#93C5FD] shrink-0 mt-0.5" />
             <div className="space-y-1">
@@ -494,7 +494,7 @@ export const AdGuardAiDashboard: React.FC = () => {
       {/* KPI Stats Grid */}
       <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3">
         {/* Total Queries */}
-        <div className={`p-3.5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border flex flex-col justify-between transition-colors duration-200 shadow-[0_8px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] ${
+        <div className={`p-3.5 rounded-2xl bg-[#14171C]/90 border flex flex-col justify-between transition-colors duration-200 ${
           hasNewQueryPing ? 'border-[#34D399]/50' : 'border-white/[0.12]'
         }`}>
           <div className="flex items-center justify-between">
@@ -628,7 +628,7 @@ export const AdGuardAiDashboard: React.FC = () => {
 
                 return (
                   <div key={idx} className="flex-1 min-w-[14px] flex flex-col items-center gap-1 h-full justify-end group relative">
-                    <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 px-2 py-0.5 rounded-lg bg-[#181B21]/95 border border-white/[0.16] shadow-lg text-[10px] font-mono font-bold text-[#F3F4F6] whitespace-nowrap z-10 pointer-events-none tabular-nums">
+                    <div className="opacity-0 group-hover:opacity-100 transition-opacity absolute -top-8 px-2 py-0.5 rounded-lg bg-[#14171C]/95 border border-white/[0.16] shadow-lg text-[10px] font-mono font-bold text-[#F3F4F6] whitespace-nowrap z-10 pointer-events-none tabular-nums">
                       {bucketLabel}: {val} ({blockedVal} bloq)
                     </div>
 
@@ -997,7 +997,7 @@ export const AdGuardAiDashboard: React.FC = () => {
       {/* Settings / Connection Drawer Modal */}
       {showConfigModal && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
-          <div className="relative bg-[#191C22]/95 backdrop-blur-md border border-white/[0.14] w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] max-h-[90dvh] overflow-y-auto text-[#F3F4F6] glass-modal-enter">
+          <div className="relative bg-[#14171C] border border-white/[0.14] w-full max-w-md rounded-t-2xl sm:rounded-2xl p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-5 shadow-[0_16px_40px_rgba(0,0,0,0.45)] max-h-[90dvh] overflow-y-auto text-[#F3F4F6] glass-modal-enter">
             <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto -mt-1 mb-2" aria-hidden="true" />
             <button
               onClick={() => setShowConfigModal(false)}

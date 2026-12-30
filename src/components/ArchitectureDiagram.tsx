@@ -1085,7 +1085,7 @@ export const ArchitectureDiagram: React.FC = () => {
   const svgHeight = Math.round(916 * zoom);
 
   return (
-    <div className="p-3 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-4 text-[#F3F4F6]">
+    <div className="p-3 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] space-y-4 text-[#F3F4F6]">
       {/* Cabeçalho e controles */}
       <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3 pb-3 border-b border-white/[0.1]">
         <div className="flex items-start gap-2.5 min-w-0">

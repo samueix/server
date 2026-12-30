@@ -22,7 +22,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
 }) => {
   if (isInitialLoad) {
     return (
-      <div className="p-4 sm:p-6 my-4 rounded-2xl bg-[#1A1D22]/85 backdrop-blur-md border border-white/[0.12] shadow-[0_20px_50px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.14)] text-center max-w-2xl mx-auto font-sans text-[#F3F4F6]">
+      <div className="p-4 sm:p-6 my-4 rounded-2xl bg-[#1A1D22]/85 border border-white/[0.12] shadow-[0_16px_40px_rgba(0,0,0,0.45)] text-center max-w-2xl mx-auto font-sans text-[#F3F4F6]">
         <div className="w-12 h-12 rounded-2xl bg-[#EF4444]/15 border border-[#EF4444]/35 flex items-center justify-center mx-auto mb-3 text-[#F87171]">
           <WifiOff className="w-6 h-6" />
         </div>
@@ -109,7 +109,7 @@ export const OfflineBanner: React.FC<OfflineBannerProps> = ({
   }
 
   return (
-    <div className="p-3.5 rounded-2xl bg-[#EF4444]/14 backdrop-blur-md border border-[#EF4444]/35 text-xs font-mono text-[#F3F4F6] shadow-[0_10px_28px_rgba(0,0,0,0.4)] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
+    <div className="p-3.5 rounded-2xl bg-[#EF4444]/14 border border-[#EF4444]/35 text-xs font-mono text-[#F3F4F6] flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3">
       <div className="flex items-center gap-2.5">
         <span className="w-2.5 h-2.5 rounded-full bg-[#F87171] shrink-0" />
         <div>

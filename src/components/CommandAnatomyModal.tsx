@@ -181,7 +181,7 @@ export const CommandAnatomyModal: React.FC<CommandAnatomyModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-5 overflow-y-auto glass-backdrop-enter">
-      <div className="bg-[#191C22]/94 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 space-y-3.5 sm:space-y-5 mt-auto sm:my-auto max-h-[90dvh] flex flex-col font-sans text-[#F3F4F6] glass-modal-enter">
+      <div className="bg-[#14171C] border border-b-0 sm:border-b border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.45)] rounded-t-2xl sm:rounded-2xl max-w-2xl w-full p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 space-y-3.5 sm:space-y-5 mt-auto sm:my-auto max-h-[90dvh] flex flex-col font-sans text-[#F3F4F6] glass-modal-enter">
         <div className="sm:hidden flex justify-center -mt-1 pb-1 shrink-0">
           <span className="w-10 h-1 rounded-full bg-white/25" />
         </div>

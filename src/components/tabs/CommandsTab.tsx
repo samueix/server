@@ -252,14 +252,14 @@ export const CommandsTab: React.FC = () => {
   return (
     <div className="space-y-5 font-sans text-[#F3F4F6]">
       {/* Top Banner Header */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-4 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-white/[0.1] text-[#E5E7EB] border border-white/[0.18] flex items-center justify-center shrink-0">
             <TerminalIcon className="w-6 h-6 text-white" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base sm:text-lg font-black text-white font-title">Terminal & Shell com Proteção Dupla</h2>
+              <h2 className="text-base sm:text-lg font-semibold text-white font-title">Terminal & Shell com Proteção Dupla</h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7]">
                 <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 Bash Seguro Ativo
@@ -293,14 +293,14 @@ export const CommandsTab: React.FC = () => {
       </div>
 
       {/* CARD: ATUALIZAÇÃO DIRETA DO GIT NO SHELL */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-4 sm:p-5 space-y-3">
+      <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-4 sm:p-5 space-y-3">
         <div className="flex items-center justify-between flex-wrap gap-2 pb-2.5 border-b border-white/[0.1]">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/[0.1] text-[#E5E7EB] flex items-center justify-center border border-white/[0.18]">
               <GitPullRequest className="w-4 h-4 text-white" />
             </div>
             <div>
-              <h3 className="text-sm font-black text-white font-title">
+              <h3 className="text-sm font-semibold text-white font-title">
                 Atualizar Painel Direto do Git no Servidor
               </h3>
               <span className="text-[11px] font-mono text-[#9CA3AF] font-bold">
@@ -331,7 +331,7 @@ export const CommandsTab: React.FC = () => {
             <button
               onClick={() => requestExecution(GIT_UPDATE_COMMAND)}
               disabled={isExecuting}
-              className="min-h-[38px] flex items-center gap-1.5 px-4 py-1.5 bg-white/[0.18] hover:bg-white/[0.26] disabled:opacity-50 text-white border border-white/[0.26] rounded-xl text-xs font-mono font-black transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white/30"
+              className="min-h-[38px] flex items-center gap-1.5 px-4 py-1.5 bg-white/[0.18] hover:bg-white/[0.26] disabled:opacity-50 text-white border border-white/[0.26] rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white/30"
               title="Executar atualização com dupla confirmação"
             >
               <Play className="w-3.5 h-3.5 fill-white" />
@@ -362,7 +362,7 @@ export const CommandsTab: React.FC = () => {
       >
         <div 
           className={isFullScreen
-            ? "w-full h-full max-w-full bg-[#0D0F13]/95 border border-white/[0.16] shadow-[0_24px_60px_rgba(0,0,0,0.65)] rounded-2xl overflow-hidden flex flex-col font-mono text-[13px] md:text-[14px] leading-relaxed"
+            ? "w-full h-full max-w-full bg-[#0D0F13]/95 border border-white/[0.16] shadow-[0_16px_40px_rgba(0,0,0,0.45)] rounded-2xl overflow-hidden flex flex-col font-mono text-[13px] md:text-[14px] leading-relaxed"
             : "w-full h-[58vh] min-h-[380px] md:h-[70vh] md:min-h-[480px] bg-[#0D0F13]/95 border border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl overflow-hidden flex flex-col font-mono text-[13px] md:text-[14px] leading-relaxed transition-colors motion-reduce:transition-none"
           }
         >
@@ -431,7 +431,7 @@ export const CommandsTab: React.FC = () => {
                       <span className="text-[#6EE7B7]">$</span>
                       <span 
                         onClick={() => setAnatomyCommand(entry.command)}
-                        className="text-white font-black hover:text-[#6EE7B7] hover:underline cursor-pointer break-all"
+                        className="text-white font-semibold hover:text-[#6EE7B7] hover:underline cursor-pointer break-all"
                         title="Clique para dissecar a anatomia deste comando"
                       >
                         {entry.command}
@@ -513,7 +513,7 @@ export const CommandsTab: React.FC = () => {
             )}
 
             <div className="p-2.5 sm:p-3 md:p-3.5 flex items-start flex-wrap sm:flex-nowrap gap-2">
-              <div className="flex items-center gap-1 text-[#6EE7B7] font-black text-sm md:text-base shrink-0 select-none pt-2">
+              <div className="flex items-center gap-1 text-[#6EE7B7] font-semibold text-sm md:text-base shrink-0 select-none pt-2">
                 <span>$</span>
               </div>
 
@@ -540,7 +540,7 @@ export const CommandsTab: React.FC = () => {
               <button
                 onClick={() => requestExecution()}
                 disabled={isExecuting || !commandInput.trim()}
-                className="min-h-[44px] sm:min-h-[42px] flex items-center gap-1.5 px-4 py-2.5 bg-white/[0.18] hover:bg-white/[0.26] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs md:text-sm font-mono font-black rounded-xl border border-white/[0.26] transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-white/30 mt-0.5 cursor-pointer glass-press"
+                className="min-h-[44px] sm:min-h-[42px] flex items-center gap-1.5 px-4 py-2.5 bg-white/[0.18] hover:bg-white/[0.26] disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs md:text-sm font-mono font-semibold rounded-xl border border-white/[0.26] transition-colors shrink-0 focus-visible:ring-2 focus-visible:ring-white/30 mt-0.5 cursor-pointer glass-press"
               >
                 {isExecuting ? (
                   <span className="flex items-center gap-1.5">
@@ -569,7 +569,7 @@ export const CommandsTab: React.FC = () => {
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Sparkles className="w-4 h-4 text-[#E5E7EB]" />
-            <h3 className="text-xs font-black text-white font-title uppercase tracking-wider">
+            <h3 className="text-xs font-semibold text-white font-title uppercase tracking-wider">
               Comandos Rápidos do Ubuntu
             </h3>
           </div>
@@ -584,7 +584,7 @@ export const CommandsTab: React.FC = () => {
             return (
               <div 
                 key={cat.id} 
-                className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-4 flex flex-col justify-between"
+                className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-4 flex flex-col justify-between"
               >
                 <div>
                   <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1] mb-3">
@@ -621,7 +621,7 @@ export const CommandsTab: React.FC = () => {
                             <button
                               onClick={() => requestExecution(cmd.command)}
                               disabled={isExecuting}
-                              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/[0.14] hover:bg-white/[0.22] text-white text-[11px] font-mono font-black border border-white/[0.2] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white/30"
+                              className="min-h-[32px] px-2.5 py-1 rounded-lg bg-white/[0.14] hover:bg-white/[0.22] text-white text-[11px] font-mono font-semibold border border-white/[0.2] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-white/30"
                               title="Executar no terminal com dupla confirmação"
                             >
                               Rodar
@@ -644,7 +644,7 @@ export const CommandsTab: React.FC = () => {
       {/* MODAL DE CONFIRMAÇÃO EM DUAS ETAPAS */}
       {confirmStage !== null && pendingCommand && (
         <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 font-sans text-[#F3F4F6] glass-modal-enter">
+          <div className="bg-[#14171C] border border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.45)] rounded-t-2xl sm:rounded-2xl max-w-lg w-full max-h-[90dvh] overflow-y-auto p-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:p-6 space-y-4 font-sans text-[#F3F4F6] glass-modal-enter">
             <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto -mt-1 mb-1" aria-hidden="true" />
             
             {/* Header da Confirmação */}
@@ -656,7 +656,7 @@ export const CommandsTab: React.FC = () => {
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div className="min-w-0">
-                  <h3 className="text-base font-black text-white font-title">
+                  <h3 className="text-base font-semibold text-white font-title">
                     {confirmStage === 1 
                       ? 'Confirmação 1 de 2: Executar Comando?' 
                       : 'Confirmação 2 de 2: Confirmação Definitiva!'}
@@ -724,7 +724,7 @@ export const CommandsTab: React.FC = () => {
               {confirmStage === 1 ? (
                 <button
                   onClick={handleProceedToStage2}
-                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#F59E0B]/20 hover:bg-[#F59E0B]/30 border border-[#F59E0B]/40 rounded-xl text-xs font-mono font-black text-[#FDE68A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#F59E0B] glass-press"
+                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#F59E0B]/20 hover:bg-[#F59E0B]/30 border border-[#F59E0B]/40 rounded-xl text-xs font-mono font-semibold text-[#FDE68A] transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#F59E0B] glass-press"
                 >
                   <span>Avançar para Etapa 2</span>
                   <ArrowRight className="w-3.5 h-3.5" />
@@ -732,7 +732,7 @@ export const CommandsTab: React.FC = () => {
               ) : (
                 <button
                   onClick={handleConfirmedExecution}
-                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white border border-[#EF4444]/50 rounded-xl text-xs font-mono font-black transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#EF4444] glass-press"
+                  className="min-h-[44px] sm:min-h-[40px] flex items-center justify-center gap-1.5 px-4 py-2 bg-[#EF4444]/85 hover:bg-[#EF4444] text-white border border-[#EF4444]/50 rounded-xl text-xs font-mono font-semibold transition-colors cursor-pointer focus-visible:ring-2 focus-visible:ring-[#EF4444] glass-press"
                 >
                   <Play className="w-3.5 h-3.5 fill-white" />
                   <span>Sim, Executar Definitivamente</span>

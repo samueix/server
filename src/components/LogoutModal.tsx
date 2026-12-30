@@ -21,7 +21,7 @@ export const LogoutModal: React.FC<LogoutModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm select-none glass-backdrop-enter">
-      <div className="w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto overscroll-contain text-[#F3F4F6] relative glass-modal-enter">
+      <div className="w-full max-w-md rounded-t-2xl sm:rounded-2xl bg-[#14171C] border border-b-0 sm:border-b border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.45)] p-4 sm:p-6 pb-[max(1rem,env(safe-area-inset-bottom))] sm:pb-6 max-h-[90dvh] overflow-y-auto overscroll-contain text-[#F3F4F6] relative glass-modal-enter">
         <div className="sm:hidden flex justify-center pb-2.5">
           <span className="w-10 h-1 rounded-full bg-white/25" />
         </div>

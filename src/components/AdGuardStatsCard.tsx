@@ -46,7 +46,7 @@ export const AdGuardStatsCard: React.FC = () => {
   const isOnline = Boolean(status?.online || stats?.online);
 
   return (
-    <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] p-4 space-y-4 text-[#F3F4F6]">
+    <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl  p-4 space-y-4 text-[#F3F4F6]">
       {/* Header */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-3 border-b border-white/[0.1]">
         <div className="flex items-center gap-2.5">

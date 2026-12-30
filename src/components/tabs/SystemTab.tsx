@@ -84,7 +84,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Header */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3.5">
             <div className="w-10 h-10 rounded-xl bg-white/[0.1] border border-white/[0.18] flex items-center justify-center shrink-0">
@@ -114,7 +114,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({
       {/* Grid com Ficha Técnica Completa */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Seção 1: Identificação do Sistema Operacional */}
-        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b border-white/[0.1]">
             <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.16] flex items-center justify-center shrink-0">
               <Server className="w-3.5 h-3.5 text-[#E5E7EB]" />
@@ -163,7 +163,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({
         </div>
 
         {/* Seção 2: Hardware & Processamento */}
-        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b border-white/[0.1]">
             <div className="w-7 h-7 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/30 flex items-center justify-center shrink-0">
               <Cpu className="w-3.5 h-3.5 text-[#7DD3FC]" />
@@ -222,7 +222,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({
         </div>
 
         {/* Seção 3: BIOS, Placa-Mãe & Fabricante */}
-        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b border-white/[0.1]">
             <div className="w-7 h-7 rounded-lg bg-[#22C55E]/15 border border-[#22C55E]/30 flex items-center justify-center shrink-0">
               <Layers className="w-3.5 h-3.5 text-[#6EE7B7]" />
@@ -256,7 +256,7 @@ export const SystemTab: React.FC<SystemTabProps> = ({
         </div>
 
         {/* Seção 4: Tempo Ligado, Data/Hora & Timezone */}
-        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] space-y-3.5">
+        <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] space-y-3.5">
           <div className="flex items-center gap-2.5 pb-2.5 border-b border-white/[0.1]">
             <div className="w-7 h-7 rounded-lg bg-[#F59E0B]/15 border border-[#F59E0B]/30 flex items-center justify-center shrink-0">
               <Clock className="w-3.5 h-3.5 text-[#FDE68A]" />

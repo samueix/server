@@ -65,7 +65,7 @@ class TabErrorBoundary extends React.Component<
   render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 rounded-2xl bg-[#1C1F24]/80 backdrop-blur-md border border-white/[0.12] shadow-[0_14px_36px_rgba(0,0,0,0.45)] text-[#F3F4F6] space-y-3 font-sans">
+        <div className="p-6 rounded-2xl bg-[#1C1F24]/80 border border-white/[0.12] shadow-[0_14px_36px_rgba(0,0,0,0.45)] text-[#F3F4F6] space-y-3 font-sans">
           <div className="flex items-center gap-2 text-[#FCA5A5] font-bold">
             <span className="w-3 h-3 rounded-full bg-[#F87171]" />
             <span className="text-base font-title">Falha ao exibir o módulo {this.props.tabName}</span>
@@ -969,7 +969,7 @@ export default function App() {
           </main>
 
           {/* Corporate Footer */}
-          <footer className="mt-auto border-t border-white/[0.1] pt-3 pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom)))] sm:pb-3 px-3 sm:px-4 lg:px-6 text-xs text-[#A1A7B3] font-mono bg-[#121418]/75 backdrop-blur-md">
+          <footer className="mt-auto border-t border-white/[0.1] pt-3 pb-[max(5rem,calc(4.5rem+env(safe-area-inset-bottom)))] sm:pb-3 px-3 sm:px-4 lg:px-6 text-xs text-[#A1A7B3] font-mono bg-[#121418]/75">
             <div className="max-w-7xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
               <span className="flex items-center gap-2 font-medium text-[#F3F4F6]">
                 <span className="w-2 h-2 rounded-full bg-[#D1D5DB]" />

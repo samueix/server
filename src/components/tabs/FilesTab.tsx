@@ -377,14 +377,14 @@ export const FilesTab: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Top Header Card */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-11 h-11 rounded-xl bg-[#F59E0B]/15 border border-[#F59E0B]/35 flex items-center justify-center text-[#FBBF24] shrink-0">
             <Folder className="w-6 h-6 fill-[#F59E0B]/30" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h2 className="text-base font-black text-white font-title">Arquivos do Ubuntu</h2>
+              <h2 className="text-base font-semibold text-white font-title">Arquivos do Ubuntu</h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7]">
                 <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 Somente Leitura
@@ -445,7 +445,7 @@ export const FilesTab: React.FC = () => {
       </div>
 
       {/* Breadcrumb Navigation Bar */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+      <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
         <div className="flex items-center gap-1.5 min-w-0 text-xs font-mono font-bold">
           <button
             onClick={handleGoUp}
@@ -466,7 +466,7 @@ export const FilesTab: React.FC = () => {
                   onClick={() => loadFolder(part.path)}
                   className={`px-2.5 py-1 rounded-lg border transition-colors truncate shrink-0 cursor-pointer ${
                     part.path === currentPath
-                      ? 'bg-white/[0.16] text-white border-white/[0.24] font-black'
+                      ? 'bg-white/[0.16] text-white border-white/[0.24] font-semibold'
                       : 'bg-white/[0.04] hover:bg-white/[0.1] text-[#D1D5DB] border-transparent font-medium'
                   }`}
                 >
@@ -518,7 +518,7 @@ export const FilesTab: React.FC = () => {
       )}
 
       {/* Filter and Controls Toolbar */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+      <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-3 flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
         {/* Sort Filter Buttons */}
         <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
           <span className="text-xs font-mono font-bold text-[#9CA3AF] mr-1 hidden md:inline shrink-0">Ordenar:</span>
@@ -628,12 +628,12 @@ export const FilesTab: React.FC = () => {
 
       {/* Content Area: Grid View or List View */}
       {loading ? (
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-12 text-center">
+        <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-12 text-center">
           <RefreshCw className="w-8 h-8 text-[#E5E7EB] animate-spin mx-auto mb-3" />
           <p className="text-xs font-mono font-bold text-[#A1A7B3]">Lendo diretório no Ubuntu Server...</p>
         </div>
       ) : processedItems.length === 0 ? (
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-12 text-center">
+        <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-12 text-center">
           <Folder className="w-12 h-12 text-[#9CA3AF] mx-auto mb-3 stroke-[1.5]" />
           <h3 className="text-sm font-bold font-title text-white">Diretório vazio</h3>
           <p className="text-xs text-[#A1A7B3] mt-1 font-mono">
@@ -647,7 +647,7 @@ export const FilesTab: React.FC = () => {
             <div
               key={item.path}
               onClick={() => handleOpenItem(item)}
-              className="group bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] hover:border-white/[0.24] hover:bg-white/[0.08] shadow-[0_10px_24px_rgba(0,0,0,0.35),inset_0_1px_0_rgba(255,255,255,0.08)] rounded-2xl p-3.5 flex flex-col items-center text-center cursor-pointer transition-colors select-none"
+              className="group bg-[#14171C]/90 border border-white/[0.12] hover:border-white/[0.24] hover:bg-white/[0.08] rounded-2xl p-3.5 flex flex-col items-center text-center cursor-pointer transition-colors select-none"
               title={item.name}
             >
               {/* Visual Icon */}
@@ -669,7 +669,7 @@ export const FilesTab: React.FC = () => {
         </div>
       ) : (
         /* LIST VIEW */
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl overflow-hidden">
+        <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full min-w-[600px] text-left text-xs font-mono text-[#E5E7EB]">
               <thead className="bg-white/[0.06] text-[#D1D5DB] border-b border-white/[0.1] font-bold text-xs">
@@ -701,7 +701,7 @@ export const FilesTab: React.FC = () => {
                     <td className="py-2.5 px-3.5 text-[#A1A7B3] font-bold">
                       {item.isDirectory ? 'Pasta' : (item.extension || 'Arquivo')}
                     </td>
-                    <td className="py-2.5 px-3.5 text-right font-black tabular-nums text-[#F3F4F6]">
+                    <td className="py-2.5 px-3.5 text-right font-semibold tabular-nums text-[#F3F4F6]">
                       {item.isDirectory ? '--' : item.sizeFormatted}
                     </td>
                     <td className="py-2.5 px-3.5 text-right text-[#A1A7B3] tabular-nums">
@@ -723,7 +723,7 @@ export const FilesTab: React.FC = () => {
       {/* Modal de Visualização de Arquivo (Somente Leitura) */}
       {selectedFile && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl w-full max-w-4xl max-h-[90dvh] sm:max-h-[85vh] flex flex-col overflow-hidden glass-modal-enter">
+          <div className="bg-[#14171C] border border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.45)] rounded-t-2xl sm:rounded-2xl w-full max-w-4xl max-h-[90dvh] sm:max-h-[85vh] flex flex-col overflow-hidden glass-modal-enter">
             <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 shrink-0" aria-hidden="true" />
             {/* Modal Header */}
             <div className="p-3 sm:p-4 bg-white/[0.04] border-b border-white/[0.1] flex items-center justify-between flex-wrap gap-2">
@@ -731,7 +731,7 @@ export const FilesTab: React.FC = () => {
                 <FileCode className="w-5 h-5 text-[#E5E7EB] shrink-0" />
                 <div className="min-w-0">
                   <div className="flex items-center gap-2 flex-wrap">
-                    <h3 className="text-sm font-black text-white font-title truncate">
+                    <h3 className="text-sm font-semibold text-white font-title truncate">
                       {selectedFile.name}
                     </h3>
                     <span className={`text-[10px] font-mono font-bold px-2.5 py-0.5 rounded-full shrink-0 border ${
@@ -931,12 +931,12 @@ export const FilesTab: React.FC = () => {
       {/* Modal de Criação de Novo Arquivo (Bloco de Notas) */}
       {isCreatingModalOpen && (
         <div className="fixed inset-0 bg-black/75 backdrop-blur-sm z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 glass-backdrop-enter">
-          <div className="bg-[#191C22]/94 backdrop-blur-md border border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[90dvh] flex flex-col overflow-hidden glass-modal-enter">
+          <div className="bg-[#14171C] border border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.45)] rounded-t-2xl sm:rounded-2xl w-full max-w-xl max-h-[90dvh] flex flex-col overflow-hidden glass-modal-enter">
             <div className="sm:hidden w-10 h-1 rounded-full bg-white/25 mx-auto mt-2.5 shrink-0" aria-hidden="true" />
             <div className="p-3 sm:p-4 bg-white/[0.04] border-b border-white/[0.1] flex items-center justify-between gap-2 shrink-0">
               <div className="flex items-center gap-2 min-w-0">
                 <FilePlus className="w-5 h-5 text-[#E5E7EB] shrink-0" />
-                <h3 className="text-sm font-black text-white font-title truncate">
+                <h3 className="text-sm font-semibold text-white font-title truncate">
                   Criar Novo Arquivo (Bloco de Notas)
                 </h3>
               </div>

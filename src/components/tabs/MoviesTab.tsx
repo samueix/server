@@ -48,7 +48,7 @@ const DEMO_MOVIES: MovieItem[] = [
   { id: 'demo-4', tmdbId: 157336, title: 'Interestelar', overview: 'Uma equipe de exploradores viaja através de um buraco de minhoca no espaço na tentativa de garantir a sobrevivência da humanidade.', posterUrl: 'https://image.tmdb.org/t/p/w500/nCbkOyOMTEwlEV0LtCOvCnwEONA.jpg', year: '2014', rating: 8.5, status: 'watchlist', addedAt: new Date().toISOString(), source: 'tmdb' },
 ];
 
-const panel = 'rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]';
+const panel = 'rounded-2xl bg-[#14171C]/90 border border-white/[0.08]';
 
 function Poster({ url, title, className = '' }: { url?: string | null; title: string; className?: string }) {
   const [broken, setBroken] = useState(false);
@@ -173,7 +173,7 @@ export const MoviesTab: React.FC = () => {
               <Film className="w-5 h-5 text-[#E5E7EB]" />
             </div>
             <div>
-              <h1 className="text-xl font-black font-title tracking-tight text-[#F3F4F6]">Filmes</h1>
+              <h1 className="text-xl font-semibold font-title tracking-tight text-[#F3F4F6]">Filmes</h1>
               <p className="text-xs text-[#A1A7B3] mt-0.5">Sua lista para assistir, com capa e sinopse. Adicione por busca (TMDB).</p>
             </div>
           </div>
@@ -282,7 +282,7 @@ export const MoviesTab: React.FC = () => {
       {selected && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-4" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/55 backdrop-blur-[2px]" onClick={() => setSelected(null)} />
-          <div className="relative w-full max-w-2xl max-h-[85vh] overflow-auto rounded-2xl border border-white/[0.12] bg-[#16191F]/98 shadow-[0_18px_50px_rgba(0,0,0,0.55)]">
+          <div className="relative w-full max-w-2xl max-h-[85vh] overflow-auto rounded-2xl border border-white/[0.12] bg-[#16191F]/98 shadow-[0_16px_40px_rgba(0,0,0,0.45)]">
             <div className="flex items-start gap-4 p-4 sm:p-5">
               <div className="w-28 sm:w-36 shrink-0">
                 <div className="aspect-[2/3] rounded-xl overflow-hidden bg-[#0f1116] border border-white/[0.08]">
@@ -300,7 +300,7 @@ export const MoviesTab: React.FC = () => {
                       {selected.year && <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-white/[0.06] text-[#D1D5DB] border border-white/[0.12] inline-flex items-center gap-1"><Calendar className="w-3 h-3" />{selected.year}</span>}
                       {selected.rating ? <span className="text-[10px] font-mono px-2 py-0.5 rounded-full bg-[#FBBF24]/10 text-[#FDE68A] border border-[#FBBF24]/25 inline-flex items-center gap-1"><Star className="w-3 h-3 fill-[#FBBF24]" />{selected.rating.toFixed(1)}</span> : null}
                     </div>
-                    <h2 className="text-xl sm:text-2xl font-black font-title text-[#F3F4F6] leading-tight">{selected.title}</h2>
+                    <h2 className="text-xl sm:text-2xl font-semibold font-title text-[#F3F4F6] leading-tight">{selected.title}</h2>
                   </div>
                   <button onClick={() => setSelected(null)} className="w-9 h-9 shrink-0 rounded-lg bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white flex items-center justify-center cursor-pointer" aria-label="Fechar">
                     <X className="w-4 h-4" />

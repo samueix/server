@@ -275,14 +275,14 @@ export const LogsTab: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Top Banner & Header */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
+      <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-3.5 sm:p-5 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-white/[0.1] border border-white/[0.18] flex items-center justify-center text-[#E5E7EB] shrink-0">
             <ScrollText className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2.5 flex-wrap">
-              <h2 className="text-base font-black text-white font-title">Logs de Sistema em Tempo Real</h2>
+              <h2 className="text-base font-semibold text-white font-title">Logs de Sistema em Tempo Real</h2>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7]">
                 <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
                 Root / Administrador
@@ -358,7 +358,7 @@ export const LogsTab: React.FC = () => {
               className={`p-3.5 rounded-2xl border text-left transition-colors flex flex-col justify-between cursor-pointer ${
                 isSelected
                   ? 'bg-white/[0.16] text-white border-white/[0.28] shadow-[inset_0_1px_0_rgba(255,255,255,0.2)]'
-                  : 'bg-[#181B20]/72 hover:bg-white/[0.08] text-[#D1D5DB] border-white/[0.12]'
+                  : 'bg-[#14171C]/90 hover:bg-white/[0.08] text-[#D1D5DB] border-white/[0.12]'
               }`}
             >
               <div className="flex items-center justify-between mb-2">
@@ -368,7 +368,7 @@ export const LogsTab: React.FC = () => {
                 )}
               </div>
               <div>
-                <div className={`text-xs font-black font-mono truncate ${isSelected ? 'text-white' : 'text-[#F3F4F6]'}`}>
+                <div className={`text-xs font-semibold font-mono truncate ${isSelected ? 'text-white' : 'text-[#F3F4F6]'}`}>
                   {src.label}
                 </div>
                 <div className={`text-[10px] mt-0.5 truncate font-medium ${isSelected ? 'text-[#E5E7EB]' : 'text-[#9CA3AF]'}`}>
@@ -381,7 +381,7 @@ export const LogsTab: React.FC = () => {
       </div>
 
       {/* Stats and Filter Bar */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
+      <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl p-3.5 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3 text-xs">
         {/* Search Input */}
         <div className="relative flex-1 max-w-none md:max-w-md">
           <Search className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-[#9CA3AF]" />
@@ -491,7 +491,7 @@ export const LogsTab: React.FC = () => {
       </div>
 
       {/* Terminal Console View */}
-      <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl overflow-hidden shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+      <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl overflow-hidden ">
         {/* Terminal Header */}
         <div className="bg-white/[0.04] border-b border-white/[0.1] px-3 sm:px-4 py-2.5 flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2 min-w-0">
@@ -594,7 +594,7 @@ export const LogsTab: React.FC = () => {
           ) : filteredLogs.length === 0 ? (
             <div className="flex flex-col items-center justify-center py-20 text-[#9CA3AF] gap-2 px-4 text-center">
               <SlidersHorizontal className="w-6 h-6 text-[#9CA3AF]" />
-              <span className="text-white font-black font-title">Nenhum registro encontrado</span>
+              <span className="text-white font-semibold font-title">Nenhum registro encontrado</span>
               {searchTerm ? (
                 <span className="text-xs text-[#9CA3AF]">
                   Nenhuma linha corresponde ao termo de busca "{searchTerm}".

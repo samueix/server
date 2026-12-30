@@ -50,8 +50,8 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
         };
 
         const bgStyles = isCritical
-          ? 'bg-[#EF4444]/14 backdrop-blur-md border border-[#EF4444]/35 shadow-[0_10px_28px_rgba(0,0,0,0.4)]'
-          : 'bg-[#F59E0B]/14 backdrop-blur-md border border-[#F59E0B]/35 shadow-[0_10px_28px_rgba(0,0,0,0.4)]';
+          ? 'bg-[#EF4444]/14 border border-[#EF4444]/35'
+          : 'bg-[#F59E0B]/14 border border-[#F59E0B]/35';
 
         const badgeStyles = isCritical
           ? 'text-[#FCA5A5] bg-[#EF4444]/20 border border-[#EF4444]/40'
@@ -125,7 +125,7 @@ export const AlertBanner: React.FC<AlertBannerProps> = ({
 
       {isHistoryOpen && (
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm glass-backdrop-enter">
-          <div className="w-full max-w-xl rounded-t-2xl sm:rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden flex flex-col max-h-[90dvh] font-sans text-[#F3F4F6] glass-modal-enter">
+          <div className="w-full max-w-xl rounded-t-2xl sm:rounded-2xl bg-[#14171C] border border-b-0 sm:border-b border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col max-h-[90dvh] font-sans text-[#F3F4F6] glass-modal-enter">
             <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0 bg-white/[0.04]">
               <span className="w-10 h-1 rounded-full bg-white/25" />
             </div>

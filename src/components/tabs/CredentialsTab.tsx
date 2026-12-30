@@ -220,7 +220,7 @@ export const CredentialsTab: React.FC = () => {
 
   if (!config) {
     return (
-      <div className="p-6 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-[#EF4444]/35 text-[#F3F4F6] space-y-3 font-sans">
+      <div className="p-6 rounded-2xl bg-[#14171C]/90 border border-[#EF4444]/35 text-[#F3F4F6] space-y-3 font-sans">
         <div className="flex items-center gap-2 text-[#FCA5A5] font-bold text-sm">
           <AlertCircle className="w-5 h-5 shrink-0" />
           <span>Falha ao carregar credenciais do servidor</span>
@@ -241,14 +241,14 @@ export const CredentialsTab: React.FC = () => {
   return (
     <form onSubmit={handleSave} className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Header */}
-      <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5 min-w-0">
           <div className="w-10 h-10 rounded-xl bg-white/[0.1] border border-white/[0.18] flex items-center justify-center text-[#E5E7EB] shrink-0">
             <Key className="w-5 h-5" />
           </div>
           <div className="min-w-0">
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base font-black text-white font-title">
+              <h1 className="text-base font-semibold text-white font-title">
                 Gerenciador de Credenciais & Variáveis
               </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7]">
@@ -301,10 +301,10 @@ export const CredentialsTab: React.FC = () => {
       {/* Grid de Seções */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* 1. Ubuntu Server (Usuário e Senha) */}
-        <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3.5">
+        <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-3.5">
           <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]">
             <Server className="w-4 h-4 text-[#E5E7EB]" />
-            <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
+            <h2 className="text-xs font-semibold text-white font-title uppercase tracking-wider">
               1. Ubuntu Server (Sistema Operacional)
             </h2>
           </div>
@@ -358,10 +358,10 @@ export const CredentialsTab: React.FC = () => {
         </div>
 
         {/* 2. AdGuard Home (API & Senha) */}
-        <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3.5">
+        <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-3.5">
           <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]">
             <Shield className="w-4 h-4 text-[#6EE7B7]" />
-            <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
+            <h2 className="text-xs font-semibold text-white font-title uppercase tracking-wider">
               2. AdGuard Home DNS (API & Autenticação)
             </h2>
           </div>
@@ -416,14 +416,14 @@ export const CredentialsTab: React.FC = () => {
         </div>
 
         {/* 3. Server Panel (Logins e Senhas do Painel Web) */}
-        <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-4 md:col-span-2">
+        <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-4 md:col-span-2">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-2">
             <div className="flex items-center gap-2.5">
               <div className="w-8 h-8 rounded-xl bg-white/[0.12] border border-white/[0.2] text-white flex items-center justify-center font-bold">
                 <Lock className="w-4 h-4" />
               </div>
               <div>
-                <h2 className="text-sm font-black text-white font-title uppercase tracking-wider">
+                <h2 className="text-sm font-semibold text-white font-title uppercase tracking-wider">
                   3. Credenciais de Acesso ao Painel Web (Login & Senhas)
                 </h2>
                 <p className="text-[11px] text-[#A1A7B3] font-medium">
@@ -442,7 +442,7 @@ export const CredentialsTab: React.FC = () => {
             {/* Conta de Administrador */}
             <div className="p-4 rounded-xl bg-white/[0.045] border border-white/[0.1] space-y-3">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-black font-title uppercase text-[#F3F4F6] flex items-center gap-1.5">
+                <span className="text-xs font-semibold font-title uppercase text-[#F3F4F6] flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-white" />
                   Conta de Administrador (Total)
                 </span>
@@ -491,7 +491,7 @@ export const CredentialsTab: React.FC = () => {
             {/* Conta de Usuário Padrão */}
             <div className="p-4 rounded-xl bg-white/[0.045] border border-white/[0.1] space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="text-xs font-black font-title uppercase text-[#7DD3FC] flex items-center gap-1.5">
+                <span className="text-xs font-semibold font-title uppercase text-[#7DD3FC] flex items-center gap-1.5">
                   <span className="w-2 h-2 rounded-full bg-[#38BDF8]" />
                   Conta de Usuário Padrão
                 </span>
@@ -540,10 +540,10 @@ export const CredentialsTab: React.FC = () => {
         </div>
 
         {/* 4. n8n Automation Workflows */}
-        <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3.5">
+        <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-3.5">
           <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]">
             <Workflow className="w-4 h-4 text-[#7DD3FC]" />
-            <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
+            <h2 className="text-xs font-semibold text-white font-title uppercase tracking-wider">
               4. n8n Workflow Automation
             </h2>
           </div>
@@ -586,14 +586,14 @@ export const CredentialsTab: React.FC = () => {
       </div>
 
       {/* 5. Telegram (Bot & Notificações) */}
-      <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3.5 md:col-span-2">
+      <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-3.5 md:col-span-2">
         <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.1] flex-wrap gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-[#38BDF8]/20 text-[#7DD3FC] flex items-center justify-center border border-[#38BDF8]/35 shrink-0">
               <Shield className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
+              <h2 className="text-xs font-semibold text-white font-title uppercase tracking-wider">
                 5. Telegram (Bot & Notificações)
               </h2>
               <p className="text-[11px] text-[#A1A7B3] font-medium">Bot interativo: menu, status, segurança e chat com IA (Google). Envie /start no Telegram após ativar.</p>
@@ -686,14 +686,14 @@ export const CredentialsTab: React.FC = () => {
       </div>
 
       {/* 6. IA do Painel (Google Gemini) */}
-      <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-4">
+      <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-4">
         <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.1] flex-wrap gap-2">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-[#38BDF8]/20 text-[#7DD3FC] flex items-center justify-center border border-[#38BDF8]/35 shrink-0">
               <Bot className="w-4 h-4" />
             </div>
             <div className="min-w-0">
-              <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">6. IA do Painel (Google Gemini)</h2>
+              <h2 className="text-xs font-semibold text-white font-title uppercase tracking-wider">6. IA do Painel (Google Gemini)</h2>
               <p className="text-[11px] text-[#A1A7B3] font-medium">Usada pelo chat flutuante do painel. A chave fica salva no server-config.json (gitignored).</p>
             </div>
           </div>
@@ -739,11 +739,11 @@ export const CredentialsTab: React.FC = () => {
       </div>
 
       {/* 7. Variáveis Personalizadas Extras */}
-      <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-4">
+      <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-4">
         <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.1] flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Layers className="w-4 h-4 text-[#E5E7EB]" />
-            <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">
+            <h2 className="text-xs font-semibold text-white font-title uppercase tracking-wider">
               7. Variáveis de Sistema Personalizadas (Chave e Valor)
             </h2>
           </div>

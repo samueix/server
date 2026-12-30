@@ -77,12 +77,12 @@ export const SecurityAccessMap: React.FC = () => {
   const center: [number, number] = filtered[0] ? [filtered[0].lat, filtered[0].lng] : [-14.235, -51.9253];
 
   return (
-    <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl overflow-hidden text-[#F3F4F6]">
+    <div className="bg-[#14171C]/90 border border-white/[0.08] rounded-2xl overflow-hidden text-[#F3F4F6]">
       <div className="p-3.5 sm:p-4 bg-white/[0.04] border-b border-white/[0.1] flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div className="min-w-0">
           <div className="flex items-center gap-2">
             <MapPin className="w-4 h-4 text-[#E5E7EB] shrink-0" />
-            <h2 className="text-xs font-black text-white font-title uppercase tracking-wider">Mapa de Acessos (24h)</h2>
+            <h2 className="text-xs font-semibold text-white font-title uppercase tracking-wider">Mapa de Acessos (24h)</h2>
           </div>
           <p className="text-[11px] text-[#A1A7B3] mt-1">Localização exata do navegador quando permitida; caso contrário, geolocalização aproximada por IP (cidade/ISP). Sem localização, login é bloqueado.</p>
         </div>
@@ -128,7 +128,7 @@ export const SecurityAccessMap: React.FC = () => {
 
         {loading && (
           <div className="absolute inset-0 z-[5] flex items-center justify-center bg-black/45 pointer-events-none">
-            <div className="px-3.5 py-2 rounded-xl bg-[#181B20]/90 border border-white/[0.16] text-xs font-mono font-bold text-[#F3F4F6] flex items-center gap-2">
+            <div className="px-3.5 py-2 rounded-xl bg-[#14171C]/95 border border-white/[0.16] text-xs font-mono font-bold text-[#F3F4F6] flex items-center gap-2">
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
               <span>Carregando mapa de acessos...</span>
             </div>
@@ -137,7 +137,7 @@ export const SecurityAccessMap: React.FC = () => {
 
         {!loading && !error && filtered.length === 0 && (
           <div className="absolute inset-0 z-[5] flex items-center justify-center p-4 pointer-events-none">
-            <div className="px-4 py-2.5 rounded-xl bg-[#181B20]/90 border border-white/[0.16] text-xs font-mono text-[#D1D5DB] text-center shadow-lg">
+            <div className="px-4 py-2.5 rounded-xl bg-[#14171C]/95 border border-white/[0.16] text-xs font-mono text-[#D1D5DB] text-center shadow-lg">
               Nenhum evento com geolocalização para o filtro selecionado nas últimas 24h.
             </div>
           </div>

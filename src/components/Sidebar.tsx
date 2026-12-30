@@ -403,7 +403,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
           )}
 
           {!expanded && statusPopoverOpen && (
-            <div className="absolute left-full bottom-0 ml-3 z-50 w-60 max-w-[calc(100vw-6rem)] p-3.5 rounded-xl bg-[#14171C] border border-white/[0.1] shadow-[0_12px_32px_rgba(0,0,0,0.45)] text-xs text-[#F3F4F6] space-y-3 glass-modal-enter">
+            <div className="absolute left-full bottom-0 ml-3 z-50 w-60 max-w-[calc(100vw-6rem)] p-3.5 rounded-xl bg-[#14171C] border border-white/[0.1] text-xs text-[#F3F4F6] space-y-3 glass-modal-enter">
               <div className="flex items-center gap-2.5 pb-2.5 border-b border-white/[0.07]">
                 <div className="w-7 h-7 rounded-md bg-white/[0.05] border border-white/[0.07] flex items-center justify-center text-[#93C5FD] shrink-0">
                   <Bot className="w-4 h-4" strokeWidth={1.8} />

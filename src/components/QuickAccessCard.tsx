@@ -108,10 +108,10 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Security Vault Banner */}
-      <div className={`p-3.5 px-4 rounded-2xl border backdrop-blur-md shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-wrap items-center justify-between gap-3 transition-colors ${
+      <div className={`p-3.5 px-4 rounded-2xl border border-white/[0.08] flex flex-wrap items-center justify-between gap-3 transition-colors ${
         isUnlocked 
           ? 'bg-[#22C55E]/10 border-[#22C55E]/30 text-[#F3F4F6]' 
-          : 'bg-[#181B20]/72 border-white/[0.12] text-[#F3F4F6]'
+          : 'bg-[#14171C]/90 border-white/[0.12] text-[#F3F4F6]'
       }`}>
         <div className="flex items-center gap-2.5">
           {isUnlocked ? <Unlock className="w-5 h-5 text-[#6EE7B7] shrink-0" /> : <Lock className="w-5 h-5 text-[#FDE68A] shrink-0" />}
@@ -150,7 +150,7 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
         {/* Card 1: AdGuard Home */}
-        <div className="rounded-2xl p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col justify-between">
+        <div className="rounded-2xl p-4 bg-[#14171C]/90 border border-white/[0.08] flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between gap-3 mb-3">
               <div className="flex items-center gap-2.5">
@@ -274,7 +274,7 @@ export const QuickAccessCard: React.FC<QuickAccessCardProps> = ({
         </div>
 
         {/* Card 2: SSH do Ubuntu Server */}
-        <div className="rounded-2xl p-4 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col justify-between">
+        <div className="rounded-2xl p-4 bg-[#14171C]/90 border border-white/[0.08] flex flex-col justify-between">
           <div>
             <div className="flex items-start justify-between flex-wrap gap-2 mb-3">
               <div className="flex items-center gap-2.5 min-w-0">

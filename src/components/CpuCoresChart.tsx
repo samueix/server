@@ -167,7 +167,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
             <Cpu className="w-4 h-4 text-[#E5E7EB]" />
           </div>
           <div>
-            <h4 className="text-xs sm:text-sm font-black font-title text-[#F3F4F6]">
+            <h4 className="text-xs sm:text-sm font-semibold font-title text-[#F3F4F6]">
               Gráfico de Processamento — Todos os Núcleos ({detectedCoreCount} cores)
             </h4>
             <p className="text-[11px] text-[#A1A7B3] font-medium">
@@ -524,7 +524,7 @@ export const CpuCoresChart: React.FC<CpuCoresChartProps> = ({
                 />
               </svg>
               <span className="font-bold text-[#A1A7B3]">Core {cIdx}:</span>
-              <span className="font-extrabold text-[#F3F4F6] tabular-nums">
+              <span className="font-bold text-[#F3F4F6] tabular-nums">
                 {isConnected ? `${val.toFixed(1)}%` : 'N/D'}
               </span>
             </button>

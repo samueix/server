@@ -330,7 +330,7 @@ export const BillsTab: React.FC = () => {
               <Wallet className="w-5 h-5 text-emerald-400" />
             </div>
             <div>
-              <h1 className="text-2xl sm:text-3xl font-black font-title text-[#F3F4F6] tracking-tight">Contas a Pagar</h1>
+              <h1 className="text-2xl sm:text-3xl font-semibold font-title text-[#F3F4F6] tracking-tight">Contas a Pagar</h1>
               <p className="text-xs sm:text-sm text-[#A1A7B3]">Controle mensal de contas fixas, variáveis, vencimentos e pagamentos.</p>
             </div>
           </div>
@@ -540,7 +540,7 @@ export const BillsTab: React.FC = () => {
 
                     <div className="flex items-center justify-between sm:justify-end gap-3 sm:min-w-[220px]">
                       <div className="text-right">
-                        <p className={`text-base sm:text-lg font-black ${b.status === 'paid' ? 'text-[#9CA3AF]' : b.status === 'overdue' ? 'text-red-300' : 'text-[#F3F4F6]'}`}>{fmtBRL(b.amount)}</p>
+                        <p className={`text-base sm:text-lg font-semibold ${b.status === 'paid' ? 'text-[#9CA3AF]' : b.status === 'overdue' ? 'text-red-300' : 'text-[#F3F4F6]'}`}>{fmtBRL(b.amount)}</p>
                         <p className="text-[10px] text-[#8B909A]">{b.recurrence === 'monthly' ? 'recorrente' : 'avulsa'}</p>
                       </div>
                       <div className="flex items-center gap-1.5 opacity-100 sm:opacity-0 sm:group-hover:opacity-100 transition-opacity">
@@ -585,7 +585,7 @@ export const BillsTab: React.FC = () => {
               <Row label="Pendentes" value={String(summary?.counts.pending ?? 0)} valueClass="text-amber-300" />
               <Row label="Atrasadas" value={String(summary?.counts.overdue ?? 0)} valueClass="text-red-300" />
               <div className="pt-2 mt-2 border-t border-white/[0.08]">
-                <Row label="Valor para quitar tudo" value={fmtBRL(totals.remaining)} valueClass="text-cyan-300 font-black" />
+                <Row label="Valor para quitar tudo" value={fmtBRL(totals.remaining)} valueClass="text-cyan-300 font-semibold" />
               </div>
             </div>
             <p className="mt-3 text-[11px] text-[#8B909A] leading-relaxed">
@@ -599,10 +599,10 @@ export const BillsTab: React.FC = () => {
       {showModal && (
         <div className="fixed inset-0 z-[120] flex items-center justify-center p-3 sm:p-6" role="dialog" aria-modal="true">
           <div className="absolute inset-0 bg-black/70 backdrop-blur-sm" onClick={() => setShowModal(false)} />
-          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-auto rounded-2xl border border-white/[0.14] bg-[#14171C]/96 shadow-[0_24px_80px_rgba(0,0,0,0.65)] p-5 sm:p-6">
+          <div className="relative w-full max-w-2xl max-h-[90vh] overflow-auto rounded-2xl border border-white/[0.14] bg-[#14171C]/96 shadow-[0_16px_40px_rgba(0,0,0,0.45)] p-5 sm:p-6">
             <div className="flex items-center justify-between gap-3 mb-4">
               <div>
-                <h2 className="text-lg font-black font-title text-[#F3F4F6]">{editing ? 'Editar conta' : 'Nova conta'}</h2>
+                <h2 className="text-lg font-semibold font-title text-[#F3F4F6]">{editing ? 'Editar conta' : 'Nova conta'}</h2>
                 <p className="text-xs text-[#A1A7B3] mt-0.5">Cadastre contas fixas/variáveis e defina vencimento e pagamento.</p>
               </div>
               <button onClick={() => setShowModal(false)} className="w-10 h-10 rounded-xl bg-white/[0.06] hover:bg-white/[0.12] border border-white/[0.12] text-white flex items-center justify-center cursor-pointer"><X className="w-5 h-5" /></button>
@@ -750,7 +750,7 @@ function StatCard({ icon, label, value, tone = 'default', sub }: { icon: React.R
         {icon}
         <span className="text-[11px] font-medium leading-tight">{label}</span>
       </div>
-      <p className="text-lg sm:text-xl font-black text-[#F3F4F6] tracking-tight leading-tight">{value}</p>
+      <p className="text-lg sm:text-xl font-semibold text-[#F3F4F6] tracking-tight leading-tight">{value}</p>
       {sub ? <p className="mt-1 text-[10px] text-[#8B909A] leading-snug">{sub}</p> : null}
     </div>
   );

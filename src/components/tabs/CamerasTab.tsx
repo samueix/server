@@ -425,7 +425,7 @@ const CameraCard: React.FC<{
   return (
     <div
       onClick={onActivate}
-      className={`rounded-2xl bg-[#181B20]/72 backdrop-blur-md border shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden transition-colors ${
+      className={`rounded-2xl bg-[#14171C]/90 border  overflow-hidden transition-colors ${
         active ? 'border-white/[0.3] ring-1 ring-white/25' : 'border-white/[0.12]'
       }`}
     >
@@ -436,7 +436,7 @@ const CameraCard: React.FC<{
             <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
               <Camera className="w-4 h-4 text-[#E5E7EB]" />
             </div>
-            <h3 className="font-black font-title text-base text-white truncate">{cam.name}</h3>
+            <h3 className="font-semibold font-title text-base text-white truncate">{cam.name}</h3>
             <span
               className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${
                 cam.online ? 'bg-[#22C55E]/15 text-[#6EE7B7] border-[#22C55E]/35' : 'bg-[#EF4444]/15 text-[#FCA5A5] border-[#EF4444]/35'
@@ -652,7 +652,7 @@ const CameraCard: React.FC<{
 
             {fullscreen && (
               <div className="absolute right-2.5 bottom-2.5 sm:right-4 sm:bottom-4 z-20 select-none touch-none" onClick={(e)=>e.stopPropagation()}>
-                <div className="bg-[#181B20]/90 backdrop-blur-md border border-white/[0.16] rounded-2xl p-2.5 sm:p-3 shadow-lg">
+                <div className="bg-[#181B20]/90 border border-white/[0.16] rounded-2xl p-2.5 sm:p-3 shadow-lg">
                   <div className="text-[10px] font-mono font-bold text-[#A1A7B3] text-center mb-2">PTZ {ptzSpeed.toFixed(1)}x</div>
                   <div className="grid grid-cols-3 gap-1.5 w-[152px] sm:w-[168px]">
                     <div />
@@ -679,10 +679,10 @@ const CameraCard: React.FC<{
           </div>
 
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Status</div><div className={`font-mono font-extrabold ${cam.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{cam.online?'Online':'Sem sinal'}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Fonte MJPEG</div><div className="font-mono font-extrabold text-[#F3F4F6]">RTSP {cam.streamNameSub || 'SD'}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">NVR</div><div className="font-mono font-extrabold text-[#F3F4F6]">{cam.nvrEnabled?'microSD':'Desativado'}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Servidor</div><div className="font-mono font-extrabold text-[#6EE7B7]">Sem gravação local</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Status</div><div className={`font-mono font-bold ${cam.online?'text-[#6EE7B7]':'text-[#FCA5A5]'}`}>{cam.online?'Online':'Sem sinal'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Fonte MJPEG</div><div className="font-mono font-bold text-[#F3F4F6]">RTSP {cam.streamNameSub || 'SD'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">NVR</div><div className="font-mono font-bold text-[#F3F4F6]">{cam.nvrEnabled?'microSD':'Desativado'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl px-2.5 py-2"><div className="text-[#9CA3AF] font-bold">Servidor</div><div className="font-mono font-bold text-[#6EE7B7]">Sem gravação local</div></div>
           </div>
 
           {(playerError || cam.error) && (
@@ -700,7 +700,7 @@ const CameraCard: React.FC<{
         <aside className="space-y-3 min-w-0" aria-label={`Controles da câmera ${cam.name}`}>
           <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-3.5">
             <div className="flex items-center justify-between mb-2.5">
-              <div className="text-xs font-black font-title text-white flex items-center gap-2">
+              <div className="text-xs font-semibold font-title text-white flex items-center gap-2">
                 <Gamepad2 className="w-4 h-4 text-[#E5E7EB]" /> PTZ
                 {ptzBusy && <span className="text-[10px] font-mono text-[#D1D5DB] uppercase">({ptzBusy})</span>}
               </div>
@@ -722,7 +722,7 @@ const CameraCard: React.FC<{
           </div>
 
           <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-3.5">
-            <div className="text-xs font-black font-title text-white mb-2.5 flex items-center gap-2">
+            <div className="text-xs font-semibold font-title text-white mb-2.5 flex items-center gap-2">
               <Lightbulb className="w-4 h-4 text-[#E5E7EB]" /> LED / Controles
             </div>
             <div className="flex gap-2 flex-wrap">
@@ -766,7 +766,7 @@ const CameraCard: React.FC<{
 
           <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-3.5">
             <div className="flex items-center justify-between gap-2 mb-2">
-              <div className="text-xs font-black font-title text-white flex items-center gap-2">
+              <div className="text-xs font-semibold font-title text-white flex items-center gap-2">
                 <Film className="w-4 h-4 text-[#E5E7EB]" /> Gravações microSD
               </div>
               <button
@@ -811,7 +811,7 @@ const CameraCard: React.FC<{
 
           {detailsOpen && (
             <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-3.5 text-xs text-[#F3F4F6]">
-              <div className="font-black font-title text-white mb-2">Dispositivo Conectado vs Configurado</div>
+              <div className="font-semibold font-title text-white mb-2">Dispositivo Conectado vs Configurado</div>
               {!details ? <div className="text-[#9CA3AF] font-medium">Carregando...</div> : details.error ? <div className="text-[#FCA5A5] font-semibold">{details.error}</div> : (
                 <div className="grid grid-cols-1 gap-1.5 font-mono text-[11px]">
                   <div className="text-[#9CA3AF]">IP conectado: <span className="text-[#F3F4F6] font-bold">{details.network?.ip || cam.ip}</span>{details.network?.mac ? ` (${details.network.mac})` : ''}</div>
@@ -896,13 +896,13 @@ export const CamerasTab: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Cabeçalho da Aba Câmeras */}
-      <div className="p-4 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-4 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-start gap-3">
           <div className="w-10 h-10 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
             <Camera className="w-5 h-5 text-[#E5E7EB]" />
           </div>
           <div>
-            <h2 className="text-lg sm:text-xl font-black font-title text-white tracking-tight">
+            <h2 className="text-lg sm:text-xl font-semibold font-title text-white tracking-tight">
               Central de Câmeras
             </h2>
             <p className="text-xs sm:text-sm text-[#A1A7B3] font-medium mt-0.5">
@@ -928,8 +928,8 @@ export const CamerasTab: React.FC = () => {
       </div>
 
       {showAdd && (
-        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.35)] space-y-3 glass-modal-enter">
-          <div className="font-black font-title text-white">Adicionar câmera (RTSP/ONVIF)</div>
+        <div className="p-4 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] space-y-3 glass-modal-enter">
+          <div className="font-semibold font-title text-white">Adicionar câmera (RTSP/ONVIF)</div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-2.5">
             {[
               ['name','Nome'],['ip','IP *'],['username','Usuário'],['password','Senha *'],['model','Modelo'],['mainStream','Stream principal'],['subStream','Stream SD'],
@@ -974,12 +974,12 @@ export const CamerasTab: React.FC = () => {
 
       {/* Lista de Câmeras / Carregando / Vazio */}
       {loading ? (
-        <div className="p-8 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] text-center text-sm font-semibold text-[#A1A7B3]">
+        <div className="p-8 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] text-center text-sm font-semibold text-[#A1A7B3]">
           Carregando câmeras...
         </div>
       ) : cameras.length === 0 ? (
-        <div className="bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] rounded-2xl p-8 text-[#F3F4F6]">
-          <div className="font-black font-title text-base mb-2 text-white">Nenhuma câmera configurada</div>
+        <div className="bg-[#14171C]/90 border border-white/[0.12] rounded-2xl p-8 text-[#F3F4F6]">
+          <div className="font-semibold font-title text-base mb-2 text-white">Nenhuma câmera configurada</div>
           <div className="text-sm text-[#A1A7B3]">
             Adicione credenciais em{' '}
             <code className="font-mono font-bold text-[#F3F4F6] bg-white/[0.08] px-1.5 py-0.5 rounded border border-white/[0.14]">

@@ -96,7 +96,7 @@ export const SettingsModal: React.FC<SettingsModalProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4 bg-black/70 backdrop-blur-sm select-none glass-backdrop-enter">
-      <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-[#191C22]/95 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.16)] overflow-hidden flex flex-col max-h-[90dvh] font-sans relative text-[#F3F4F6] glass-modal-enter">
+      <div className="w-full max-w-lg rounded-t-2xl sm:rounded-2xl bg-[#14171C] border border-b-0 sm:border-b border-white/[0.14] shadow-[0_16px_40px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col max-h-[90dvh] font-sans relative text-[#F3F4F6] glass-modal-enter">
         <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0 bg-white/[0.04]">
           <span className="w-10 h-1 rounded-full bg-white/25" />
         </div>

@@ -154,7 +154,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
 
       <div className="w-full max-w-5xl grid grid-cols-1 md:grid-cols-12 gap-4 sm:gap-5 md:gap-6 relative z-10 items-stretch login-enter">
         {/* Painel Esquerdo */}
-        <section className="md:col-span-5 bg-[#12151A]/92 backdrop-blur-sm text-white border border-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.35)] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
+        <section className="md:col-span-5 bg-[#12151A]/92 backdrop-blur-sm text-white border border-white/[0.08] rounded-2xl p-4 sm:p-6 flex flex-col justify-between relative overflow-hidden" aria-label="Status do servidor">
           <div className="absolute -right-5 -bottom-5 w-44 h-44 opacity-[0.07] pointer-events-none select-none">
             <img src="/download.gif" alt="" className="w-full h-full object-contain" />
           </div>
@@ -246,7 +246,7 @@ export const LoginScreen: React.FC<LoginScreenProps> = ({ onLoginSuccess, logout
         </section>
 
         {/* Painel Direito */}
-        <section className="md:col-span-7 bg-[#12151A]/92 backdrop-blur-sm border border-white/[0.08] shadow-[0_12px_32px_rgba(0,0,0,0.35)] rounded-2xl p-4 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
+        <section className="md:col-span-7 bg-[#12151A]/92 backdrop-blur-sm border border-white/[0.08] rounded-2xl p-4 sm:p-7 flex flex-col justify-center" aria-label="Autenticação">
           <div>
             <div className="pb-3 mb-5 border-b border-white/[0.1]">
               <h2 className="text-lg sm:text-xl font-bold font-title text-[#F3F4F6]">Acesso ao Sistema</h2>

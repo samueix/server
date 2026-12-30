@@ -99,7 +99,7 @@ export const DomainDetailModal: React.FC<DomainDetailModalProps> = ({
     >
       <div 
         id="domain-modal-container"
-        className="w-full max-w-2xl bg-[#181B21]/92 backdrop-blur-md border border-b-0 sm:border-b border-white/[0.14] rounded-t-2xl sm:rounded-2xl shadow-[0_24px_60px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.14)] overflow-hidden flex flex-col max-h-[90dvh] text-[#F3F4F6] relative glass-modal-enter"
+        className="w-full max-w-2xl bg-[#14171C]/95 border border-b-0 sm:border-b border-white/[0.14] rounded-t-2xl sm:rounded-2xl shadow-[0_16px_40px_rgba(0,0,0,0.45)] overflow-hidden flex flex-col max-h-[90dvh] text-[#F3F4F6] relative glass-modal-enter"
         onClick={(e) => e.stopPropagation()}
       >
         <div className="sm:hidden flex justify-center pt-2 pb-1 shrink-0 bg-white/[0.04]">

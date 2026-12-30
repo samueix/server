@@ -424,7 +424,7 @@ export const PingTab: React.FC = () => {
 
   const targets = data?.targets || [];
   const isTracing = traceStatus === 'running';
-  const cardBase = "bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl";
+  const cardBase = "bg-[#14171C]/90 border border-white/[0.08] rounded-2xl";
 
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
@@ -546,24 +546,24 @@ export const PingTab: React.FC = () => {
       <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
         <div className={`${cardBase} p-3.5`}>
           <span className="text-[10px] font-sans font-bold text-[#A1A7B3] uppercase tracking-wider block">Latência média ({pingSource === 'router' ? 'roteador' : 'externa'})</span>
-          <div className="text-xl font-mono font-black text-[#F3F4F6] mt-0.5 tabular-nums">{data?.average_ms != null ? `${data.average_ms} ms` : '--'}</div>
+          <div className="text-xl font-mono font-semibold text-[#F3F4F6] mt-0.5 tabular-nums">{data?.average_ms != null ? `${data.average_ms} ms` : '--'}</div>
           <span className="text-[10px] text-[#9CA3AF] font-mono">
             {pingStats.avg != null ? `janela ${pingStats.samples}: ${pingStats.avg} ms` : `${pingStats.samples} amostras`}
           </span>
         </div>
-        <div className="p-3.5 bg-[#22C55E]/10 backdrop-blur-md border border-[#22C55E]/30 rounded-2xl">
+        <div className="p-3.5 bg-[#22C55E]/10 border border-[#22C55E]/30 rounded-2xl">
           <span className="text-[10px] font-sans font-bold text-[#34D399] uppercase tracking-wider block">Melhor (mín)</span>
-          <div className="text-xl font-mono font-black text-[#6EE7B7] mt-0.5 tabular-nums">{pingStats.min !== null ? `${pingStats.min} ms` : '--'}</div>
+          <div className="text-xl font-mono font-semibold text-[#6EE7B7] mt-0.5 tabular-nums">{pingStats.min !== null ? `${pingStats.min} ms` : '--'}</div>
           <span className="text-[10px] text-[#34D399]/80 font-mono">menor RTT em {pingStats.samples} amostras</span>
         </div>
-        <div className="p-3.5 bg-[#F59E0B]/10 backdrop-blur-md border border-[#F59E0B]/30 rounded-2xl">
+        <div className="p-3.5 bg-[#F59E0B]/10 border border-[#F59E0B]/30 rounded-2xl">
           <span className="text-[10px] font-sans font-bold text-[#FBBF24] uppercase tracking-wider block">Pico (máx)</span>
-          <div className="text-xl font-mono font-black text-[#FDE68A] mt-0.5 tabular-nums">{pingStats.max !== null ? `${pingStats.max} ms` : '--'}</div>
+          <div className="text-xl font-mono font-semibold text-[#FDE68A] mt-0.5 tabular-nums">{pingStats.max !== null ? `${pingStats.max} ms` : '--'}</div>
           <span className="text-[10px] text-[#A1A7B3] font-mono">maior RTT em {pingStats.samples} amostras</span>
         </div>
         <div className={`${cardBase} p-3.5`}>
           <span className="text-[10px] font-sans font-bold text-[#A1A7B3] uppercase tracking-wider block">Perda média (alvos)</span>
-          <div className={`text-xl font-mono font-black mt-0.5 tabular-nums ${pingStats.samples === 0 ? 'text-[#9CA3AF]' : pingStats.packetLoss === 0 ? 'text-[#34D399]' : 'text-[#F87171]'}`}>
+          <div className={`text-xl font-mono font-semibold mt-0.5 tabular-nums ${pingStats.samples === 0 ? 'text-[#9CA3AF]' : pingStats.packetLoss === 0 ? 'text-[#34D399]' : 'text-[#F87171]'}`}>
             {pingStats.samples > 0 ? `${pingStats.packetLoss}%` : '--'}
           </div>
           <span className="text-[10px] text-[#9CA3AF] font-mono">
@@ -645,7 +645,7 @@ export const PingTab: React.FC = () => {
                   <div key={`${hop.count}-${idx}`} className="flex items-stretch gap-3">
                     <div className="flex flex-col items-center w-10 shrink-0">
                       <div className={`w-9 h-9 rounded-full border ${tone.ring} flex items-center justify-center z-10 relative transition-all`}>
-                        {isDest ? <Target className="w-4 h-4 text-white" /> : <span className="text-[11px] font-mono font-black text-[#F3F4F6]">{hop.count}</span>}
+                        {isDest ? <Target className="w-4 h-4 text-white" /> : <span className="text-[11px] font-mono font-semibold text-[#F3F4F6]">{hop.count}</span>}
                         {(!isTimeout || showPulse) && (
                           <span className={`absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border border-[#121418] ${showPulse ? 'bg-[#60A5FA]' : 'bg-[#34D399]'} animate-ping`} style={{ animationDuration: `${1.5 + idx * 0.1}s` }} />
                         )}

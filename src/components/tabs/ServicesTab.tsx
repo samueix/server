@@ -385,10 +385,10 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Faixa de status no topo */}
-      <div className="rounded-2xl bg-white/[0.08] backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] gap-px grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
+      <div className="rounded-2xl bg-white/[0.08] border border-white/[0.08] gap-px grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
         <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
           <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Total de serviços</span>
-          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{counts.total}</div>
+          <div className="text-2xl font-semibold text-white mt-0.5 font-mono tabular-nums">{counts.total}</div>
           <span className="text-[11px] text-[#9CA3AF] block">Monitorados</span>
         </div>
 
@@ -397,29 +397,29 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
             <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
             Ativos
           </span>
-          <div className="text-2xl font-black text-[#6EE7B7] mt-0.5 font-mono tabular-nums">{counts.active}</div>
+          <div className="text-2xl font-semibold text-[#6EE7B7] mt-0.5 font-mono tabular-nums">{counts.active}</div>
           <span className="text-[11px] text-[#6EE7B7]/80 font-medium block">Online no sistema</span>
         </div>
 
         <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
           <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Parados</span>
-          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{counts.stopped}</div>
+          <div className="text-2xl font-semibold text-white mt-0.5 font-mono tabular-nums">{counts.stopped}</div>
           <span className="text-[11px] text-[#9CA3AF] block">Offline / inativos</span>
         </div>
 
         <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
           <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Habilitados no boot</span>
-          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{counts.enabled}</div>
+          <div className="text-2xl font-semibold text-white mt-0.5 font-mono tabular-nums">{counts.enabled}</div>
           <span className="text-[11px] text-[#9CA3AF] block">Iniciam com o sistema</span>
         </div>
       </div>
 
       {/* Roteador MikroTik (fonte externa) */}
-      <div className="p-3.5 sm:p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+      <div className="p-3.5 sm:p-4 rounded-2xl bg-[#14171C]/90 border border-white/[0.08]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
           <div className="flex items-center gap-2 flex-wrap">
             <span className={`w-2.5 h-2.5 rounded-full shrink-0 ${router ? 'bg-[#22C55E]' : 'bg-[#EF4444]'}`} />
-            <span className="font-black font-title text-sm text-white">MikroTik RouterOS</span>
+            <span className="font-semibold font-title text-sm text-white">MikroTik RouterOS</span>
             <span className="text-[11px] font-mono px-2.5 py-0.5 rounded-full bg-white/[0.08] border border-white/[0.14] text-[#E5E7EB]">{router?.identity?.name || 'roteador'}</span>
             {router?.resource?.['board-name'] && <span className="text-[11px] font-mono text-[#A1A7B3]">{router.resource['board-name']} · {router.resource.version}</span>}
           </div>
@@ -427,11 +427,11 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
         </div>
         {router ? (
           <div className="grid grid-cols-2 sm:grid-cols-5 gap-2 mt-3 text-xs font-mono">
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">Uptime</div><div className="font-black text-white">{router.resource?.uptime || '—'}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">CPU</div><div className="font-black text-white">{router.resource?.['cpu-load'] || 0}%</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">RAM</div><div className="font-black text-white">{(()=>{const t=Number(router.resource?.['total-memory']||0),f=Number(router.resource?.['free-memory']||0);return t?Math.round(((t-f)/t)*100):0;})()}%</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">Dispositivos</div><div className="font-black text-white">{Array.isArray(router.devices) ? router.devices.length : 0}</div></div>
-            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">DNS</div><div className="font-black text-white truncate" title={router.dns?.servers || ''}>{router.dns?.servers || '—'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">Uptime</div><div className="font-semibold text-white">{router.resource?.uptime || '—'}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">CPU</div><div className="font-semibold text-white">{router.resource?.['cpu-load'] || 0}%</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">RAM</div><div className="font-semibold text-white">{(()=>{const t=Number(router.resource?.['total-memory']||0),f=Number(router.resource?.['free-memory']||0);return t?Math.round(((t-f)/t)*100):0;})()}%</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">Dispositivos</div><div className="font-semibold text-white">{Array.isArray(router.devices) ? router.devices.length : 0}</div></div>
+            <div className="bg-white/[0.045] border border-white/[0.1] rounded-xl p-2.5"><div className="text-[10px] uppercase text-[#9CA3AF] font-bold">DNS</div><div className="font-semibold text-white truncate" title={router.dns?.servers || ''}>{router.dns?.servers || '—'}</div></div>
           </div>
         ) : (
           <div className="mt-2 text-xs font-mono text-[#FCA5A5]">{routerError || 'Sem resposta do roteador.'}</div>
@@ -439,7 +439,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
       </div>
 
       {/* 2. Barra de busca e filtros */}
-      <div className="p-3.5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-3.5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -512,7 +512,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
       </div>
 
       {/* 3. Lista Densa de Serviços com Divisores de 1px */}
-      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] divide-y divide-white/[0.08] overflow-hidden">
+      <div className="rounded-2xl bg-[#14171C]/90 border border-white/[0.08] divide-y divide-white/[0.08] overflow-hidden">
         {filteredList.length === 0 ? (
           <div className="p-10 text-center text-sm font-bold text-[#9CA3AF]">
             Nenhum serviço corresponde aos filtros selecionados.
@@ -539,7 +539,7 @@ export const ServicesTab: React.FC<ServicesTabProps> = ({
                   </div>
                   <div className="min-w-0 flex-1">
                     <div className="flex items-center gap-2 flex-wrap">
-                      <span className="text-sm font-black text-white font-mono">{svc.nome}</span>
+                      <span className="text-sm font-semibold text-white font-mono">{svc.nome}</span>
                       {svc.isExternal && (
                         <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#38BDF8]/15 text-[#7DD3FC] border border-[#38BDF8]/30">Nuvem</span>
                       )}

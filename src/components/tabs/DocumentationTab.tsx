@@ -466,7 +466,7 @@ const MaturityBadge: React.FC<{ status: MaturityStatus }> = ({ status }) => {
 };
 
 const Panel: React.FC<{ children: React.ReactNode; className?: string }> = ({ children, className = '' }) => (
-  <div className={`p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] ${className}`}>
+  <div className={`p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] ${className}`}>
     {children}
   </div>
 );
@@ -504,7 +504,7 @@ export const DocumentationTab: React.FC = () => {
               <BookOpen className="w-5 h-5 text-[#E5E7EB]" />
             </div>
             <div className="min-w-0">
-              <h1 className="text-base font-black font-title text-white">Manual Operacional &amp; Documentação Técnica</h1>
+              <h1 className="text-base font-semibold font-title text-white">Manual Operacional &amp; Documentação Técnica</h1>
               <p className="text-xs text-[#A1A7B3] font-medium">
                 samuelserver • Ubuntu Server • Node.js/Express (:3000) • Nginx • AdGuard Home • MikroTik • Docker/n8n • Tailscale
               </p>
@@ -538,7 +538,7 @@ export const DocumentationTab: React.FC = () => {
           <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.1] flex-wrap gap-2">
             <div className="flex items-center gap-2 min-w-0">
               <Terminal className="w-4 h-4 text-[#E5E7EB] shrink-0" />
-              <h2 className="text-xs font-black font-title uppercase tracking-wider text-white">
+              <h2 className="text-xs font-semibold font-title uppercase tracking-wider text-white">
                 Atualização Segura (backup, build, deploy, health-check, rollback)
               </h2>
             </div>
@@ -591,7 +591,7 @@ export const DocumentationTab: React.FC = () => {
         <Panel className="space-y-4">
           <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]">
             <Layers className="w-5 h-5 text-[#7DD3FC] shrink-0" />
-            <h2 className="text-xs font-black font-title uppercase tracking-wider text-white">Visão Geral da Arquitetura &amp; Maturidade</h2>
+            <h2 className="text-xs font-semibold font-title uppercase tracking-wider text-white">Visão Geral da Arquitetura &amp; Maturidade</h2>
           </div>
 
           <ArchitectureDiagram />
@@ -663,7 +663,7 @@ export const DocumentationTab: React.FC = () => {
           <div className="flex items-center justify-between pb-2.5 border-b border-white/[0.1] flex-wrap gap-2">
             <div className="flex items-center gap-2">
               <BookOpen className="w-5 h-5 text-[#E5E7EB] shrink-0" />
-              <h2 className="text-xs font-black font-title uppercase tracking-wider text-white">Manual das Abas (1–17, ordem real do painel)</h2>
+              <h2 className="text-xs font-semibold font-title uppercase tracking-wider text-white">Manual das Abas (1–17, ordem real do painel)</h2>
             </div>
             <div className="flex items-center gap-1.5 flex-wrap text-[11px]">
               {([
@@ -787,7 +787,7 @@ export const DocumentationTab: React.FC = () => {
         <Panel className="space-y-4">
           <div className="flex items-center gap-2 pb-2.5 border-b border-white/[0.1]">
             <Terminal className="w-5 h-5 text-[#6EE7B7] shrink-0" />
-            <h2 className="text-xs font-black font-title uppercase tracking-wider text-white">Operação &amp; Recuperação</h2>
+            <h2 className="text-xs font-semibold font-title uppercase tracking-wider text-white">Operação &amp; Recuperação</h2>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-3.5 text-xs font-mono">

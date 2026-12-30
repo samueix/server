@@ -550,7 +550,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Endereçamento atual do servidor */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08]">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 mb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
@@ -709,7 +709,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       </div>
 
       {/* 1.5 ROTEADOR PRINCIPAL (ONT/GPON) */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
@@ -799,7 +799,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
                   <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Signal className="w-3.5 h-3.5" /> Rx Power</span>
                   <span className={`text-[10px] font-mono font-bold px-2 py-0.5 rounded-full border ${ontRx.badge}`}>{ontRx.label}</span>
                 </div>
-                <div className={`text-2xl font-black font-mono tabular-nums mt-1.5 ${ontRx.text}`}>
+                <div className={`text-2xl font-semibold font-mono tabular-nums mt-1.5 ${ontRx.text}`}>
                   {fmtOpticalMetric(ontOptical.rxDbm)} <span className="text-xs font-bold">dBm</span>
                 </div>
                 <div className="text-[10px] text-[#9CA3AF] mt-1">Sinal óptico recebido • faixa típica −8 a −27 dBm</div>
@@ -807,7 +807,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
               <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
                 <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Activity className="w-3.5 h-3.5" /> Tx Power</span>
-                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#7DD3FC]">
+                <div className="text-2xl font-semibold font-mono tabular-nums mt-1.5 text-[#7DD3FC]">
                   {fmtOpticalMetric(ontOptical.txDbm)} <span className="text-xs font-bold">dBm</span>
                 </div>
                 <div className="text-[10px] text-[#9CA3AF] mt-1">Sinal óptico enviado</div>
@@ -815,7 +815,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
               <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
                 <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Thermometer className="w-3.5 h-3.5" /> Temperatura</span>
-                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
+                <div className="text-2xl font-semibold font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
                   {fmtOpticalMetric(ontOptical.temperatureC, 1)} <span className="text-xs font-bold">°C</span>
                 </div>
                 <div className="text-[10px] text-[#9CA3AF] mt-1">Módulo óptico/laser</div>
@@ -823,7 +823,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
               <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
                 <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Zap className="w-3.5 h-3.5" /> Tensão</span>
-                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
+                <div className="text-2xl font-semibold font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
                   {fmtOpticalMetric(ontOptical.voltageV, 2)} <span className="text-xs font-bold">V</span>
                 </div>
                 <div className="text-[10px] text-[#9CA3AF] mt-1">Alimentação do módulo</div>
@@ -831,7 +831,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
               <div className="p-3 rounded-xl bg-white/[0.045] border border-white/[0.1]">
                 <span className="text-[10px] text-[#9CA3AF] font-sans font-bold uppercase tracking-wider flex items-center gap-1"><Gauge className="w-3.5 h-3.5" /> Bias Current</span>
-                <div className="text-2xl font-black font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
+                <div className="text-2xl font-semibold font-mono tabular-nums mt-1.5 text-[#F3F4F6]">
                   {fmtOpticalMetric(ontOptical.biasCurrentMa, 2)} <span className="text-xs font-bold">mA</span>
                 </div>
                 <div className="text-[10px] text-[#9CA3AF] mt-1">Corrente de polarização</div>
@@ -928,7 +928,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
       {/* 2. GRÁFICOS DE VELOCIDADE */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+        <div className="p-4 rounded-2xl bg-[#14171C]/90 border border-white/[0.12]">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
             <span className="text-xs font-bold text-[#F3F4F6] flex items-center gap-1.5 font-sans">
               <ArrowDown className="w-4 h-4 text-[#6EE7B7] shrink-0" />
@@ -945,7 +945,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
           />
         </div>
 
-        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_8px_24px_rgba(0,0,0,0.35)]">
+        <div className="p-4 rounded-2xl bg-[#14171C]/90 border border-white/[0.12]">
           <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
             <span className="text-xs font-bold text-[#F3F4F6] flex items-center gap-1.5 font-sans">
               <ArrowUp className="w-4 h-4 text-[#7DD3FC] shrink-0" />
@@ -964,7 +964,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       </div>
 
       {/* 3. TODAS AS INTERFACES DE REDE DETALHADAS */}
-      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] overflow-hidden">
+      <div className="rounded-2xl bg-[#14171C]/90 border border-white/[0.12] overflow-hidden">
         <div className="p-3.5 sm:p-5 flex items-center justify-between flex-wrap gap-2 border-b border-white/[0.1] bg-white/[0.04]">
           <div className="flex items-center gap-2.5 min-w-0">
             <div className="w-7 h-7 rounded-lg bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
@@ -1068,7 +1068,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
       </div>
 
       {/* 3.5 WI-FI E CONECTIVIDADE SEM FIO */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center shrink-0">
@@ -1131,7 +1131,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
         <div className="overflow-x-auto rounded-xl border border-white/[0.12] max-h-72 bg-white/[0.03]">
           <table className="w-full min-w-[640px] text-xs font-mono text-left text-[#F3F4F6]">
-            <thead className="bg-white/[0.07] text-[#E5E7EB] border-b border-white/[0.1] font-sans font-bold sticky top-0 z-10 backdrop-blur-md">
+            <thead className="bg-[#171A20] text-[#8B93A1] border-b border-white/[0.07] text-[11px] uppercase tracking-wider font-sans font-medium sticky top-0 z-10">
               <tr>
                 <th className="py-2.5 px-3 whitespace-nowrap">SSID</th><th className="py-2.5 px-3 whitespace-nowrap">BSSID</th><th className="py-2.5 px-3 whitespace-nowrap">Canal</th><th className="py-2.5 px-3 whitespace-nowrap">Freq/Banda</th><th className="py-2.5 px-3 whitespace-nowrap">Potência</th><th className="py-2.5 px-3 whitespace-nowrap">Segurança</th><th className="py-2.5 px-3 text-center whitespace-nowrap">Conexão</th>
               </tr>
@@ -1157,7 +1157,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
 
 
       {/* 4. CLIENTES ATIVOS NA REDE */}
-      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4)] space-y-4">
+      <div className="p-3.5 sm:p-5 rounded-2xl bg-[#14171C]/90 border border-white/[0.12] space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-white/[0.1] gap-3">
           <div className="flex items-center gap-2.5">
             <div className="w-8 h-8 rounded-xl bg-white/[0.08] border border-white/[0.14] flex items-center justify-center">
@@ -1210,7 +1210,7 @@ export const NetworkTab: React.FC<NetworkTabProps> = ({
         {/* Tabela de Clientes Conectados */}
         <div className="overflow-x-auto rounded-xl border border-white/[0.12] max-h-[420px] bg-white/[0.03]">
           <table className="w-full min-w-[820px] text-xs font-mono text-left text-[#F3F4F6]">
-            <thead className="bg-white/[0.07] text-[#E5E7EB] text-xs border-b border-white/[0.1] font-sans font-bold sticky top-0 z-10 backdrop-blur-md">
+            <thead className="bg-[#171A20] text-[#8B93A1] border-b border-white/[0.07] text-[11px] uppercase tracking-wider font-sans font-medium sticky top-0 z-10">
               <tr>
                 <th 
                   onClick={() => { setClientSort('ip'); setClientSortAsc(!clientSortAsc); }}

@@ -319,14 +319,14 @@ export const OpencodeTab: React.FC = () => {
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* Top Banner */}
-      <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
           <div className="w-12 h-12 rounded-xl bg-[#38BDF8]/15 border border-[#38BDF8]/35 flex items-center justify-center text-[#7DD3FC] shrink-0">
             <Bot className="w-7 h-7" />
           </div>
           <div>
             <div className="flex items-center gap-2 flex-wrap">
-              <h1 className="text-base font-black text-white font-title">
+              <h1 className="text-base font-semibold text-white font-title">
                 Lux e Opencode — Agente IA do Ubuntu Server
               </h1>
               <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-mono font-bold bg-[#22C55E]/15 border border-[#22C55E]/35 text-[#6EE7B7]">
@@ -345,7 +345,7 @@ export const OpencodeTab: React.FC = () => {
       {/* AGENTE INTERATIVO */}
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
           {/* Coluna Central do Chat */}
-          <div className="lg:col-span-8 flex flex-col h-[70vh] min-h-[440px] max-h-[680px] lg:h-[680px] bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl overflow-hidden">
+          <div className="lg:col-span-8 flex flex-col h-[70vh] min-h-[440px] max-h-[680px] lg:h-[680px] bg-[#14171C]/90 border border-white/[0.08] rounded-2xl overflow-hidden">
             {/* Header do Chat */}
             <div className="p-3 sm:p-3.5 bg-white/[0.04] border-b border-white/[0.1] flex items-center justify-between gap-2 flex-wrap">
               <div className="flex items-center gap-2 min-w-0">
@@ -397,7 +397,7 @@ export const OpencodeTab: React.FC = () => {
                     <Bot className="w-8 h-8" />
                   </div>
                   <div>
-                    <h3 className="text-base font-black font-title text-white">
+                    <h3 className="text-base font-semibold font-title text-white">
                       Olá, Samuel! Como posso ajudar em seu servidor?
                     </h3>
                     <p className="text-xs text-[#A1A7B3] max-w-md mt-1 font-medium">
@@ -542,11 +542,11 @@ export const OpencodeTab: React.FC = () => {
           {/* Coluna Lateral: Resumo de Tokens & Status do Agente */}
           <div className="lg:col-span-4 space-y-4">
             {/* Widget Rápido de Quota de Tokens */}
-            <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-3.5">
+            <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-3.5">
               <div className="flex items-center justify-between border-b border-white/[0.1] pb-2.5">
                 <div className="flex items-center gap-2">
                   <Zap className="w-4 h-4 text-[#E5E7EB]" />
-                  <h3 className="text-xs font-black font-title uppercase tracking-wider text-white">
+                  <h3 className="text-xs font-semibold font-title uppercase tracking-wider text-white">
                     Consumo de Tokens Hoje
                   </h3>
                 </div>
@@ -557,7 +557,7 @@ export const OpencodeTab: React.FC = () => {
 
               <div>
                 <div className="flex items-baseline justify-between font-mono">
-                  <span className="text-2xl font-black text-white">
+                  <span className="text-2xl font-semibold text-white">
                     {metrics ? metrics.tokensToday.toLocaleString('pt-BR') : '--'}
                   </span>
                   <span className="text-xs text-[#9CA3AF] font-bold">
@@ -604,10 +604,10 @@ export const OpencodeTab: React.FC = () => {
             </div>
 
             {/* Contexto do Servidor (Injetado no Prompt) */}
-            <div className="p-3.5 sm:p-5 bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] rounded-2xl space-y-2.5">
+            <div className="p-3.5 sm:p-5 bg-[#14171C]/90 border border-white/[0.08] rounded-2xl space-y-2.5">
               <div className="flex items-center gap-2 border-b border-white/[0.1] pb-2">
                 <Cpu className="w-4 h-4 text-[#7DD3FC]" />
-                <h3 className="text-xs font-black font-title uppercase tracking-wider text-white">
+                <h3 className="text-xs font-semibold font-title uppercase tracking-wider text-white">
                   Contexto Ativo do Host
                 </h3>
               </div>

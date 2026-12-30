@@ -216,10 +216,10 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
   return (
     <div className="space-y-4 font-sans text-[#F3F4F6]">
       {/* 1. Faixa de status no topo */}
-      <div className="rounded-2xl backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] gap-px bg-white/[0.08] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
+      <div className="rounded-2xl border border-white/[0.08] gap-px bg-white/[0.08] grid grid-cols-2 sm:grid-cols-4 overflow-hidden">
         <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
           <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Total de processos</span>
-          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{summary.total}</div>
+          <div className="text-2xl font-semibold text-white mt-0.5 font-mono tabular-nums">{summary.total}</div>
           <span className="text-[11px] text-[#9CA3AF] block">Monitorados</span>
         </div>
 
@@ -228,19 +228,19 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
             <span className="w-2 h-2 rounded-full bg-[#22C55E]" />
             Ativos
           </span>
-          <div className="text-2xl font-black text-[#6EE7B7] mt-0.5 font-mono tabular-nums">{summary.running}</div>
+          <div className="text-2xl font-semibold text-[#6EE7B7] mt-0.5 font-mono tabular-nums">{summary.running}</div>
           <span className="text-[11px] text-[#6EE7B7]/80 font-medium block">Executando na CPU</span>
         </div>
 
         <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
           <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Dormindo</span>
-          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{summary.sleeping}</div>
+          <div className="text-2xl font-semibold text-white mt-0.5 font-mono tabular-nums">{summary.sleeping}</div>
           <span className="text-[11px] text-[#9CA3AF] block">Em espera / I/O</span>
         </div>
 
         <div className="p-3.5 sm:p-4 bg-[#181B20]/90">
           <span className="text-[#A1A7B3] text-xs font-bold uppercase tracking-wider block">Outros estados</span>
-          <div className="text-2xl font-black text-white mt-0.5 font-mono tabular-nums">{summary.other}</div>
+          <div className="text-2xl font-semibold text-white mt-0.5 font-mono tabular-nums">{summary.other}</div>
           <span className="text-[11px] text-[#9CA3AF] block">Zumbis ou parados</span>
         </div>
       </div>
@@ -248,8 +248,8 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
       {/* Top Processos (CPU & RAM) */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Top CPU */}
-        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
-          <div className="text-sm font-black text-white font-title flex items-center gap-2 mb-3">
+        <div className="p-4 rounded-2xl bg-[#14171C]/90 border border-white/[0.08]">
+          <div className="text-sm font-semibold text-white font-title flex items-center gap-2 mb-3">
             <div className="w-6 h-6 rounded-lg bg-white/[0.1] border border-white/[0.18] flex items-center justify-center">
               <Cpu className="w-3.5 h-3.5 text-[#E5E7EB]" />
             </div>
@@ -260,7 +260,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
               <div key={idx} className="font-mono text-xs">
                 <div className="flex justify-between items-center gap-2 mb-1">
                   <span className="text-[#F3F4F6] font-bold truncate min-w-0 flex-1" title={p.nome}>{p.nome}</span>
-                  <span className="text-[#E5E7EB] font-black tabular-nums shrink-0">{p.cpu_percentual.toFixed(1)}%</span>
+                  <span className="text-[#E5E7EB] font-semibold tabular-nums shrink-0">{p.cpu_percentual.toFixed(1)}%</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/[0.06] border border-white/[0.1] overflow-hidden">
                   <div 
@@ -274,8 +274,8 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
         </div>
 
         {/* Top RAM */}
-        <div className="p-4 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)]">
-          <div className="text-sm font-black text-white font-title flex items-center gap-2 mb-3">
+        <div className="p-4 rounded-2xl bg-[#14171C]/90 border border-white/[0.08]">
+          <div className="text-sm font-semibold text-white font-title flex items-center gap-2 mb-3">
             <div className="w-6 h-6 rounded-lg bg-[#38BDF8]/15 border border-[#38BDF8]/30 flex items-center justify-center">
               <Layers className="w-3.5 h-3.5 text-[#7DD3FC]" />
             </div>
@@ -286,7 +286,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
               <div key={idx} className="font-mono text-xs">
                 <div className="flex justify-between items-center gap-2 mb-1">
                   <span className="text-[#F3F4F6] font-bold truncate min-w-0 flex-1" title={p.nome}>{p.nome}</span>
-                  <span className="text-[#7DD3FC] font-black tabular-nums shrink-0">{p.memoria_percentual.toFixed(1)}% ({formatMem(p.memoria_mb)})</span>
+                  <span className="text-[#7DD3FC] font-semibold tabular-nums shrink-0">{p.memoria_percentual.toFixed(1)}% ({formatMem(p.memoria_mb)})</span>
                 </div>
                 <div className="w-full h-2 rounded-full bg-white/[0.06] border border-white/[0.1] overflow-hidden">
                   <div 
@@ -301,7 +301,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
       </div>
 
       {/* 2. Barra de busca e filtros */}
-      <div className="p-3.5 rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+      <div className="p-3.5 rounded-2xl bg-[#14171C]/90 border border-white/[0.08] flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
         <div className="relative w-full md:w-80">
           <Search className="w-4 h-4 text-[#9CA3AF] absolute left-3 top-1/2 -translate-y-1/2" />
           <input
@@ -362,7 +362,7 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
       </div>
 
       {/* 3. Tabela Detalhada de Processos */}
-      <div className="rounded-2xl bg-[#181B20]/72 backdrop-blur-md border border-white/[0.12] shadow-[0_12px_30px_rgba(0,0,0,0.4),inset_0_1px_0_rgba(255,255,255,0.1)] overflow-hidden">
+      <div className="rounded-2xl bg-[#14171C]/90 border border-white/[0.08] overflow-hidden">
         <div className="overflow-x-auto [scrollbar-width:thin] [scrollbar-color:rgba(255,255,255,0.28)_transparent]">
           <table className="w-full min-w-[980px] text-xs font-mono text-left text-[#E5E7EB]">
             <thead className="bg-white/[0.06] text-[#D1D5DB] text-xs font-bold border-b border-white/[0.1] font-sans whitespace-nowrap">
@@ -441,16 +441,16 @@ export const ProcessesTab: React.FC<ProcessesTabProps> = ({
                       <td className="py-2.5 px-3.5 font-mono text-[#A1A7B3] font-bold tabular-nums">
                         {proc.pid}
                       </td>
-                      <td className="py-2.5 px-3.5 font-black text-white font-mono">
+                      <td className="py-2.5 px-3.5 font-semibold text-white font-mono">
                         {proc.nome}
                       </td>
                       <td className="py-2.5 px-3.5 text-[#A1A7B3] whitespace-nowrap">
                         {proc.usuario}
                       </td>
-                      <td className="py-2.5 px-3.5 text-right font-black text-[#F3F4F6] tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 text-right font-semibold text-[#F3F4F6] tabular-nums whitespace-nowrap">
                         {proc.cpu_percentual.toFixed(1)}%
                       </td>
-                      <td className="py-2.5 px-3.5 text-right font-black text-[#7DD3FC] tabular-nums whitespace-nowrap">
+                      <td className="py-2.5 px-3.5 text-right font-semibold text-[#7DD3FC] tabular-nums whitespace-nowrap">
                         {proc.memoria_percentual.toFixed(1)}%
                       </td>
                       <td className="py-2.5 px-3.5 text-right text-[#E5E7EB] font-bold tabular-nums whitespace-nowrap">
